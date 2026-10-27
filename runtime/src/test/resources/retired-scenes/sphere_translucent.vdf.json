@@ -1,0 +1,252 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/sphere_translucent",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "shell",
+      "kind": "SPHERE",
+      "radius": 1.4,
+      "facets": 32
+    },
+    {
+      "id": "cube",
+      "kind": "CUBE",
+      "size": 0.35
+    },
+    {
+      "id": "sphere",
+      "kind": "SPHERE",
+      "radius": 0.18,
+      "facets": 16
+    }
+  ],
+  "materials": [
+    {
+      "id": "shell",
+      "color": [
+        0.15,
+        0.75,
+        1,
+        0.25
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "cube",
+      "color": [
+        1,
+        0.55,
+        0.1,
+        1
+      ],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "sphere",
+      "color": [
+        1,
+        1,
+        0.15,
+        1
+      ],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "shell",
+      "role": "CORE",
+      "geometry": "shell",
+      "material": "shell",
+      "path": "origin",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "cube",
+      "role": "CORE",
+      "geometry": "cube",
+      "material": "cube",
+      "path": "origin",
+      "drivers": [
+        {
+          "property": "transform.position",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                -0.6,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 3,
+              "value": [
+                0,
+                0.6,
+                0.2
+              ]
+            },
+            {
+              "time": 6,
+              "value": [
+                0.6,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 9,
+              "value": [
+                0,
+                -0.6,
+                -0.2
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                -0.6,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "property": "transform.rotation",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0,
+                12.566370614359172,
+                3.141592653589793
+              ]
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "sphere",
+      "role": "CORE",
+      "geometry": "sphere",
+      "material": "sphere",
+      "path": "origin",
+      "drivers": [
+        {
+          "property": "transform.position",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0.6,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 3,
+              "value": [
+                0,
+                -0.6,
+                -0.2
+              ]
+            },
+            {
+              "time": 6,
+              "value": [
+                -0.6,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 9,
+              "value": [
+                0,
+                0.6,
+                0.2
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0.6,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "inside",
+    "phases": [
+      {
+        "id": "inside",
+        "components": [
+          "shell",
+          "cube",
+          "sphere"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

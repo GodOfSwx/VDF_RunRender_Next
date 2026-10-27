@@ -1,0 +1,85 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/aero_sphere_custom",
+  "metadata": {
+    "effect_kind": "PROJECTILE",
+    "procedural_profile": "runrender:straight_projectile"
+  },
+  "parameters": {
+    "range": {"default": 12.0, "min": 0.0, "max": 4096.0, "mutability": "STRUCTURAL"},
+    "speed": {"default": 75.0, "min": 0.1, "max": 256.0, "mutability": "STRUCTURAL"},
+    "wake_max_slots": {"default": 12.0, "min": 1.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "wake_max_lifetime": {"default": 0.6, "min": 0.05, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_max_spawns_per_tick": {"default": 8.0, "min": 1.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "wake_teleport_threshold": {"default": 128.0, "min": 1.0, "max": 1000.0, "mutability": "STRUCTURAL"}
+  },
+  "paths": [
+    {
+      "id": "flight",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0.0, 0.0, 0.0],
+      "end": [0.0, 0.0, {"parameter": "range"}]
+    }
+  ],
+  "geometries": [
+    {"id": "sphere_body", "kind": "SPHERE", "radius": 0.42, "facets": 32}
+  ],
+  "materials": [
+    {"id": "sphere_blue", "texture": "vdfrunrender:textures/vfx/orb_surface.png", "color": [0.32, 0.66, 1.0, 1.0], "blend": "OPAQUE", "lighting": "FULLBRIGHT"}
+  ],
+  "components": [
+    {
+      "id": "head",
+      "role": "CORE",
+      "geometry": "sphere_body",
+      "material": "sphere_blue",
+      "path": "flight",
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": {"parameter": "range", "divisor": "speed"}
+      },
+      "drivers": [],
+      "aerodynamics": {
+        "enabled": true,
+        "preset": "air_tunnel",
+        "sound_speed": 8.0,
+        "pulse_interval_distance": 2.4,
+        "overrides": {
+          "air_tunnel": {
+            "wake_count": 5,
+            "sheath_front_ratio": 1.3,
+            "sheath_rear_ratio": 1.2,
+            "sheath_radius_scale": 1.1,
+            "sheath_opacity_scale": 0.7,
+            "wake_radius_start_ratio": 1.6,
+            "wake_radius_end_ratio": 3.2,
+            "wake_expansion_start_seconds": 0.0,
+            "wake_expansion_end_seconds": 0.8,
+            "wake_fade_start_after_flight_seconds": 0.1,
+            "wake_fade_end_after_flight_seconds": 1.1,
+            "ground": {
+              "enabled": true,
+              "width_scale": 1.4,
+              "surface_relief_scale": 1.5,
+              "opacity_scale": 0.8,
+              "recovery_seconds": 4.0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "flight_phase",
+    "phases": [
+      {
+        "id": "flight_phase",
+        "components": ["head"],
+        "completion": {"kind": "ALL_COMPONENTS"}
+      }
+    ],
+    "transitions": []
+  }
+}

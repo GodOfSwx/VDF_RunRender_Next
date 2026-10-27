@@ -1,0 +1,134 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:cloth_demo",
+  "paths": [
+    {
+      "id": "cloth_anchor",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "banner_cloth",
+      "kind": "CLOTH",
+      "cloth": {
+        "grid_width": 12,
+        "grid_height": 12,
+        "width": 2.4,
+        "height": 2.4,
+        "mass": 1.2,
+        "iterations": 16,
+        "stretch_compliance": 0.0,
+        "shear_compliance": 0.005,
+        "bend_compliance": 0.02,
+        "damping": 1.2,
+        "drag": 0.8,
+        "lift": 0.3,
+        "pinning": "TOP_EDGE",
+        "direction": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "acceleration": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "force_fields": [
+          {
+            "type": "WIND",
+            "axis": [
+              1.0,
+              0.2,
+              0.5
+            ],
+            "radius": 64.0,
+            "strength": 12.0
+          }
+        ],
+        "colliders": [
+          {
+            "type": "SPHERE",
+            "center": [
+              0.5,
+              -1.2,
+              0.2
+            ],
+            "radius": 0.6,
+            "friction": 0.4,
+            "restitution": 0.0
+          },
+          {
+            "type": "PLANE",
+            "point": [
+              0.0,
+              -2.5,
+              0.0
+            ],
+            "normal": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "friction": 0.5,
+            "restitution": 0.0
+          }
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "cloth_mat",
+      "color": [
+        0.9,
+        0.85,
+        0.7,
+        1.0
+      ],
+      "blend": "ALPHA",
+      "lighting": "WORLD_LIT"
+    }
+  ],
+  "components": [
+    {
+      "id": "c_cloth",
+      "role": "CORE",
+      "geometry": "banner_cloth",
+      "material": "cloth_mat",
+      "path": "cloth_anchor",
+      "emission": {
+        "burst_count": 1,
+        "element_lifetime_seconds": 10.0
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "active",
+    "phases": [
+      {
+        "id": "active",
+        "components": [
+          "c_cloth"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

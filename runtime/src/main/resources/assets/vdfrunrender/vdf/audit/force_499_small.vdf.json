@@ -1,0 +1,149 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/force_499_small",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0.0,
+        0
+      ],
+      "end": [
+        0,
+        0.0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "spark",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "cyan",
+      "color": [
+        0.15,
+        0.8,
+        1,
+        0.9
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "force_emitter",
+      "role": "CORE",
+      "geometry": "spark",
+      "material": "cyan",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 499,
+        "element_lifetime_seconds": 8,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            0.5,
+            0.5,
+            0.5
+          ],
+          "velocity": [
+            0,
+            0.15,
+            0.6
+          ],
+          "velocity_variation": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "drag": 0.08,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 2048,
+          "particle_lifetime_seconds": 2,
+          "simulation_space": "LOCAL",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.01
+              },
+              {
+                "time": 1,
+                "value": 0.02
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": [
+            {
+              "type": "VORTEX",
+              "position": [
+                0,
+                0.0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 4,
+              "strength": 2,
+              "frequency": 0.5,
+              "temporal_speed": 0.5,
+              "seed": 499
+            }
+          ]
+        }
+      },
+      "path": "origin"
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "force_emitter"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

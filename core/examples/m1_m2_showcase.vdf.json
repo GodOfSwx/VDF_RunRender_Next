@@ -1,0 +1,463 @@
+{
+  "vdf_version": 1,
+  "id": "archetypevfx:m1_m2_showcase",
+  "metadata": {
+    "effect_kind": "GENERIC"
+  },
+  "parameters": {
+    "core_radius": {
+      "default": 1.2,
+      "min": 0.1,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "core_roughness": {
+      "default": 0.35,
+      "min": 0.0,
+      "max": 1.0,
+      "mutability": "RUNTIME"
+    },
+    "core_normal": {
+      "default": 1.5,
+      "min": 0.0,
+      "max": 4.0,
+      "mutability": "RUNTIME"
+    },
+    "core_cutoff": {
+      "default": 0.1,
+      "min": 0.0,
+      "max": 1.0,
+      "mutability": "RUNTIME"
+    },
+    "ring_inner_r": {
+      "default": 1.8,
+      "min": 0.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "ring_outer_r": {
+      "default": 2.8,
+      "min": 0.1,
+      "max": 15.0,
+      "mutability": "RUNTIME"
+    },
+    "cone_radius": {
+      "default": 0.9,
+      "min": 0.1,
+      "max": 8.0,
+      "mutability": "RUNTIME"
+    },
+    "cone_height": {
+      "default": 3.0,
+      "min": 0.1,
+      "max": 12.0,
+      "mutability": "RUNTIME"
+    },
+    "billboard_width": {
+      "default": 1.6,
+      "min": 0.1,
+      "max": 8.0,
+      "mutability": "RUNTIME"
+    },
+    "billboard_height": {
+      "default": 1.6,
+      "min": 0.1,
+      "max": 8.0,
+      "mutability": "RUNTIME"
+    },
+    "spark_dim_x": {
+      "default": 1.5,
+      "min": 0.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "spark_dim_y": {
+      "default": 0.5,
+      "min": 0.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "spark_dim_z": {
+      "default": 1.5,
+      "min": 0.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "spark_drag": {
+      "default": 0.2,
+      "min": 0.0,
+      "max": 1.0,
+      "mutability": "RUNTIME"
+    }
+  },
+  "paths": [
+    {
+      "id": "beacon_center",
+      "kind": "LINEAR",
+      "space": "WORLD",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "spire_tip",
+      "kind": "LINEAR",
+      "space": "WORLD",
+      "start": [
+        0,
+        1.5,
+        0
+      ],
+      "end": [
+        0,
+        1.5,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "geom_sphere_core",
+      "kind": "SPHERE",
+      "radius": {
+        "parameter": "core_radius"
+      },
+      "facets": 16
+    },
+    {
+      "id": "geom_annulus_ring",
+      "kind": "ANNULUS",
+      "inner_radius": {
+        "parameter": "ring_inner_r"
+      },
+      "outer_radius": {
+        "parameter": "ring_outer_r"
+      },
+      "plane": "XZ"
+    },
+    {
+      "id": "geom_cone_spire",
+      "kind": "CONE",
+      "radius": {
+        "parameter": "cone_radius"
+      },
+      "height": {
+        "parameter": "cone_height"
+      },
+      "facets": 16
+    },
+    {
+      "id": "geom_aura_billboard",
+      "kind": "BILLBOARD",
+      "width": {
+        "parameter": "billboard_width"
+      },
+      "height": {
+        "parameter": "billboard_height"
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat_energy_core",
+      "color": [
+        1.0,
+        {
+          "add": [
+            0.5,
+            {
+              "mul": [
+                0.4,
+                {
+                  "cos": {
+                    "mul": [
+                      {
+                        "time": "EFFECT_TIME"
+                      },
+                      3.0
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        0.2,
+        1.0
+      ],
+      "blend": "ALPHA",
+      "lighting": "WORLD_LIT",
+      "surface": {
+        "roughness": {
+          "parameter": "core_roughness"
+        },
+        "normal_strength": {
+          "parameter": "core_normal"
+        },
+        "alpha_cutoff": {
+          "parameter": "core_cutoff"
+        },
+        "emission": {
+          "add": [
+            1.0,
+            {
+              "mul": [
+                0.8,
+                {
+                  "sin": {
+                    "mul": [
+                      {
+                        "time": "EFFECT_TIME"
+                      },
+                      4.0
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mat_orbital_ring",
+      "color": [
+        0.3,
+        0.8,
+        1.0,
+        0.85
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT",
+      "surface": {
+        "dissolve": {
+          "amount": {
+            "mod": [
+              {
+                "mul": [
+                  {
+                    "time": "EFFECT_TIME"
+                  },
+                  0.5
+                ]
+              },
+              1.0
+            ]
+          },
+          "softness": 0.1,
+          "edge_width": 0.05,
+          "edge_intensity": 2.0
+        }
+      }
+    },
+    {
+      "id": "mat_cone_spire",
+      "color": [
+        0.9,
+        0.4,
+        1.0,
+        {
+          "add": [
+            0.6,
+            {
+              "mul": [
+                0.3,
+                {
+                  "sin": {
+                    "mul": [
+                      {
+                        "time": "EFFECT_TIME"
+                      },
+                      2.0
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "blend": "ALPHA",
+      "lighting": "WORLD_LIT"
+    },
+    {
+      "id": "mat_spark_billboard",
+      "color": [
+        1.0,
+        0.9,
+        0.4,
+        0.9
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "comp_core_sphere",
+      "role": "CORE",
+      "geometry": "geom_sphere_core",
+      "material": "mat_energy_core",
+      "path": "beacon_center",
+      "activation_seconds": 0,
+      "scale": {
+        "add": [
+          1.0,
+          {
+            "mul": [
+              0.15,
+              {
+                "sin": {
+                  "mul": [
+                    {
+                      "time": "EFFECT_TIME"
+                    },
+                    5.0
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 20,
+        "element_lifetime_seconds": 2.5,
+        "motion": {
+          "spawn_shape": "BOX",
+          "dimensions": [
+            {
+              "parameter": "spark_dim_x"
+            },
+            {
+              "parameter": "spark_dim_y"
+            },
+            {
+              "parameter": "spark_dim_z"
+            }
+          ],
+          "velocity": [
+            0.0,
+            1.2,
+            0.0
+          ],
+          "velocity_variation": [
+            0.6,
+            0.4,
+            0.6
+          ],
+          "acceleration": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "drag": {
+            "parameter": "spark_drag"
+          },
+          "seed": 101
+        }
+      },
+      "drivers": []
+    },
+    {
+      "id": "comp_orbit_ring",
+      "role": "SECONDARY",
+      "geometry": "geom_annulus_ring",
+      "material": "mat_orbital_ring",
+      "path": "beacon_center",
+      "activation_seconds": 0,
+      "rotation": [
+        0.0,
+        {
+          "mul": [
+            {
+              "time": "EFFECT_TIME"
+            },
+            45.0
+          ]
+        },
+        0.0
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10.0
+      },
+      "drivers": []
+    },
+    {
+      "id": "comp_cone_spire",
+      "role": "SECONDARY",
+      "geometry": "geom_cone_spire",
+      "material": "mat_cone_spire",
+      "path": "spire_tip",
+      "activation_seconds": 0,
+      "scale": {
+        "add": [
+          1.0,
+          {
+            "mul": [
+              0.1,
+              {
+                "cos": {
+                  "mul": [
+                    {
+                      "time": "EFFECT_TIME"
+                    },
+                    3.0
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10.0
+      },
+      "drivers": []
+    },
+    {
+      "id": "comp_billboard_aura",
+      "role": "CORE",
+      "geometry": "geom_aura_billboard",
+      "material": "mat_spark_billboard",
+      "path": "beacon_center",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10.0
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "active",
+    "phases": [
+      {
+        "id": "active",
+        "components": [
+          "comp_core_sphere",
+          "comp_orbit_ring",
+          "comp_cone_spire",
+          "comp_billboard_aura"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

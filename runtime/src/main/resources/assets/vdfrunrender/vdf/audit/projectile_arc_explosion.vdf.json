@@ -1,0 +1,9 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/projectile_arc_explosion",
+  "runrender": {
+    "template": "vdfrunrender:projectile_blue",
+    "motion": {"kind": "ARC", "range": 8, "speed": 8, "height": 3},
+    "impact": "vdfrunrender:audit/explosion_burst"
+  }
+}

@@ -1,0 +1,538 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/aura_flow",
+  "metadata": {
+    "effect_kind": "AURA"
+  },
+  "paths": [
+    {
+      "id": "body",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        -0.85,
+        0
+      ],
+      "end": [
+        0,
+        -0.85,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "gas",
+      "kind": "BILLBOARD",
+      "width": 1.25,
+      "height": 1.55
+    },
+    {
+      "id": "wisp",
+      "kind": "BILLBOARD",
+      "width": 1.0,
+      "height": 1.8
+    },
+    {
+      "id": "haze",
+      "kind": "BILLBOARD",
+      "width": 1.6,
+      "height": 1.85
+    }
+  ],
+  "materials": [
+    {
+      "id": "gas",
+      "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+      "color": [
+        0.12,
+        0.36,
+        0.62,
+        0.32
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "wisp",
+      "texture": "vdfrunrender:textures/vfx/aura_wisp.png",
+      "color": [
+        0.18,
+        0.7,
+        1,
+        0.3
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "haze",
+      "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+      "color": [
+        0.19,
+        0.5,
+        0.7,
+        0.22
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "body_gas",
+      "role": "CORE",
+      "geometry": "gas",
+      "material": "gas",
+      "path": "body",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 28,
+        "element_lifetime_seconds": 12,
+        "motion": {
+          "spawn_shape": "CYLINDER",
+          "dimensions": [
+            1.05,
+            0.5,
+            1.05
+          ],
+          "velocity": [
+            0,
+            0.38,
+            0
+          ],
+          "velocity_variation": [
+            0.1,
+            0.12,
+            0.1
+          ],
+          "radial_speed": 0.16,
+          "acceleration": [
+            0,
+            0.1,
+            0
+          ],
+          "drag": 0.28,
+          "seed": 710,
+          "initial_rotation_variation_radians": 0.9,
+          "angular_velocity_radians_per_second": 0.14,
+          "angular_velocity_variation_radians_per_second": 0.12
+        },
+        "particle_simulation": {
+          "capacity": 128,
+          "particle_lifetime_seconds": 2.2,
+          "particle_lifetime_variation": 0.25,
+          "simulation_space": "LOCAL",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.22
+              },
+              {
+                "time": 0.25,
+                "value": 0.65
+              },
+              {
+                "time": 0.8,
+                "value": 1.05
+              },
+              {
+                "time": 1,
+                "value": 1.2
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 0.18,
+                "value": 0.65
+              },
+              {
+                "time": 0.65,
+                "value": 0.35
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": [
+            {
+              "type": "VORTEX",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.45,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 710
+            },
+            {
+              "type": "TURBULENCE",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.11,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 711
+            },
+            {
+              "type": "REPEL",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.13,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 712
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "flowing_wisps",
+      "role": "CORE",
+      "geometry": "wisp",
+      "material": "wisp",
+      "path": "body",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 48,
+        "element_lifetime_seconds": 12,
+        "motion": {
+          "spawn_shape": "CYLINDER",
+          "dimensions": [
+            1.15,
+            0.62,
+            1.15
+          ],
+          "velocity": [
+            0,
+            0.85,
+            0
+          ],
+          "velocity_variation": [
+            0.1,
+            0.22,
+            0.1
+          ],
+          "radial_speed": 0.18,
+          "acceleration": [
+            0,
+            0.16,
+            0
+          ],
+          "drag": 0.2,
+          "seed": 720,
+          "initial_rotation_variation_radians": 0.32,
+          "angular_velocity_radians_per_second": 0.12,
+          "angular_velocity_variation_radians_per_second": 0.12
+        },
+        "particle_simulation": {
+          "capacity": 160,
+          "particle_lifetime_seconds": 1.8,
+          "particle_lifetime_variation": 0.25,
+          "simulation_space": "LOCAL",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.22
+              },
+              {
+                "time": 0.2,
+                "value": 0.58
+              },
+              {
+                "time": 0.75,
+                "value": 0.9
+              },
+              {
+                "time": 1,
+                "value": 0.5
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 0.16,
+                "value": 0.8
+              },
+              {
+                "time": 0.6,
+                "value": 0.55
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": [
+            {
+              "type": "VORTEX",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.6,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 720
+            },
+            {
+              "type": "TURBULENCE",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.16,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 721
+            },
+            {
+              "type": "REPEL",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.18,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 722
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "outward_haze",
+      "role": "CORE",
+      "geometry": "haze",
+      "material": "haze",
+      "path": "body",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 16,
+        "element_lifetime_seconds": 12,
+        "motion": {
+          "spawn_shape": "CYLINDER",
+          "dimensions": [
+            1.45,
+            0.5,
+            1.45
+          ],
+          "velocity": [
+            0,
+            0.45,
+            0
+          ],
+          "velocity_variation": [
+            0.13,
+            0.13,
+            0.13
+          ],
+          "radial_speed": 0.28,
+          "acceleration": [
+            0,
+            0.05,
+            0
+          ],
+          "drag": 0.22,
+          "seed": 730,
+          "initial_rotation_variation_radians": 1.7,
+          "angular_velocity_radians_per_second": -0.12,
+          "angular_velocity_variation_radians_per_second": 0.12
+        },
+        "particle_simulation": {
+          "capacity": 96,
+          "particle_lifetime_seconds": 2.8,
+          "particle_lifetime_variation": 0.25,
+          "simulation_space": "LOCAL",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.3
+              },
+              {
+                "time": 0.25,
+                "value": 0.7
+              },
+              {
+                "time": 1,
+                "value": 1.35
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 0.2,
+                "value": 0.5
+              },
+              {
+                "time": 0.6,
+                "value": 0.22
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": [
+            {
+              "type": "VORTEX",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.25,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 730
+            },
+            {
+              "type": "TURBULENCE",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.12,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 731
+            },
+            {
+              "type": "REPEL",
+              "position": [
+                0,
+                0,
+                0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 3.5,
+              "strength": 0.2,
+              "frequency": 0.85,
+              "temporal_speed": 0.6,
+              "seed": 732
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "flow",
+    "phases": [
+      {
+        "id": "flow",
+        "components": [
+          "body_gas",
+          "flowing_wisps",
+          "outward_haze"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

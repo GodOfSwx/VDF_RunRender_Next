@@ -1,0 +1,71 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/wake_late_join",
+  "metadata": {
+    "effect_kind": "PROJECTILE",
+    "procedural_profile": "runrender:wake_sequence"
+  },
+  "parameters": {
+    "speed": {"default": 10.0, "min": 0.1, "max": 256, "mutability": "STRUCTURAL"},
+    "wake_spacing": {"default": 1.0, "min": 0.1, "max": 64, "mutability": "RUNTIME"},
+    "wake_max_slots": {"default": 32, "min": 1, "max": 64, "mutability": "STRUCTURAL"},
+    "wake_max_lifetime": {"default": 4.0, "min": 0.05, "max": 10, "mutability": "STRUCTURAL"},
+    "wake_max_spawns_per_tick": {"default": 8, "min": 1, "max": 64, "mutability": "STRUCTURAL"},
+    "wake_teleport_threshold": {"default": 200.0, "min": 1, "max": 1000, "mutability": "STRUCTURAL"},
+    "wake_rc": {"default": 1.2, "min": 0.1, "max": 10, "mutability": "STRUCTURAL"},
+    "wake_epsilon": {"default": 1.0, "min": 0.0, "max": 10, "mutability": "STRUCTURAL"},
+    "wake_length": {"default": 2.0, "min": 0.1, "max": 10, "mutability": "STRUCTURAL"},
+    "wake_rim_width": {"default": 0.4, "min": 0.0, "max": 2.0, "mutability": "STRUCTURAL"},
+    "wake_rings": {"default": 8.0, "min": 2, "max": 16, "mutability": "STRUCTURAL"},
+    "wake_sectors": {"default": 16.0, "min": 3, "max": 64, "mutability": "STRUCTURAL"},
+    "wake_body_alpha": {"default": 0.12, "min": 0.0, "max": 1.0, "mutability": "RUNTIME"},
+    "wake_rim_alpha": {"default": 0.95, "min": 0.0, "max": 1.0, "mutability": "RUNTIME"}
+  },
+  "quick": {
+    "paths": {
+      "flight": {"kind": "LINEAR", "space": "LOCAL", "start": [0, 0, 0], "end": [0, 0, 100]},
+      "impact_origin": {"kind": "LINEAR", "space": "WORLD", "start": [0, 0, 0], "end": [0, 0, 0]}
+    },
+    "geometries": {
+      "head": {"kind": "BILLBOARD", "width": 0.3, "height": 0.3}
+    },
+    "materials": {
+      "head": {"texture": "vdfrunrender:textures/vfx/smoke_soft.png", "color": [0.75, 0.95, 1, 1], "blend": "ADDITIVE", "lighting": "FULLBRIGHT"}
+    },
+    "phases": [
+      {
+        "id": "flight",
+        "layers": [
+          {"id": "head", "geometry": "head", "material": "head"}
+        ],
+        "completion": {"kind": "COMPONENT", "component": "head"},
+        "defaults": {"path": "flight", "life": 10.0}
+      },
+      {
+        "id": "impact",
+        "layers": [
+          {"id": "flash", "geometry": "head", "material": "head"}
+        ],
+        "completion": {"kind": "COMPONENT", "component": "flash"},
+        "defaults": {"path": "impact_origin", "life": 0.5}
+      }
+    ],
+    "initial_phase": "flight",
+    "transitions": [
+      {
+        "id": "arrive",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {"kind": "PHASE_COMPLETE"},
+        "anchor": {"component": "head", "pose": "TERMINAL"}
+      },
+      {
+        "id": "hit",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {"kind": "SIGNAL", "signal": "impact"},
+        "anchor": {"component": "head", "pose": "CURRENT"}
+      }
+    ]
+  }
+}

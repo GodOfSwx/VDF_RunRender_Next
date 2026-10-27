@@ -1,0 +1,36 @@
+# Build output and local caches
+.gradle/
+**/build/
+/core/bin/
+/runtime/bin/
+node_modules/
+__pycache__/
+*.py[cod]
+*.class
+.idea/
+.vscode/
+/.lwjgl/
+
+# Local game state, probe worlds, reports and backups
+/run/
+/run-*/
+/.tmp/
+/logs/
+*.log
+*.jfr
+*.hprof
+*.exec
+/jacocoagent.jar
+
+# Local credentials (example environment files may be versioned)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519

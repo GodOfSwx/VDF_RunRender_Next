@@ -1,0 +1,73 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/mesh_tear",
+  "metadata": {
+    "effect_kind": "GENERIC"
+  },
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {
+      "id": "cloth_geom",
+      "kind": "CLOTH",
+      "cloth": {
+        "v2": true,
+        "grid_width": 9,
+        "grid_height": 9,
+        "width": 2.0,
+        "height": 2.0,
+        "mass": 1.0,
+        "iterations": 8,
+        "pin": "TOP_EDGE",
+        "direction": [0, 0, 1],
+        "acceleration": [0, -1000.0, 0],
+        "stretch_compliance": 0.0,
+        "shear_compliance": 0.0,
+        "bend_compliance": 0.0,
+        "damping": 0.0,
+        "drag": 0.0,
+        "lift": 0.0,
+        "soft_body": {
+          "tearing": true,
+          "tear_strain": 1.5
+        }
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "cloth_mat",
+      "color": [1.0, 0.4, 0.3, 1.0],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "cloth_body",
+      "role": "CORE",
+      "geometry": "cloth_geom",
+      "material": "cloth_mat",
+      "activation_seconds": 0.0,
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 30.0
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "active",
+    "phases": [
+      {
+        "id": "active",
+        "components": ["cloth_body"],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

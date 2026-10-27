@@ -1,0 +1,1260 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/hollow_purple_cinematic",
+  "metadata": {
+    "effect_kind": "PROJECTILE"
+  },
+  "quick": {
+    "paths": {
+      "blue_origin": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [-1.4, 0.2, 2.2],
+        "end": [-1.4, 0.2, 2.2]
+      },
+      "red_origin": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [1.4, 0.2, 2.2],
+        "end": [1.4, 0.2, 2.2]
+      },
+      "blue_charge_path": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [-1.4, 0.2, 2.2],
+        "end": [0, 0.15, 2.2]
+      },
+      "red_charge_path": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [1.4, 0.2, 2.2],
+        "end": [0, 0.15, 2.2]
+      },
+      "center_point": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [0, 0.15, 2.2],
+        "end": [0, 0.15, 2.2]
+      },
+      "flight_path": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [0, 0.15, 2.2],
+        "end": [0, 0.15, 26.2]
+      },
+      "impact_point": {
+        "kind": "LINEAR",
+        "space": "WORLD",
+        "start": [0, 0, 0],
+        "end": [0, 0, 0]
+      }
+    },
+    "geometries": {
+      "sphere_core_small": {
+        "kind": "SPHERE",
+        "radius": 0.22,
+        "facets": 36
+      },
+      "sphere_shell_small": {
+        "kind": "SPHERE",
+        "radius": 0.30,
+        "facets": 40
+      },
+      "halo_quad_compact": {
+        "kind": "BILLBOARD",
+        "width": 1.6,
+        "height": 1.6
+      },
+      "halo_quad_wide": {
+        "kind": "BILLBOARD",
+        "width": 2.4,
+        "height": 2.4
+      },
+      "spark_particle_medium": {
+        "kind": "BILLBOARD",
+        "width": 0.32,
+        "height": 0.32
+      },
+      "spark_particle_small": {
+        "kind": "BILLBOARD",
+        "width": 0.18,
+        "height": 0.18
+      },
+      "purple_void_core": {
+        "kind": "SPHERE",
+        "radius": 0.13,
+        "facets": 36
+      },
+      "purple_inner_plasma": {
+        "kind": "SPHERE",
+        "radius": 0.23,
+        "facets": 44
+      },
+      "purple_outer_plasma": {
+        "kind": "SPHERE",
+        "radius": 0.33,
+        "facets": 44
+      },
+      "accretion_ring_neon": {
+        "kind": "BILLBOARD",
+        "width": 1.9,
+        "height": 1.9
+      },
+      "mach_shock_ring": {
+        "kind": "BILLBOARD",
+        "width": 1.2,
+        "height": 1.2
+      },
+      "mach_vapor_cone": {
+        "kind": "BILLBOARD",
+        "width": 1.2,
+        "height": 1.2
+      },
+      "flight_core_ribbon": {
+        "kind": "RIBBON",
+        "facing": "CAMERA",
+        "smooth": true,
+        "max_points": 96,
+        "point_spacing": 0.08,
+        "lifetime": 0.45,
+        "width_over_life": {
+          "interpolation": "LINEAR",
+          "keys": [
+            {"time": 0, "value": 0.45},
+            {"time": 0.3, "value": 0.25},
+            {"time": 1, "value": 0.01}
+          ]
+        },
+        "color_over_life": {
+          "interpolation": "LINEAR",
+          "keys": [
+            {"time": 0, "value": [1, 1, 1, 1]},
+            {"time": 1, "value": [0.75, 0.25, 1, 0]}
+          ]
+        }
+      },
+      "pressure_disc_wide": {
+        "kind": "BILLBOARD",
+        "width": 3.6,
+        "height": 3.6
+      },
+      "blast_flash_quad": {
+        "kind": "BILLBOARD",
+        "width": 1.6,
+        "height": 1.6
+      },
+      "launch_shockwave_ring": {
+        "kind": "BILLBOARD",
+        "width": 4.2,
+        "height": 4.2
+      },
+      "impact_flash_huge": {
+        "kind": "BILLBOARD",
+        "width": 5.5,
+        "height": 5.5
+      },
+      "impact_ring_huge": {
+        "kind": "BILLBOARD",
+        "width": 8.0,
+        "height": 8.0
+      },
+      "impact_vertical_beam": {
+        "kind": "BILLBOARD",
+        "width": 3.2,
+        "height": 22.0
+      }
+    },
+    "materials": {
+      "blue_core_mat": {
+        "texture": "vdfrunrender:textures/vfx/hollow_blue_core.png",
+        "color": [0.3, 0.85, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "blue_shell_mat": {
+        "texture": "vdfrunrender:textures/vfx/orb_plasma.png",
+        "color": [0.1, 0.6, 1, 0.85],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "blue_halo_mat": {
+        "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+        "color": [0.15, 0.65, 1, 0.7],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "blue_sparks_mat": {
+        "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+        "color": [0.4, 0.9, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "red_core_mat": {
+        "texture": "vdfrunrender:textures/vfx/hollow_red_core.png",
+        "color": [1, 0.3, 0.12, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "red_shell_mat": {
+        "texture": "vdfrunrender:textures/vfx/orb_plasma.png",
+        "color": [1, 0.15, 0.05, 0.85],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "red_halo_mat": {
+        "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+        "color": [1, 0.2, 0.08, 0.7],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "red_sparks_mat": {
+        "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+        "color": [1, 0.4, 0.15, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "void_singularity_mat": {
+        "color": [0.005, 0, 0.01, 1],
+        "blend": "OPAQUE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_inner_plasma_mat": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_core.png",
+        "color": [1, 0.85, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_outer_plasma_mat": {
+        "texture": "vdfrunrender:textures/vfx/orb_plasma.png",
+        "color": [0.8, 0.2, 1, 0.88],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_ring_neon_mat": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_ring.png",
+        "color": [1, 0.45, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_corona_mat": {
+        "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+        "color": [0.65, 0.15, 0.95, 0.6],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_wisp_mat": {
+        "texture": "vdfrunrender:textures/vfx/aura_wisp.png",
+        "color": [0.85, 0.4, 1, 0.8],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "clash_flash_mat": {
+        "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+        "color": [1, 0.95, 1, 0.9],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_sparks_mat": {
+        "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+        "color": [1, 0.6, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "flight_ribbon_mat": {
+        "texture": "vdfrunrender:textures/vfx/beam_soft.png",
+        "color": [0.85, 0.35, 1.0, 0.85],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "impact_pillar_mat": {
+        "texture": "vdfrunrender:textures/vfx/beam_soft.png",
+        "color": [0.9, 0.4, 1.0, 0.95],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "impact_ring_mat": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_ring.png",
+        "color": [1, 0.5, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      }
+    },
+    "defaults": {
+      "role": "SECONDARY"
+    },
+    "phases": [
+      {
+        "id": "manifest",
+        "layers": [
+          {
+            "id": "blue_core",
+            "role": "CORE",
+            "path": "blue_origin",
+            "geometry": "sphere_core_small",
+            "material": "blue_core_mat",
+            "life": 2.2,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.05, 0.05, 0.05]},
+                  {"time": 0.35, "value": [1.14, 1.14, 1.14]},
+                  {"time": 0.9, "value": [0.95, 0.95, 0.95]},
+                  {"time": 1.6, "value": [1.08, 1.08, 1.08]},
+                  {"time": 2.2, "value": [1.0, 1.0, 1.0]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 2.2, "value": [6.5, 15.5, 3.5]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "blue_shell",
+            "path": "blue_origin",
+            "geometry": "sphere_shell_small",
+            "material": "blue_shell_mat",
+            "life": 2.2,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.05, 0.05, 0.05]},
+                  {"time": 0.35, "value": [1.16, 1.16, 1.16]},
+                  {"time": 0.9, "value": [0.94, 0.94, 0.94]},
+                  {"time": 1.6, "value": [1.10, 1.10, 1.10]},
+                  {"time": 2.2, "value": [1.0, 1.0, 1.0]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 2.2, "value": [-7.5, -17.0, -4.5]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "blue_halo",
+            "path": "blue_origin",
+            "geometry": "halo_quad_compact",
+            "material": "blue_halo_mat",
+            "life": 2.2,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.45, "value": [1.25, 1.25, 1.25]},
+                  {"time": 2.2, "value": [1.05, 1.05, 1.05]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "blue_suction_wisps",
+            "path": "blue_origin",
+            "geometry": "spark_particle_medium",
+            "material": "blue_sparks_mat",
+            "life": 2.2,
+            "emit": {
+              "count": 0,
+              "rate": 160,
+              "life": 0.02,
+              "motion": {
+                "spawn_shape": "SPHERE",
+                "dimensions": [2.4, 2.4, 2.4],
+                "radial_speed": -6.2,
+                "velocity": [0, 0, 0],
+                "velocity_variation": [0.5, 0.5, 0.5],
+                "acceleration": [0, 0, 0],
+                "drag": 0.92,
+                "seed": 101
+              },
+              "particles": {
+                "capacity": 120,
+                "particle_lifetime_seconds": 0.55,
+                "particle_lifetime_variation": 0.15,
+                "simulation_space": "WORLD",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 0.35},
+                    {"time": 0.75, "value": 0.18},
+                    {"time": 1, "value": 0.02}
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 0},
+                    {"time": 0.25, "value": 1.0},
+                    {"time": 0.85, "value": 0.8},
+                    {"time": 1, "value": 0}
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "red_core",
+            "path": "red_origin",
+            "geometry": "sphere_core_small",
+            "material": "red_core_mat",
+            "activation": 0.9,
+            "life": 1.3,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.05, 0.05, 0.05]},
+                  {"time": 0.35, "value": [1.14, 1.14, 1.14]},
+                  {"time": 0.8, "value": [0.95, 0.95, 0.95]},
+                  {"time": 1.3, "value": [1.02, 1.02, 1.02]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.3, "value": [-6.5, -15.5, -3.5]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "red_shell",
+            "path": "red_origin",
+            "geometry": "sphere_shell_small",
+            "material": "red_shell_mat",
+            "activation": 0.9,
+            "life": 1.3,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.05, 0.05, 0.05]},
+                  {"time": 0.35, "value": [1.16, 1.16, 1.16]},
+                  {"time": 0.8, "value": [0.93, 0.93, 0.93]},
+                  {"time": 1.3, "value": [1.02, 1.02, 1.02]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.3, "value": [7.5, 17.0, 4.5]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "red_halo",
+            "path": "red_origin",
+            "geometry": "halo_quad_compact",
+            "material": "red_halo_mat",
+            "activation": 0.9,
+            "life": 1.3,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.35, "value": [1.25, 1.25, 1.25]},
+                  {"time": 1.3, "value": [1.05, 1.05, 1.05]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "red_repulsion_wisps",
+            "path": "red_origin",
+            "geometry": "spark_particle_medium",
+            "material": "red_sparks_mat",
+            "activation": 0.9,
+            "life": 1.3,
+            "emit": {
+              "count": 0,
+              "rate": 160,
+              "life": 0.02,
+              "motion": {
+                "spawn_shape": "SPHERE",
+                "dimensions": [0.35, 0.35, 0.35],
+                "radial_speed": 6.8,
+                "velocity": [0, 0, 0],
+                "velocity_variation": [0.6, 0.6, 0.6],
+                "acceleration": [0, 0, 0],
+                "drag": 0.85,
+                "seed": 202
+              },
+              "particles": {
+                "capacity": 120,
+                "particle_lifetime_seconds": 0.55,
+                "particle_lifetime_variation": 0.15,
+                "simulation_space": "WORLD",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 0.38},
+                    {"time": 0.45, "value": 0.22},
+                    {"time": 1, "value": 0.02}
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 1.0},
+                    {"time": 0.65, "value": 0.85},
+                    {"time": 1, "value": 0}
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "blue_core"
+        }
+      },
+      {
+        "id": "converge",
+        "layers": [
+          {
+            "id": "blue_charge_core",
+            "role": "CORE",
+            "path": "blue_charge_path",
+            "geometry": "sphere_core_small",
+            "material": "blue_core_mat",
+            "life": 1.0,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.0, "value": [10, 25, 8]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "blue_charge_shell",
+            "path": "blue_charge_path",
+            "geometry": "sphere_shell_small",
+            "material": "blue_shell_mat",
+            "life": 1.0,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.0, "value": [-11, -28, -9]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "blue_charge_halo",
+            "path": "blue_charge_path",
+            "geometry": "halo_quad_compact",
+            "material": "blue_halo_mat",
+            "life": 1.0
+          },
+          {
+            "id": "red_charge_core",
+            "path": "red_charge_path",
+            "geometry": "sphere_core_small",
+            "material": "red_core_mat",
+            "life": 1.0,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.0, "value": [-10, -25, -8]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "red_charge_shell",
+            "path": "red_charge_path",
+            "geometry": "sphere_shell_small",
+            "material": "red_shell_mat",
+            "life": 1.0,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.0, "value": [11, 28, 9]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "red_charge_halo",
+            "path": "red_charge_path",
+            "geometry": "halo_quad_compact",
+            "material": "red_halo_mat",
+            "life": 1.0
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "blue_charge_core"
+        }
+      },
+      {
+        "id": "clash",
+        "layers": [
+          {
+            "id": "clash_flash_center",
+            "role": "CORE",
+            "path": "center_point",
+            "geometry": "blast_flash_quad",
+            "material": "clash_flash_mat",
+            "life": 1.2,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.4, 0.4, 0.4]},
+                  {"time": 0.15, "value": [1.6, 1.6, 1.6]},
+                  {"time": 0.6, "value": [0.8, 0.8, 0.8]},
+                  {"time": 1.2, "value": [0.1, 0.1, 0.1]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "material.opacity": {
+                "keys": [
+                  {"time": 0, "value": 1.0},
+                  {"time": 0.2, "value": 0.85},
+                  {"time": 0.7, "value": 0.3},
+                  {"time": 1.2, "value": 0}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "clash_accretion_ring",
+            "path": "center_point",
+            "orientation": "PATH_TANGENT",
+            "geometry": "accretion_ring_neon",
+            "material": "purple_ring_neon_mat",
+            "life": 1.2,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.2, 0.2, 0.2]},
+                  {"time": 0.4, "value": [1.8, 1.8, 1.8]},
+                  {"time": 1.2, "value": [2.8, 2.8, 2.8]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT"
+              },
+              "transform.rotation": {
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.2, "value": [0, 0, 15]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "material.opacity": {
+                "keys": [
+                  {"time": 0, "value": 1.0},
+                  {"time": 0.7, "value": 0.85},
+                  {"time": 1.2, "value": 0}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "clash_void_core",
+            "path": "center_point",
+            "geometry": "purple_void_core",
+            "material": "void_singularity_mat",
+            "life": 1.2,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.3, "value": [1.0, 1.0, 1.0]},
+                  {"time": 1.2, "value": [1.0, 1.0, 1.0]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "clash_inner_plasma",
+            "path": "center_point",
+            "geometry": "purple_inner_plasma",
+            "material": "purple_inner_plasma_mat",
+            "life": 1.2,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.35, "value": [1.05, 1.05, 1.05]},
+                  {"time": 1.2, "value": [1.0, 1.0, 1.0]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.2, "value": [12, 30, 10]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "clash_outer_plasma",
+            "path": "center_point",
+            "geometry": "purple_outer_plasma",
+            "material": "purple_outer_plasma_mat",
+            "life": 1.2,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.35, "value": [1.05, 1.05, 1.05]},
+                  {"time": 1.2, "value": [1.0, 1.0, 1.0]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.2, "value": [-14, -35, -11]}
+                ]
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "clash_flash_center"
+        }
+      },
+      {
+        "id": "flight",
+        "layers": [
+          {
+            "id": "launch_mach_ring",
+            "path": "center_point",
+            "orientation": "PATH_TANGENT",
+            "geometry": "launch_shockwave_ring",
+            "material": "purple_ring_neon_mat",
+            "life": 0.60,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.3, 0.3, 0.3]},
+                  {"time": 0.60, "value": [4.8, 4.8, 4.8]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT"
+              },
+              "material.opacity": {
+                "keys": [
+                  {"time": 0, "value": 1.0},
+                  {"time": 0.60, "value": 0}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "launch_recoil_sparks",
+            "path": "center_point",
+            "geometry": "spark_particle_medium",
+            "material": "purple_sparks_mat",
+            "life": 0.10,
+            "emit": {
+              "count": 56,
+              "rate": 0,
+              "life": 0.08,
+              "motion": {
+                "spawn_shape": "SPHERE",
+                "dimensions": [0.3, 0.3, 0.3],
+                "velocity": [0, 0, -5.0],
+                "velocity_variation": [3.5, 3.5, 2.5],
+                "acceleration": [0, -2.0, 0],
+                "drag": 0.85,
+                "seed": 888
+              },
+              "particles": {
+                "capacity": 64,
+                "particle_lifetime_seconds": 0.65,
+                "particle_lifetime_variation": 0.15,
+                "simulation_space": "WORLD",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 0.24},
+                    {"time": 0.4, "value": 0.15},
+                    {"time": 1, "value": 0.015}
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 1.0},
+                    {"time": 0.6, "value": 0.8},
+                    {"time": 1, "value": 0}
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "id": "flight_mach_ring",
+            "path": "flight_path",
+            "repeat_along_path": {
+              "interval_distance": 2.8,
+              "speed": 10.0,
+              "start_distance": 1.6,
+              "count": 8
+            },
+            "orientation": "PATH_TANGENT",
+            "geometry": "mach_shock_ring",
+            "material": "purple_ring_neon_mat",
+            "life": 0.70,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.5, 0.5, 0.5]},
+                  {"time": 0.70, "value": [4.8, 4.8, 4.8]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": 1.0},
+                  {"time": 0.40, "value": 0.85},
+                  {"time": 0.70, "value": 0}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_mach_vapor",
+            "path": "flight_path",
+            "repeat_along_path": {
+              "interval_distance": 2.8,
+              "speed": 10.0,
+              "start_distance": 1.6,
+              "count": 8
+            },
+            "orientation": "PATH_TANGENT",
+            "geometry": "mach_vapor_cone",
+            "material": "purple_corona_mat",
+            "life": 0.70,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.4, 0.4, 0.4]},
+                  {"time": 0.70, "value": [3.6, 3.6, 3.6]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": 0.7},
+                  {"time": 0.40, "value": 0.4},
+                  {"time": 0.70, "value": 0}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_void_singularity",
+            "path": "flight_path",
+            "geometry": "purple_void_core",
+            "material": "void_singularity_mat",
+            "life": 2.4
+          },
+          {
+            "id": "flight_inner_plasma",
+            "role": "CORE",
+            "path": "flight_path",
+            "geometry": "purple_inner_plasma",
+            "material": "purple_inner_plasma_mat",
+            "life": 2.4,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 2.4, "value": [25, 68, 20]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_outer_plasma",
+            "path": "flight_path",
+            "geometry": "purple_outer_plasma",
+            "material": "purple_outer_plasma_mat",
+            "life": 2.4,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 2.4, "value": [-28, -75, -22]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_core_ribbon",
+            "path": "flight_path",
+            "geometry": "flight_core_ribbon",
+            "material": "flight_ribbon_mat",
+            "life": 2.4
+          },
+          {
+            "id": "flight_corona",
+            "path": "flight_path",
+            "geometry": "pressure_disc_wide",
+            "material": "purple_corona_mat",
+            "life": 2.4
+          },
+          {
+            "id": "flight_accretion_ring",
+            "path": "flight_path",
+            "orientation": "PATH_TANGENT",
+            "geometry": "accretion_ring_neon",
+            "material": "purple_ring_neon_mat",
+            "life": 2.4,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 2.4, "value": [0, 0, 30]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_wake_sparks",
+            "path": "flight_path",
+            "geometry": "spark_particle_small",
+            "material": "purple_sparks_mat",
+            "life": 2.4,
+            "emit": {
+              "count": 0,
+              "rate": 180,
+              "life": 0.02,
+              "motion": {
+                "spawn_shape": "SPHERE",
+                "dimensions": [0.6, 0.6, 0.6],
+                "velocity": [0, 0, -2.5],
+                "velocity_variation": [2.0, 2.0, 2.0],
+                "acceleration": [0, 0, 0],
+                "drag": 0.88,
+                "seed": 919
+              },
+              "particles": {
+                "capacity": 160,
+                "particle_lifetime_seconds": 0.65,
+                "particle_lifetime_variation": 0.15,
+                "simulation_space": "WORLD",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 0.2},
+                    {"time": 0.4, "value": 0.12},
+                    {"time": 1, "value": 0.015}
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 1.0},
+                    {"time": 0.5, "value": 0.8},
+                    {"time": 1, "value": 0}
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "flight_inner_plasma"
+        }
+      },
+      {
+        "id": "impact",
+        "layers": [
+          {
+            "id": "impact_annihilation_flash",
+            "role": "CORE",
+            "path": "impact_point",
+            "geometry": "impact_flash_huge",
+            "material": "clash_flash_mat",
+            "life": 1.5,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.3, 0.3, 0.3]},
+                  {"time": 0.12, "value": [2.2, 2.2, 2.2]},
+                  {"time": 1.5, "value": [4.5, 4.5, 4.5]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "material.opacity": {
+                "keys": [
+                  {"time": 0, "value": 1.0},
+                  {"time": 0.30, "value": 0.9},
+                  {"time": 1.5, "value": 0}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "impact_vertical_pillar",
+            "path": "impact_point",
+            "geometry": "impact_vertical_beam",
+            "material": "impact_pillar_mat",
+            "offset": [0, 11.0, 0],
+            "life": 1.5,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.3, 0.15, 0.3]},
+                  {"time": 0.20, "value": [1.4, 1.0, 1.4]},
+                  {"time": 1.5, "value": [2.8, 1.0, 2.8]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "material.opacity": {
+                "keys": [
+                  {"time": 0, "value": 1.0},
+                  {"time": 0.40, "value": 0.95},
+                  {"time": 1.5, "value": 0}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "impact_surface_shockwave",
+            "path": "impact_point",
+            "orientation": "SURFACE_NORMAL",
+            "geometry": "impact_ring_huge",
+            "material": "impact_ring_mat",
+            "life": 1.5,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.30, "value": [2.5, 2.5, 2.5]},
+                  {"time": 1.5, "value": [5.8, 5.8, 5.8]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT"
+              },
+              "material.opacity": {
+                "keys": [
+                  {"time": 0, "value": 1.0},
+                  {"time": 0.45, "value": 0.9},
+                  {"time": 1.5, "value": 0}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "impact_smoke_burst",
+            "path": "impact_point",
+            "geometry": "pressure_disc_wide",
+            "material": "purple_corona_mat",
+            "life": 1.5,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {"time": 0, "value": [0.4, 0.4, 0.4]},
+                  {"time": 0.40, "value": [3.0, 3.0, 3.0]},
+                  {"time": 1.5, "value": [5.2, 5.2, 5.2]}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT"
+              },
+              "material.opacity": {
+                "keys": [
+                  {"time": 0, "value": 0.85},
+                  {"time": 0.60, "value": 0.5},
+                  {"time": 1.5, "value": 0}
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "impact_ejecta_sparks",
+            "path": "impact_point",
+            "geometry": "spark_particle_medium",
+            "material": "purple_sparks_mat",
+            "life": 0.10,
+            "emit": {
+              "count": 84,
+              "rate": 0,
+              "life": 0.08,
+              "motion": {
+                "spawn_shape": "SPHERE",
+                "dimensions": [0.35, 0.35, 0.35],
+                "velocity": [0, 2.0, 0],
+                "velocity_variation": [5.5, 5.5, 5.5],
+                "acceleration": [0, -4.5, 0],
+                "drag": 0.78,
+                "seed": 929
+              },
+              "particles": {
+                "capacity": 128,
+                "particle_lifetime_seconds": 1.3,
+                "particle_lifetime_variation": 0.25,
+                "simulation_space": "WORLD",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 0.24},
+                    {"time": 0.35, "value": 0.15},
+                    {"time": 1, "value": 0.02}
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {"time": 0, "value": 1.0},
+                    {"time": 0.65, "value": 0.85},
+                    {"time": 1, "value": 0}
+                  ]
+                },
+                "collision_response": {
+                  "mode": "BOUNCE",
+                  "restitution": 0.35,
+                  "friction": 0.25
+                }
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "impact_annihilation_flash"
+        }
+      }
+    ],
+    "initial_phase": "manifest",
+    "transitions": [
+      {
+        "id": "manifest_to_converge",
+        "from": "manifest",
+        "to": "converge",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        }
+      },
+      {
+        "id": "converge_to_clash",
+        "from": "converge",
+        "to": "clash",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        }
+      },
+      {
+        "id": "clash_to_flight",
+        "from": "clash",
+        "to": "flight",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        }
+      },
+      {
+        "id": "flight_to_impact",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        },
+        "anchor": {
+          "component": "flight_inner_plasma",
+          "pose": "TERMINAL"
+        }
+      },
+      {
+        "id": "flight_hit",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {
+          "kind": "SIGNAL",
+          "signal": "impact"
+        },
+        "anchor": {
+          "component": "flight_inner_plasma",
+          "pose": "CURRENT"
+        }
+      }
+    ]
+  }
+}

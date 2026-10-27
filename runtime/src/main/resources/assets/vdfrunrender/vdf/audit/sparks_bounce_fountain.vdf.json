@@ -1,0 +1,129 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/sparks_bounce_fountain",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, 0]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "spark_quad",
+      "kind": "BILLBOARD",
+      "width": 0.25,
+      "height": 0.25
+    }
+  ],
+  "materials": [
+    {
+      "id": "spark_material",
+      "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+      "color": [1.0, 0.65, 0.18, 1.0],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "spark_fountain_emitter",
+      "role": "CORE",
+      "geometry": "spark_quad",
+      "material": "spark_material",
+      "drivers": [],
+      "emission": {
+        "burst_count": 4,
+        "rate_per_second": 12.0,
+        "element_lifetime_seconds": 3.0,
+        "motion": {
+          "spawn_shape": "CONE",
+          "dimensions": [0.2, 0.5, 0.2],
+          "velocity": [0.0, 5.5, 0.0],
+          "velocity_variation": [1.8, 1.2, 1.8],
+          "acceleration": [0.0, -9.81, 0.0],
+          "drag": 0.04,
+          "seed": 777
+        },
+        "particle_simulation": {
+          "capacity": 48,
+          "particle_lifetime_seconds": 2.8,
+          "particle_lifetime_variation": 0.3,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": [
+            [0.0, 0.15],
+            [0.2, 0.25],
+            [0.8, 0.18],
+            [1.0, 0.02]
+          ],
+          "opacity_over_life": [
+            [0.0, 1.0],
+            [0.85, 0.9],
+            [1.0, 0.0]
+          ],
+          "force_fields": [],
+          "color_over_life": [
+            {
+              "time": 0.0,
+              "color": [1.0, 0.95, 0.7, 1.0]
+            },
+            {
+              "time": 0.5,
+              "color": [1.0, 0.5, 0.1, 1.0]
+            },
+            {
+              "time": 1.0,
+              "color": [0.8, 0.15, 0.02, 0.0]
+            }
+          ],
+          "collision_response": {
+            "mode": "BOUNCE",
+            "restitution": 0.72,
+            "friction": 0.18
+          },
+          "trail": {
+            "lifetime_seconds": 0.25,
+            "sample_spacing_seconds": 0.02,
+            "max_points": 14,
+            "width_over_life": [
+              [0.0, 0.0],
+              [1.0, 0.08]
+            ],
+            "color_over_life": [
+              {
+                "time": 0.0,
+                "color": [1.0, 0.8, 0.3, 0.0]
+              },
+              {
+                "time": 1.0,
+                "color": [1.0, 0.4, 0.05, 1.0]
+              }
+            ]
+          },
+          "sub_emitters": {
+            "on_collision": "vdfrunrender:audit/particle_contact_flash"
+          }
+        }
+      },
+      "path": "origin"
+    }
+  ],
+  "composition": {
+    "initial_phase": "active",
+    "phases": [
+      {
+        "id": "active",
+        "components": [
+          "spark_fountain_emitter"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

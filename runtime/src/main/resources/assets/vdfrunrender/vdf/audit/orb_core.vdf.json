@@ -1,0 +1,7 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/orb_core",
+  "runrender": {
+    "template": "vdfrunrender:orb_core"
+  }
+}

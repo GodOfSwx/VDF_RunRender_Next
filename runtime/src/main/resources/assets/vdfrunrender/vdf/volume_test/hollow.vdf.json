@@ -1,0 +1,16 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:volume_test/hollow",
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {"id":"hollow","kind":"VOLUME_FIELD","shape":"SPHERE","radius":1.0,"height":2.0,"facets":8,"steps":8,"noise_scale":2.0,"absorption":1.0,"emission":0.38,"hollow":0.5}
+  ],
+  "materials": [
+    {"id":"green","color":[0.32,1.0,0.26,1.0],"blend":"ALPHA","lighting":"FULLBRIGHT"}
+  ],
+  "components": [
+    {"id":"hollow_core","role":"CORE","geometry":"hollow","material":"green","emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":30},"drivers":[]}
+  ],
+  "composition": {"initial_phase":"main","phases":[{"id":"main","components":["hollow_core"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}

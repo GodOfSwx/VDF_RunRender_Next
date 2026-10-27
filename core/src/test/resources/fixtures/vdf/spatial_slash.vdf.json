@@ -1,0 +1,44 @@
+{
+  "vdf_version": 1,
+  "id": "core-test:spatial_slash",
+  "paths": [
+    { "id": "rift_centerline", "kind": "LINEAR", "space": "LOCAL", "start": [-2, 0, 0], "end": [2, 0, 0] }
+  ],
+  "geometries": [
+    {
+      "id": "rift_lens", "kind": "DISTORTION_WAVE",
+      "period": 1.2, "min_radius": 0, "max_radius": 6, "plane": "HORIZONTAL_GROUND", "max_alpha": 1,
+      "solver": {
+        "kind": "RIFT", "path": "rift_centerline", "blade_normal": [0, 0, 1], "samples": 16,
+        "half_width": 0.8, "open_seconds": 0.2, "hold_until_seconds": 0.8, "close_seconds": 1.2,
+        "radius": 6, "suction": 40, "swirl": 2, "blast": 60
+      }
+    },
+    {
+      "id": "rift_sparks", "kind": "GPU_PARTICLE", "capacity": 32,
+      "spawn_shape": "POINT", "facing": "CAMERA", "lifetime_min": 0.2, "lifetime_max": 0.5, "seed": 42,
+      "force_fields": [
+        { "type": "RIFT_SUCTION", "position": [0, 0, 0], "axis": [0, 0, 1], "radius": 8, "strength": 20, "frequency": 1 }
+      ]
+    }
+  ],
+  "materials": [
+    { "id": "distortion", "color": [1, 1, 1, 0.5], "blend": "ALPHA", "lighting": "FULLBRIGHT" },
+    { "id": "spark", "color": [0.4, 0.8, 1, 1], "blend": "ADDITIVE", "lighting": "FULLBRIGHT" }
+  ],
+  "components": [
+    {
+      "id": "distortion_lens", "role": "CORE", "geometry": "rift_lens", "material": "distortion", "drivers": [],
+      "emission": { "burst_count": 1, "rate_per_second": 0, "element_lifetime_seconds": 1.2 }
+    },
+    {
+      "id": "inward_sparks", "role": "CORE", "geometry": "rift_sparks", "material": "spark", "drivers": [],
+      "emission": { "burst_count": 16, "rate_per_second": 0, "element_lifetime_seconds": 1.2 }
+    }
+  ],
+  "composition": {
+    "initial_phase": "main",
+    "phases": [ { "id": "main", "components": ["distortion_lens", "inward_sparks"], "completion": { "kind": "ALL_COMPONENTS" } } ],
+    "transitions": []
+  }
+}

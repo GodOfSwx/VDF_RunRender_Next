@@ -1,0 +1,81 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/aero_subtle_arrow",
+  "metadata": {
+    "effect_kind": "PROJECTILE",
+    "procedural_profile": "runrender:straight_projectile"
+  },
+  "parameters": {
+    "range": {"default": 64.0, "min": 0.1, "max": 4096.0, "mutability": "STRUCTURAL"},
+    "speed": {"default": 120.0, "min": 0.1, "max": 1000.0, "mutability": "STRUCTURAL"},
+    "sound_speed": {"default": 343.0, "min": 1.0, "max": 2000.0, "mutability": "RUNTIME"}
+  },
+  "paths": [
+    {
+      "id": "flight_path",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, {"parameter": "range"}]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "needle_hull",
+      "kind": "DIRECTIONAL_HULL",
+      "length": 0.9,
+      "radial_scale": 0.05,
+      "facets": 8,
+      "profile": [
+        {"time": 0.0, "value": 0.02},
+        {"time": 0.15, "value": 0.06},
+        {"time": 0.55, "value": 0.05},
+        {"time": 0.9, "value": 0.03},
+        {"time": 1.0, "value": 0.002}
+      ],
+      "pivot": "CENTER"
+    }
+  ],
+  "materials": [
+    {
+      "id": "needle_mat",
+      "color": [0.75, 0.92, 1.0, 1.0],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "projectile_head",
+      "role": "CORE",
+      "geometry": "needle_hull",
+      "material": "needle_mat",
+      "path": "flight_path",
+      "drivers": [],
+      "orientation": "PATH_TANGENT",
+      "aerodynamics": {
+        "enabled": true,
+        "preset": "subtle_realistic",
+        "sound_speed": 343.0,
+        "bluntness": 0.03,
+        "cone_half_angle_deg": 9.0
+      },
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": {"parameter": "range", "divisor": "speed"}
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "flight",
+    "phases": [
+      {
+        "id": "flight",
+        "components": ["projectile_head"],
+        "completion": { "kind": "ALL_COMPONENTS" }
+      }
+    ],
+    "transitions": []
+  }
+}

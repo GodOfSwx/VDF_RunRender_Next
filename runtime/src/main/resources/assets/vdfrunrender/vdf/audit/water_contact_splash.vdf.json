@@ -1,0 +1,101 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/water_contact_splash",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, 0]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "splash_droplet",
+      "kind": "BILLBOARD",
+      "width": 0.1,
+      "height": 0.1
+    }
+  ],
+  "materials": [
+    {
+      "id": "water_splash_material",
+      "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+      "color": [0.65, 0.9, 1.0, 0.85],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "splash_burst_emitter",
+      "role": "CORE",
+      "geometry": "splash_droplet",
+      "material": "water_splash_material",
+      "drivers": [],
+      "emission": {
+        "burst_count": 6,
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": 0.35,
+        "motion": {
+          "spawn_shape": "CONE",
+          "dimensions": [0.1, 0.2, 0.1],
+          "velocity": [0.0, 1.8, 0.0],
+          "velocity_variation": [1.4, 0.8, 1.4],
+          "acceleration": [0.0, -9.81, 0.0],
+          "drag": 0.12,
+          "seed": 512
+        },
+        "particle_simulation": {
+          "capacity": 32,
+          "particle_lifetime_seconds": 0.35,
+          "particle_lifetime_variation": 0.1,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": [
+            [0.0, 0.08],
+            [0.3, 0.14],
+            [1.0, 0.02]
+          ],
+          "opacity_over_life": [
+            [0.0, 0.9],
+            [0.6, 0.7],
+            [1.0, 0.0]
+          ],
+          "force_fields": [],
+          "color_over_life": [
+            {
+              "time": 0.0,
+              "color": [0.8, 0.95, 1.0, 1.0]
+            },
+            {
+              "time": 0.5,
+              "color": [0.4, 0.8, 1.0, 0.8]
+            },
+            {
+              "time": 1.0,
+              "color": [0.2, 0.5, 0.9, 0.0]
+            }
+          ]
+        }
+      },
+      "path": "origin"
+    }
+  ],
+  "composition": {
+    "initial_phase": "splash",
+    "phases": [
+      {
+        "id": "splash",
+        "components": [
+          "splash_burst_emitter"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

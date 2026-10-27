@@ -1,0 +1,9 @@
+{
+  "generator": "built-in image_gen via imagegen skill",
+  "source_file": "exec-27b81799-db83-4d7e-b53c-9a5b12ff8481.png",
+  "sha256": "dbf171ff3e80901566d475f42d341015fe5050da0e967b59b3d201de4d7fa5be",
+  "width": 1254,
+  "height": 1254,
+  "transparent_background": true,
+  "prompt": "tools/fire-natural-prompt.txt"
+}

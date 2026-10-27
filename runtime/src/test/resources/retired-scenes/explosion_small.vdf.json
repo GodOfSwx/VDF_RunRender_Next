@@ -1,0 +1,335 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/explosion_small",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "sprite",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "atlas",
+      "texture": "vdfrunrender:textures/vfx/explosion_stylized.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT",
+      "surface": {
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "fps": 12,
+          "interpolate_frames": true
+        }
+      }
+    },
+    {
+      "id": "flash",
+      "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+      "color": [
+        1,
+        0.72,
+        0.2,
+        0.45
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "embers",
+      "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+      "color": [
+        1,
+        0.4,
+        0.055,
+        1
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "explosion",
+      "role": "CORE",
+      "path": "origin",
+      "geometry": "sprite",
+      "material": "atlas",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 0.05,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            0,
+            0,
+            0
+          ],
+          "velocity": [
+            0,
+            0.06,
+            0
+          ],
+          "velocity_variation": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "radial_speed": 0,
+          "drag": 0.2,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 1,
+          "particle_lifetime_seconds": 1.65,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 2.8
+              },
+              {
+                "time": 0.18,
+                "value": 2.55
+              },
+              {
+                "time": 0.65,
+                "value": 2.6
+              },
+              {
+                "time": 1,
+                "value": 2.7
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 0.55,
+                "value": 1
+              },
+              {
+                "time": 0.8,
+                "value": 0.5
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": [],
+          "flipbook": {
+            "mode": "HOLD_LAST",
+            "random_start": false
+          }
+        }
+      }
+    },
+    {
+      "id": "flash",
+      "role": "CORE",
+      "path": "origin",
+      "geometry": "sprite",
+      "material": "flash",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 0.05,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            0,
+            0,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "velocity_variation": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "radial_speed": 0,
+          "drag": 0.2,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 1,
+          "particle_lifetime_seconds": 0.22,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1.5
+              },
+              {
+                "time": 1,
+                "value": 1.8
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": []
+        }
+      }
+    },
+    {
+      "id": "embers",
+      "role": "CORE",
+      "path": "origin",
+      "geometry": "sprite",
+      "material": "embers",
+      "drivers": [],
+      "emission": {
+        "burst_count": 12,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 0.05,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            0.14,
+            0.14,
+            0.14
+          ],
+          "velocity": [
+            0,
+            0.2,
+            0
+          ],
+          "velocity_variation": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "radial_speed": 2.5,
+          "drag": 0.2,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 12,
+          "particle_lifetime_seconds": 0.7,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.045
+              },
+              {
+                "time": 1,
+                "value": 0.012
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 0.55,
+                "value": 0.8
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": []
+        }
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "burst",
+    "phases": [
+      {
+        "id": "burst",
+        "components": [
+          "explosion",
+          "flash",
+          "embers"
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "flash"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

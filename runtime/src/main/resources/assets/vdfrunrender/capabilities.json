@@ -1,0 +1,75 @@
+{
+  "target": "vdf-runrender-next-0.1",
+  "nativePathKinds": [
+    "LINEAR",
+    "CUBIC_BEZIER",
+    "SPIRAL",
+    "HELIX",
+    "ORBIT"
+  ],
+  "spaces": [
+    "WORLD",
+    "LOCAL"
+  ],
+  "geometryKinds": [
+    "BILLBOARD",
+    "SPHERE",
+    "CUBE",
+    "DIRECTIONAL_HULL",
+    "PYRAMID",
+    "CONE",
+    "ANNULUS",
+    "ARC_BLADE",
+    "RING_SHELL",
+    "SPLINE_MESH",
+    "CUSTOM_MESH",
+    "PARTICLE_FIELD",
+    "ELECTRIC_ARC_FIELD",
+    "GPU_PARTICLE",
+    "RIBBON",
+    "CLOTH",
+    "ROD",
+    "METABALL_MESH",
+    "SDF_MESH"
+  ],
+  "propertyDrivers": [
+    "transform.scale",
+    "transform.rotation",
+    "transform.position",
+    "material.opacity",
+    "material.color",
+    "emission.rate"
+  ],
+  "phaseTransitions": true,
+  "terminalPoseHandoff": true,
+  "irVersion": 45,
+  "particleMotion": true,
+  "particleSimulation": true,
+  "easing": true,
+  "arcLength": true,
+  "componentParenting": true,
+  "pathTangent": true,
+  "temporalExpressions": true,
+  "dynamicPathControlPoints": true,
+  "perspectivePolicies": [
+    "ALL"
+  ],
+  "materialV4": false,
+  "smokeMaterials": false,
+  "phaseSounds": false,
+  "uvScroll": false,
+  "geometryPlane": true,
+  "geometryPivot": true,
+  "volumeFieldV2": false,
+  "hdrCompositor": false,
+  "bloomPyramid": false,
+  "distortionVectorBuffer": false,
+  "sdfOperatorVersions": {
+    "SDF_PRIMITIVES": 1,
+    "SDF_CSG": 1,
+    "TRANSLATE": 1,
+    "ROTATE": 1,
+    "SCALE": 1,
+    "SDF_NORMALS": 1
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "vdf_version": 1,
+  "id": "archetypevfx:parameterized_path",
+  "parameters": {
+    "destination_x": {
+      "default": 4.0,
+      "min": -20.0,
+      "max": 20.0,
+      "mutability": "RUNTIME"
+    }
+  },
+  "paths": [
+    {
+      "id": "flight",
+      "kind": "CUBIC_BEZIER",
+      "space": "WORLD",
+      "parameterization": "ARC_LENGTH",
+      "segments": [
+        {
+          "p0": [
+            0,
+            0,
+            0
+          ],
+          "p1": [
+            1,
+            2,
+            0
+          ],
+          "p2": [
+            {
+              "parameter": "destination_x",
+              "factor": 0.75
+            },
+            2,
+            0
+          ],
+          "p3": [
+            {
+              "parameter": "destination_x"
+            },
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "projectile",
+      "kind": "BILLBOARD",
+      "width": 0.25,
+      "height": 0.25
+    }
+  ],
+  "materials": [
+    {
+      "id": "glow",
+      "color": [
+        1,
+        0.4,
+        0.1,
+        1
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "bolt",
+      "role": "CORE",
+      "geometry": "projectile",
+      "material": "glow",
+      "path": "flight",
+      "orientation": "PATH_FRAME",
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 1.0
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "flight_phase",
+    "phases": [
+      {
+        "id": "flight_phase",
+        "components": [
+          "bolt"
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "bolt"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

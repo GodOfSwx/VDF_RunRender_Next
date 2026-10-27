@@ -1,0 +1,11 @@
+{
+  "generator": "built-in image_gen via imagegen skill",
+  "source_file": "exec-f1507b13-df53-4cd0-a4c9-59ae3f3e4234.png",
+  "sha256": "07add364cf8fe5408689f96418436fe0d5f0b092a47919899b051be79d1622c0",
+  "width": 1254,
+  "height": 1254,
+  "columns": 4,
+  "rows": 4,
+  "transparent_background": true,
+  "prompt": "tools/explosion-flipbook-prompt.txt"
+}

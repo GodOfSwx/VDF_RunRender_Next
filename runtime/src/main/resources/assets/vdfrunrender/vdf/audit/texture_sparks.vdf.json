@@ -1,0 +1,135 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/texture_sparks",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0.0,
+        0
+      ],
+      "end": [
+        0,
+        0.0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "spark",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "sprite",
+      "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+      "color": [
+        1,
+        0.55,
+        0.15,
+        1
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "sprite_emitter",
+      "role": "CORE",
+      "geometry": "spark",
+      "material": "sprite",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 140,
+        "element_lifetime_seconds": 8,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            0.18,
+            0.18,
+            0.18
+          ],
+          "velocity": [
+            0,
+            1.8,
+            0
+          ],
+          "velocity_variation": [
+            1.2,
+            0.7,
+            1.2
+          ],
+          "acceleration": [
+            0,
+            -2,
+            0
+          ],
+          "drag": 0.12,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 512,
+          "particle_lifetime_seconds": 1.4,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.08
+              },
+              {
+                "time": 1,
+                "value": 0.014
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 0.08,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": []
+        }
+      },
+      "path": "origin"
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "sprite_emitter"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

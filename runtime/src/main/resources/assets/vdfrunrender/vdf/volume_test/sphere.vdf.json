@@ -1,0 +1,16 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:volume_test/sphere",
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {"id":"sphere","kind":"VOLUME_FIELD","shape":"SPHERE","radius":0.9,"height":1.8,"facets":8,"steps":8,"noise_scale":2.0,"absorption":0.9,"emission":0.32,"hollow":0.0}
+  ],
+  "materials": [
+    {"id":"blue","color":[0.12,0.72,1.0,1.0],"blend":"ALPHA","lighting":"FULLBRIGHT"}
+  ],
+  "components": [
+    {"id":"sphere_core","role":"CORE","geometry":"sphere","material":"blue","emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":30},"drivers":[]}
+  ],
+  "composition": {"initial_phase":"main","phases":[{"id":"main","components":["sphere_core"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}

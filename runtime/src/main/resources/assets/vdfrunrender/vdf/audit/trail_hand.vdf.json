@@ -1,0 +1,217 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/trail_hand",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0.08
+      ],
+      "end": [
+        0,
+        0,
+        0.08
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "glow",
+      "kind": "RIBBON",
+      "max_points": 256,
+      "point_spacing": 0.025,
+      "lifetime": 0.45,
+      "facing": "CAMERA",
+      "smooth": true,
+      "width_over_life": {
+        "interpolation": "LINEAR",
+        "keys": [
+          {
+            "time": 0,
+            "value": 0.24
+          },
+          {
+            "time": 0.25,
+            "value": 0.204
+          },
+          {
+            "time": 0.7,
+            "value": 0.072
+          },
+          {
+            "time": 1,
+            "value": 0
+          }
+        ]
+      },
+      "color_over_life": {
+        "interpolation": "LINEAR",
+        "keys": [
+          {
+            "time": 0,
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "time": 0.35,
+            "value": [
+              1,
+              1,
+              1,
+              0.8
+            ]
+          },
+          {
+            "time": 1,
+            "value": [
+              0.5,
+              0.75,
+              1,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "core",
+      "kind": "RIBBON",
+      "max_points": 256,
+      "point_spacing": 0.025,
+      "lifetime": 0.45,
+      "facing": "CAMERA",
+      "smooth": true,
+      "width_over_life": {
+        "interpolation": "LINEAR",
+        "keys": [
+          {
+            "time": 0,
+            "value": 0.055
+          },
+          {
+            "time": 0.25,
+            "value": 0.04675
+          },
+          {
+            "time": 0.7,
+            "value": 0.0165
+          },
+          {
+            "time": 1,
+            "value": 0
+          }
+        ]
+      },
+      "color_over_life": {
+        "interpolation": "LINEAR",
+        "keys": [
+          {
+            "time": 0,
+            "value": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "time": 0.35,
+            "value": [
+              1,
+              1,
+              1,
+              0.8
+            ]
+          },
+          {
+            "time": 1,
+            "value": [
+              0.5,
+              0.75,
+              1,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "glow",
+      "texture": "vdfrunrender:textures/vfx/beam_soft.png",
+      "color": [
+        0.06,
+        0.42,
+        1,
+        0.48
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "core",
+      "texture": "vdfrunrender:textures/vfx/beam_soft.png",
+      "color": [
+        0.65,
+        0.9,
+        1,
+        0.95
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "glow",
+      "role": "CORE",
+      "geometry": "glow",
+      "material": "glow",
+      "path": "origin",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "core",
+      "role": "CORE",
+      "geometry": "core",
+      "material": "core",
+      "path": "origin",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "trail",
+    "phases": [
+      {
+        "id": "trail",
+        "components": [
+          "glow",
+          "core"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@archetype-vfx/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./build/typescript/dist/src/index.js",
+  "types": "./build/typescript/dist/src/index.d.ts",
+  "bin": {
+    "archetype-vfx-core": "./build/typescript/dist/src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./build/typescript/dist/src/index.d.ts",
+      "import": "./build/typescript/dist/src/index.js"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "test": "npm run build && node build/typescript/dist/test/core.test.js",
+    "compile:example": "npm run build && node build/typescript/dist/src/cli.js examples/golden_dome.vdf.json build/golden_dome.core-ir.json targets/neoforge-runtime-v1.capabilities.json",
+    "verify": "npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "typescript": "5.9.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

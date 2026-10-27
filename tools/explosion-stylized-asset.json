@@ -1,0 +1,12 @@
+{
+  "generator": "built-in image_gen via imagegen skill",
+  "source_file": "exec-18aa3c71-349d-4e90-a7bc-a44c021ec458.png",
+  "sha256": "69edf1cea8db5cc0638e6f4af2e731d8e340dda58391d145922d49342a77a2e5",
+  "width": 1254,
+  "height": 1254,
+  "columns": 4,
+  "rows": 4,
+  "transparent_background": true,
+  "prompt": "tools/explosion-stylized-prompt.txt",
+  "style": "coarse pixel clusters, limited yellow-orange palette and simplified gray smoke"
+}

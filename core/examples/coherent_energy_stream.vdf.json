@@ -1,0 +1,490 @@
+{
+  "vdf_version": 1,
+  "id": "archetype:coherent_energy_stream",
+  "metadata": {
+    "effect_kind": "BEAM"
+  },
+  "parameters": {
+    "intensity": {
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "mutability": "RUNTIME"
+    },
+    "pulse_hz": {
+      "default": 0.8,
+      "min": 0.2,
+      "max": 2,
+      "mutability": "RUNTIME"
+    },
+    "density": {
+      "default": 12,
+      "min": 0,
+      "max": 48,
+      "mutability": "RUNTIME"
+    }
+  },
+  "controls": {
+    "phase": {
+      "mul": [
+        {
+          "constant": "TAU"
+        },
+        {
+          "mul": [
+            {
+              "parameter": "pulse_hz"
+            },
+            {
+              "time": "EFFECT_TIME"
+            }
+          ]
+        }
+      ]
+    },
+    "pulse": {
+      "add": [
+        0.5,
+        {
+          "mul": [
+            0.5,
+            {
+              "sin": {
+                "control": "phase"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "envelope": {
+      "mul": [
+        {
+          "smoothstep": {
+            "edge0": 0,
+            "edge1": 0.35,
+            "value": {
+              "time": "EFFECT_TIME"
+            }
+          }
+        },
+        {
+          "sub": [
+            1,
+            {
+              "smoothstep": {
+                "edge0": 6.5,
+                "edge1": 8,
+                "value": {
+                  "time": "EFFECT_TIME"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "beam_width": {
+      "mul": [
+        0.32,
+        {
+          "mul": [
+            {
+              "parameter": "intensity"
+            },
+            {
+              "add": [
+                0.75,
+                {
+                  "mul": [
+                    0.25,
+                    {
+                      "control": "pulse"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "beam_depth": {
+      "mul": [
+        0.6,
+        {
+          "control": "beam_width"
+        }
+      ]
+    },
+    "twist": {
+      "mul": [
+        90,
+        {
+          "sin": {
+            "control": "phase"
+          }
+        }
+      ]
+    },
+    "ring_radius": {
+      "add": [
+        0.48,
+        {
+          "mul": [
+            0.08,
+            {
+              "control": "pulse"
+            }
+          ]
+        }
+      ]
+    },
+    "glow": {
+      "mul": [
+        {
+          "parameter": "intensity"
+        },
+        {
+          "add": [
+            0.35,
+            {
+              "mul": [
+                0.45,
+                {
+                  "control": "pulse"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "alpha": {
+      "mul": [
+        {
+          "control": "envelope"
+        },
+        {
+          "add": [
+            0.45,
+            {
+              "mul": [
+                0.25,
+                {
+                  "control": "pulse"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "texture_phase": {
+      "mul": [
+        0.6,
+        {
+          "time": "EFFECT_TIME"
+        }
+      ]
+    },
+    "birth_rate": {
+      "mul": [
+        {
+          "parameter": "density"
+        },
+        {
+          "parameter": "intensity"
+        }
+      ]
+    }
+  },
+  "paths": [
+    {
+      "id": "anchor",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "beam",
+      "kind": "SPLINE_MESH",
+      "control_points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.4,
+          0.3,
+          1.8
+        ],
+        [
+          -0.3,
+          -0.1,
+          4.2
+        ],
+        [
+          0,
+          0,
+          6
+        ]
+      ],
+      "section": "STAR",
+      "section_sides": 6,
+      "width": {
+        "control": "beam_width"
+      },
+      "depth": {
+        "control": "beam_depth"
+      },
+      "twist_degrees": {
+        "control": "twist"
+      },
+      "wave_amplitude": 0,
+      "adaptive_sampling": {
+        "max_chord_error": 0.015,
+        "min_subdivisions": 8,
+        "max_subdivisions": 32,
+        "max_twist_step_degrees": 20
+      },
+      "width_profile": [
+        {
+          "time": 0,
+          "value": 0.3
+        },
+        {
+          "time": 0.2,
+          "value": 1
+        },
+        {
+          "time": 0.8,
+          "value": 0.7
+        },
+        {
+          "time": 1,
+          "value": 0.05
+        }
+      ],
+      "depth_profile": [
+        {
+          "time": 0,
+          "value": 0.3
+        },
+        {
+          "time": 0.2,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 0.05
+        }
+      ],
+      "texture_distance": "SURFACE",
+      "texture_repeat_length": 1.0,
+      "texture_scroll_speed": 0.7,
+      "capped": true
+    },
+    {
+      "id": "ring",
+      "kind": "RING_SHELL",
+      "topology": "TORUS",
+      "plane": "XY",
+      "centerline_radius": {
+        "control": "ring_radius"
+      },
+      "width": 0.12,
+      "height": 0.08,
+      "ring_segments": 32,
+      "profile_segments": 8
+    },
+    {
+      "id": "spark",
+      "kind": "BILLBOARD",
+      "width": 0.065,
+      "height": 0.065
+    }
+  ],
+  "materials": [
+    {
+      "id": "stream_mat",
+      "color": [
+        0.04,
+        0.25,
+        0.7,
+        {
+          "control": "alpha"
+        }
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT",
+      "surface": {
+        "cull_mode": "NONE",
+        "emission": {
+          "control": "glow"
+        },
+        "textures": {
+          "color": "vdfrunrender:textures/vdf/energy_stream_streaks.png"
+        },
+        "uv": {
+          "offset": [
+            {
+              "control": "texture_phase"
+            },
+            0
+          ]
+        },
+        "normal_strength": 0
+      }
+    },
+    {
+      "id": "ring_mat",
+      "color": [
+        0.03,
+        0.4,
+        0.8,
+        {
+          "control": "alpha"
+        }
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT",
+      "surface": {
+        "cull_mode": "NONE",
+        "emission": {
+          "control": "glow"
+        },
+        "textures": {
+          "color": "vdfrunrender:textures/vdf/energy_stream_streaks.png"
+        },
+        "uv": {
+          "offset": [
+            {
+              "control": "texture_phase"
+            },
+            0
+          ]
+        },
+        "normal_strength": 0
+      }
+    },
+    {
+      "id": "spark_mat",
+      "color": [
+        0.4,
+        0.9,
+        1,
+        {
+          "control": "alpha"
+        }
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT",
+      "surface": {
+        "cull_mode": "NONE",
+        "emission": {
+          "control": "glow"
+        },
+        "textures": {
+          "color": "vdfrunrender:textures/vdf/energy_spark.png"
+        },
+        "normal_strength": 0
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "stream",
+      "role": "CORE",
+      "geometry": "beam",
+      "material": "stream_mat",
+      "path": "anchor",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 1,
+        "element_lifetime_seconds": 8
+      },
+      "drivers": []
+    },
+    {
+      "id": "focus",
+      "role": "SECONDARY",
+      "geometry": "ring",
+      "material": "ring_mat",
+      "path": "anchor",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 1,
+        "element_lifetime_seconds": 8
+      },
+      "drivers": []
+    },
+    {
+      "id": "sparks",
+      "role": "SECONDARY",
+      "geometry": "spark",
+      "material": "spark_mat",
+      "path": "anchor",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 16,
+        "rate_per_second": {
+          "control": "birth_rate"
+        },
+        "element_lifetime_seconds": 8,
+        "motion": {
+          "spawn_shape": "SPLINE",
+          "seed": 7351,
+          "spline": {
+            "geometry": "beam",
+            "sampling": "STRATIFIED",
+            "strata": 48,
+            "jitter": 0.15,
+            "section": "MESH_SURFACE",
+            "follow": {
+              "cycles_per_second": 0.3,
+              "end_mode": "LOOP",
+              "orbit_degrees_per_second": 100,
+              "turns_along_spline": 1.5
+            }
+          }
+        },
+        "particle_simulation": {
+          "capacity": 128,
+          "particle_lifetime_seconds": 1.25,
+          "simulation_space": "WORLD"
+        }
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "active",
+    "phases": [
+      {
+        "id": "active",
+        "components": [
+          "stream",
+          "focus",
+          "sparks"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

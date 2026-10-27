@@ -1,0 +1,18 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="vdfrunrender"
+version="0.1.0"
+displayName="VDF RunRender Next"
+description='''Independent VFX playback runtime with the preserved compact playback panel.'''
+[[dependencies.vdfrunrender]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.244,)"
+side="BOTH"
+[[dependencies.vdfrunrender]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+side="BOTH"

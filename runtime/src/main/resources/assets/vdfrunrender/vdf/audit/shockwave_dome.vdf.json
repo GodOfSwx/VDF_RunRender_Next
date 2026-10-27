@@ -1,0 +1,77 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/shockwave_dome",
+  "metadata": {
+    "effect_kind": "GENERIC",
+    "procedural_profile": "runrender:shockwave_dome"
+  },
+  "default_parameters": {
+    "rc": 1.2,
+    "epsilon": 1.0,
+    "length": 2.5,
+    "rim_width": 0.4,
+    "rings": 8.0,
+    "sectors": 16.0,
+    "body_alpha": 0.12,
+    "rim_alpha": 0.95
+  },
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, 0]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "dome_geom",
+      "kind": "DIRECTIONAL_HULL",
+      "length": 2.5,
+      "radial_scale": 1.0,
+      "facets": 16,
+      "profile": [
+        {"time": 0, "value": 0},
+        {"time": 1, "value": 1}
+      ],
+      "pivot": "START"
+    }
+  ],
+  "materials": [
+    {
+      "id": "dome_mat",
+      "color": [0.65, 0.85, 1.0, 0.9],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "dome",
+      "role": "CORE",
+      "geometry": "dome_geom",
+      "material": "dome_mat",
+      "path": "origin",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "active",
+    "phases": [
+      {
+        "id": "active",
+        "components": ["dome"],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

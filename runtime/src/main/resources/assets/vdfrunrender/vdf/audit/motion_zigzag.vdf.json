@@ -1,0 +1,9 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/motion_zigzag",
+  "runrender": {
+    "template": "vdfrunrender:projectile_blue",
+    "motion": {"kind": "ZIGZAG", "range": 8, "speed": 8, "amplitude": 0.8, "bends": 7},
+    "tail_seconds": 0.2
+  }
+}

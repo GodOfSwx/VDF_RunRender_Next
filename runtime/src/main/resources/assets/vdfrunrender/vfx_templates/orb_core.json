@@ -1,0 +1,192 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:templates/orb_core",
+  "metadata": {
+    "effect_kind": "PROJECTILE"
+  },
+  "parameters": {},
+  "quick": {
+    "paths": {
+      "flight": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [
+          0,
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "geometries": {
+      "core": {
+        "kind": "SPHERE",
+        "radius": 0.32,
+        "facets": 40
+      },
+      "shell": {
+        "kind": "SPHERE",
+        "radius": 0.46,
+        "facets": 40
+      },
+      "halo": {
+        "kind": "SPHERE",
+        "radius": 0.5,
+        "facets": 32
+      }
+    },
+    "materials": {
+      "core": {
+        "texture": "vdfrunrender:textures/vfx/orb_surface.png",
+        "color": [
+          0.66,
+          0.88,
+          1,
+          1
+        ],
+        "blend": "OPAQUE",
+        "lighting": "FULLBRIGHT"
+      },
+      "shell": {
+        "texture": "vdfrunrender:textures/vfx/orb_surface.png",
+        "color": [
+          0.22,
+          0.58,
+          1,
+          0.55
+        ],
+        "blend": "ALPHA",
+        "lighting": "FULLBRIGHT"
+      },
+      "halo": {
+        "texture": "vdfrunrender:textures/vfx/orb_surface.png",
+        "color": [
+          0.1,
+          0.3,
+          1,
+          0.07
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      }
+    },
+    "templates": {
+      "orb_layer": {
+        "role": "CORE",
+        "path": "flight",
+        "life": 12
+      },
+      "shell_layer": {
+        "extends": "orb_layer",
+        "role": "SECONDARY"
+      }
+    },
+    "phases": [
+      {
+        "id": "flight",
+        "layers": [
+          {
+            "id": "head",
+            "template": "orb_layer",
+            "geometry": "core",
+            "material": "core",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 12,
+                    "value": [
+                      2.4,
+                      7.2,
+                      1.2
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "shell",
+            "template": "shell_layer",
+            "geometry": "shell",
+            "material": "shell",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      1.57,
+                      0.7,
+                      0.3
+                    ]
+                  },
+                  {
+                    "time": 12,
+                    "value": [
+                      -3.6,
+                      -5.3,
+                      1.5
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "halo",
+            "template": "shell_layer",
+            "geometry": "halo",
+            "material": "halo",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0.7,
+                      1.3,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 12,
+                    "value": [
+                      1.9,
+                      4.9,
+                      -2.4
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "head"
+        }
+      }
+    ],
+    "initial_phase": "flight",
+    "transitions": []
+  }
+}

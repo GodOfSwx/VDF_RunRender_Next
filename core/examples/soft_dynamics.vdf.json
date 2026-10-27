@@ -1,0 +1,365 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:soft_dynamics_demo",
+  "paths": [
+    {
+      "id": "swing",
+      "kind": "CATMULL_ROM",
+      "space": "WORLD",
+      "alpha": 0.5,
+      "points": [
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          1,
+          3,
+          0.5
+        ],
+        [
+          -1,
+          3,
+          0
+        ],
+        [
+          0,
+          3,
+          -0.5
+        ],
+        [
+          0,
+          3,
+          0
+        ]
+      ]
+    },
+    {
+      "id": "loop",
+      "kind": "CATMULL_ROM",
+      "space": "WORLD",
+      "closed": true,
+      "alpha": 0.5,
+      "frame_mode": "RMF",
+      "points": [
+        [
+          1.3,
+          0,
+          0
+        ],
+        [
+          0.4,
+          0.8,
+          1.1
+        ],
+        [
+          -1.2,
+          0.2,
+          0.2
+        ],
+        [
+          -0.4,
+          -0.7,
+          -1.2
+        ]
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "silk",
+      "kind": "RIBBON",
+      "max_points": 64,
+      "lifetime": 0.7,
+      "facing": "SURFACE_NORMAL",
+      "smooth": false,
+      "width_over_life": [
+        [
+          0,
+          0.25
+        ],
+        [
+          1,
+          0.1
+        ]
+      ],
+      "rod": {
+        "nodes": 24,
+        "length": 3,
+        "iterations": 24,
+        "bend_compliance": 0.003,
+        "twist_compliance": 0.01,
+        "rest_twist": 0.08,
+        "torque": 1,
+        "damping": 2,
+        "acceleration": [
+          0,
+          -2,
+          0
+        ],
+        "force_fields": [
+          {
+            "type": "WIND",
+            "axis": [
+              1,
+              0,
+              0.3
+            ],
+            "radius": 64,
+            "strength": 2
+          },
+          {
+            "type": "TURBULENCE",
+            "radius": 64,
+            "strength": 0.6,
+            "seed": 42,
+            "frequency": 0.4,
+            "temporal_speed": 0.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "shield",
+      "kind": "SDF_MESH",
+      "resolution": 12,
+      "expression": {
+        "shape": "SPHERE",
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "radius": 1.6
+      }
+    },
+    {
+      "id": "surface",
+      "kind": "GPU_PARTICLE",
+      "capacity": 256,
+      "spawn_shape": "SPHERE",
+      "initial_velocity": [
+        0,
+        1,
+        2
+      ],
+      "drag": 0,
+      "lifetime_min": 5,
+      "lifetime_max": 5,
+      "size_over_life": [
+        [
+          0,
+          0.055
+        ],
+        [
+          1,
+          0.055
+        ]
+      ],
+      "surface_flow": {
+        "geometry": "shield",
+        "space": "WORLD",
+        "iterations": 8,
+        "max_step": 0.5
+      }
+    },
+    {
+      "id": "ring",
+      "kind": "GPU_PARTICLE",
+      "capacity": 256,
+      "spawn_shape": "RING",
+      "initial_velocity": [
+        0,
+        0.6,
+        0
+      ],
+      "lifetime_min": 5,
+      "lifetime_max": 5,
+      "size_over_life": [
+        [
+          0,
+          0.08
+        ],
+        [
+          1,
+          0.13
+        ]
+      ],
+      "toroidal_vortex": {
+        "space": "WORLD",
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "radius": 1,
+        "core_radius": 0.8,
+        "circulation": 4,
+        "expansion_speed": 0.15,
+        "response_time": 0.25,
+        "max_acceleration": 20
+      }
+    },
+    {
+      "id": "blade",
+      "kind": "DIRECTIONAL_HULL",
+      "length": 0.5,
+      "radial_scale": 0.12,
+      "facets": 6,
+      "profile": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 0.1
+        }
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "cyan",
+      "color": [
+        0.1,
+        0.8,
+        1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "gold",
+      "color": [
+        1,
+        0.6,
+        0.1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "pulse",
+      "color": [
+        1,
+        0.25,
+        0.7,
+        {
+          "add": [
+            0.5,
+            {
+              "mul": [
+                0.4,
+                {
+                  "triangle": [
+                    {
+                      "time": "ELEMENT_AGE"
+                    },
+                    0.5
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "silk",
+      "role": "CORE",
+      "geometry": "silk",
+      "material": "cyan",
+      "path": "swing",
+      "orientation_frame": {
+        "space": "WORLD"
+      },
+      "emission": {
+        "burst_count": 1,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    },
+    {
+      "id": "surface",
+      "role": "SECONDARY",
+      "geometry": "surface",
+      "material": "gold",
+      "offset": [
+        4,
+        1,
+        0
+      ],
+      "orientation_frame": {
+        "space": "WORLD"
+      },
+      "emission": {
+        "burst_count": 192,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    },
+    {
+      "id": "ring",
+      "role": "SECONDARY",
+      "geometry": "ring",
+      "material": "cyan",
+      "offset": [
+        -4,
+        1,
+        0
+      ],
+      "orientation_frame": {
+        "space": "WORLD"
+      },
+      "emission": {
+        "burst_count": 256,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    },
+    {
+      "id": "loop",
+      "role": "DECORATIVE",
+      "geometry": "blade",
+      "material": "pulse",
+      "path": "loop",
+      "offset": [
+        0,
+        2,
+        3
+      ],
+      "orientation": "PATH_FRAME",
+      "emission": {
+        "burst_count": 1,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "main",
+    "phases": [
+      {
+        "id": "main",
+        "components": [
+          "silk",
+          "surface",
+          "ring",
+          "loop"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

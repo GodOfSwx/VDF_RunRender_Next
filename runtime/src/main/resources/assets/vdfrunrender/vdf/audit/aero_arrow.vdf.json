@@ -1,0 +1,97 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/aero_arrow",
+  "metadata": {
+    "effect_kind": "PROJECTILE",
+    "procedural_profile": "runrender:straight_projectile"
+  },
+  "parameters": {
+    "range": {"default": 48.0, "min": 0.1, "max": 4096.0, "mutability": "STRUCTURAL"},
+    "speed": {"default": 90.0, "min": 0.1, "max": 1000.0, "mutability": "STRUCTURAL"},
+    "sound_speed": {"default": 343.0, "min": 1.0, "max": 2000.0, "mutability": "RUNTIME"},
+    "mach": {"default": 2.6, "min": 0.0, "max": 20.0, "mutability": "RUNTIME"},
+    "wake_spacing": {"default": 0.8, "min": 0.1, "max": 64.0, "mutability": "RUNTIME"},
+    "wake_max_slots": {"default": 16.0, "min": 1.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "wake_max_lifetime": {"default": 0.35, "min": 0.05, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_max_spawns_per_tick": {"default": 8.0, "min": 1.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "wake_teleport_threshold": {"default": 200.0, "min": 1.0, "max": 1000.0, "mutability": "STRUCTURAL"},
+    "wake_rc": {"default": 0.6, "min": 0.05, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_epsilon": {"default": 1.0, "min": 0.0, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_length": {"default": 1.2, "min": 0.1, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_rim_width": {"default": 0.15, "min": 0.0, "max": 2.0, "mutability": "STRUCTURAL"},
+    "wake_rings": {"default": 8.0, "min": 2.0, "max": 16.0, "mutability": "STRUCTURAL"},
+    "wake_sectors": {"default": 16.0, "min": 3.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "aerodynamic_base_radius": {"default": 0.06, "min": 0.01, "max": 10.0, "mutability": "RUNTIME"},
+    "wake_radius": {"default": 0.06, "min": 0.01, "max": 10.0, "mutability": "RUNTIME"},
+    "wake_nose_radius": {"default": 0.005, "min": 0.001, "max": 10.0, "mutability": "RUNTIME"},
+    "cone_half_angle": {"default": 12.0, "min": 1.0, "max": 90.0, "mutability": "RUNTIME"}
+  },
+  "paths": [
+    {
+      "id": "flight_path",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, {"parameter": "range"}]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "arrow_body",
+      "kind": "DIRECTIONAL_HULL",
+      "length": 0.85,
+      "radial_scale": 0.06,
+      "facets": 8,
+      "profile": [
+        {"time": 0.0, "value": 0.04},
+        {"time": 0.18, "value": 0.02},
+        {"time": 0.72, "value": 0.02},
+        {"time": 0.88, "value": 0.10},
+        {"time": 1.0, "value": 0.005}
+      ],
+      "pivot": "CENTER"
+    }
+  ],
+  "materials": [
+    {
+      "id": "arrow_mat",
+      "color": [0.72, 0.94, 1.0, 1.0],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "arrow_head",
+      "role": "CORE",
+      "geometry": "arrow_body",
+      "material": "arrow_mat",
+      "path": "flight_path",
+      "drivers": [],
+      "orientation": "PATH_TANGENT",
+      "aerodynamics": {
+        "enabled": true,
+        "preset": "flow_cut",
+        "sound_speed": 343.0,
+        "bluntness": 0.05,
+        "cone_half_angle_deg": 12.0
+      },
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": {"parameter": "range", "divisor": "speed"}
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "flight",
+    "phases": [
+      {
+        "id": "flight",
+        "components": ["arrow_head"],
+        "completion": { "kind": "ALL_COMPONENTS" }
+      }
+    ],
+    "transitions": []
+  }
+}

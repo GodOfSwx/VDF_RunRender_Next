@@ -1,0 +1,12 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/orb_energy_moving",
+  "runrender": {
+    "template": "vdfrunrender:orb_energy",
+    "motion": {
+      "kind": "LINEAR",
+      "range": 8,
+      "speed": 2
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/fluid_drop",
+  "paths": [
+    {
+      "id": "drop_origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 2.5, 0],
+      "end": [0, 2.5, 0]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "fluid_droplet",
+      "kind": "BILLBOARD",
+      "width": 1.0,
+      "height": 1.0
+    }
+  ],
+  "materials": [
+    {
+      "id": "water_cyan",
+      "color": [0.2, 0.75, 1.0, 0.85],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "fluid_emitter",
+      "role": "CORE",
+      "geometry": "fluid_droplet",
+      "material": "water_cyan",
+      "path": "drop_origin",
+      "drivers": [],
+      "emission": {
+        "burst_count": 512,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [0.6, 0.6, 0.6],
+          "velocity": [0, -0.2, 0],
+          "velocity_variation": [0.05, 0.05, 0.05],
+          "acceleration": [0, 0, 0],
+          "drag": 0.01,
+          "seed": 1024
+        },
+        "particle_simulation": {
+          "capacity": 512,
+          "particle_lifetime_seconds": 10,
+          "simulation_space": "LOCAL",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              { "time": 0.0, "value": 0.15 },
+              { "time": 1.0, "value": 0.15 }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              { "time": 0.0, "value": 0.85 },
+              { "time": 1.0, "value": 0.85 }
+            ]
+          },
+          "fluid": {
+            "smoothing_radius": 0.35,
+            "particle_mass": 0.02,
+            "rest_density": 1000.0,
+            "stiffness": 4.0,
+            "viscosity": 0.1,
+            "max_step_seconds": 0.005,
+            "iterations": 2
+          }
+        }
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "fluid_phase",
+    "phases": [
+      {
+        "id": "fluid_phase",
+        "components": [
+          "fluid_emitter"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

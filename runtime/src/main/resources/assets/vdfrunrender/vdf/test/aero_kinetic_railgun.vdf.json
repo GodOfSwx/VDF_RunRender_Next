@@ -1,0 +1,81 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/aero_kinetic_railgun",
+  "metadata": {
+    "effect_kind": "PROJECTILE",
+    "procedural_profile": "runrender:straight_projectile"
+  },
+  "parameters": {
+    "range": {"default": 96.0, "min": 0.1, "max": 4096.0, "mutability": "STRUCTURAL"},
+    "speed": {"default": 220.0, "min": 0.1, "max": 1000.0, "mutability": "STRUCTURAL"},
+    "sound_speed": {"default": 343.0, "min": 1.0, "max": 2000.0, "mutability": "RUNTIME"}
+  },
+  "paths": [
+    {
+      "id": "flight_path",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, {"parameter": "range"}]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "slug_hull",
+      "kind": "DIRECTIONAL_HULL",
+      "length": 0.7,
+      "radial_scale": 0.11,
+      "facets": 10,
+      "profile": [
+        {"time": 0.0, "value": 0.18},
+        {"time": 0.2, "value": 0.2},
+        {"time": 0.6, "value": 0.16},
+        {"time": 0.85, "value": 0.12},
+        {"time": 1.0, "value": 0.05}
+      ],
+      "pivot": "CENTER"
+    }
+  ],
+  "materials": [
+    {
+      "id": "slug_mat",
+      "color": [1.0, 0.82, 0.55, 1.0],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "slug_core",
+      "role": "CORE",
+      "geometry": "slug_hull",
+      "material": "slug_mat",
+      "path": "flight_path",
+      "drivers": [],
+      "orientation": "PATH_TANGENT",
+      "aerodynamics": {
+        "enabled": true,
+        "preset": "heavy_kinetic",
+        "sound_speed": 343.0,
+        "bluntness": 0.35,
+        "cone_half_angle_deg": 24.0
+      },
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": {"parameter": "range", "divisor": "speed"}
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "flight",
+    "phases": [
+      {
+        "id": "flight",
+        "components": ["slug_core"],
+        "completion": { "kind": "ALL_COMPONENTS" }
+      }
+    ],
+    "transitions": []
+  }
+}

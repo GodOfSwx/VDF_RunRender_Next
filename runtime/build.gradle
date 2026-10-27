@@ -1,0 +1,220 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.146' }
+version = '0.1.0'
+group = 'dev.vdfrunrender'
+base { archivesName = 'vdfrunrender-next' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+neoForge {
+    version = project.neo_version
+    parchment { minecraftVersion = project.parchment_minecraft_version; mappingsVersion = project.parchment_mappings_version }
+    runs {
+        client { client(); gameDirectory = rootProject.file(providers.gradleProperty('burstProbe').isPresent() ? 'run-burst-probe' : providers.gradleProperty('fluidDropPerformanceProbe').isPresent() ? 'run-fluid-drop-performance-probe' : providers.gradleProperty('flipbookProbe').isPresent() ? 'run-flipbook-probe' : providers.gradleProperty('fireProbe').isPresent() ? 'run-fire-probe' : providers.gradleProperty('lightningProbe').isPresent() ? 'run-lightning-probe' : providers.gradleProperty('auraProbe').isPresent() ? 'run-aura-probe' : providers.gradleProperty('beamProbe').isPresent() ? 'run-beam-probe' : providers.gradleProperty('textureProbe').isPresent() ? 'run-texture-probe' : ((providers.gradleProperty('particleFeatureProbe').isPresent() || providers.gradleProperty('shaderFreeProbe').isPresent() || providers.gradleProperty('profilingProbe').isPresent() || providers.gradleProperty('visibilityProbe').isPresent() || providers.gradleProperty('multiplayerProbe').isPresent() || providers.gradleProperty('visualTemplateProbe').isPresent() || providers.gradleProperty('sharedFlightProbe').isPresent() || providers.gradleProperty('sphereAerodynamicsProbe').isPresent() || providers.gradleProperty('dynamicMeshProbe').isPresent() || providers.gradleProperty('fluidTraitsProbe').isPresent()) || providers.gradleProperty('motionPathProbe').isPresent() || providers.gradleProperty('arcProjectileProbe').isPresent() || providers.gradleProperty('projectileProbe').isPresent() || providers.gradleProperty('pointBeamProbe').isPresent() || providers.gradleProperty('worldProbe').isPresent() || providers.gradleProperty('attachmentProbe').isPresent() || providers.gradleProperty('handProbe').isPresent() || providers.gradleProperty('trailProbe').isPresent()) ? 'run-world-probe' : providers.gradleProperty('panelProbe').isPresent() ? 'run-panel-probe' : 'run') }
+        server { server(); programArgument '--nogui'; gameDirectory = rootProject.file(providers.gradleProperty('multiplayerProbe').isPresent() ? 'run-network-server-probe' : 'run/server') }
+    }
+    mods { vdfrunrender { sourceSet(sourceSets.main) } }
+}
+// Manual browser samples use the normal client/game directory, without probe automation.
+if (providers.gradleProperty('distortionPreview').isPresent()) {
+    def preview = sourceSets.create('distortionPreview')
+    neoForge.mods.vdfrunrender.sourceSet(preview)
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.distortionPreview=true')
+}
+if (providers.gradleProperty('volumePreview').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.volumePreview=true')
+}
+configurations { coreBundle { canBeResolved = true; canBeConsumed = false } }
+dependencies {
+    compileOnly project(':core')
+    coreBundle(project(':core')) { transitive = false }
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+def embedded = layout.buildDirectory.dir('generated/coreClasses')
+def unpack = tasks.register('unpackCore', Sync) {
+    dependsOn project(':core').tasks.named('jar')
+    from { configurations.coreBundle.collect { zipTree(it) } }
+    include 'dev/archetype/vfx/core/**'
+    into embedded
+}
+sourceSets.main.output.dir([builtBy: unpack], embedded)
+tasks.named('classes') { dependsOn unpack }
+// NeoForge adds Minecraft to main; JUnit also exercises the client bridge.
+sourceSets.test.compileClasspath += sourceSets.main.runtimeClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+tasks.named('test') { useJUnitPlatform(); systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
+    // P3 gate split (ARCHITECTURE_DEBT_REPAIR_PLAN): the logic gate excludes tests
+    // tagged "gl" — hardware/GL-context and wall-clock timing checks are not
+    // portable logic and belong to the dedicated testGl gate below.
+    useJUnitPlatform { excludeTags 'gl' } }
+// Hardware/GL gate: requires the target machine's GPU; run explicitly.
+tasks.register('testGl', Test) {
+    useJUnitPlatform { includeTags 'gl' }
+    systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    shouldRunAfter tasks.named('test')
+}
+tasks.withType(JavaCompile).configureEach { options.release=21; options.encoding='UTF-8' }
+tasks.withType(AbstractArchiveTask).configureEach { preserveFileTimestamps=false; reproducibleFileOrder=true }
+
+def probe = sourceSets.create('probe')
+probe.compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+probe.runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+sourceSets.test.compileClasspath += probe.output
+sourceSets.test.runtimeClasspath += probe.output
+tasks.named('compileTestJava') { dependsOn tasks.named('compileProbeJava') }
+
+def probeProps = ['particleFeatureProbe', 'shaderFreeProbe', 'profilingProbe', 'visibilityProbe', 'multiplayerProbe',
+                  'multiplayerWakeProbe', 'wakeRenderProbe', 'visualTemplateProbe', 'sharedFlightProbe',
+                  'motionPathProbe', 'arcProjectileProbe', 'projectileProbe', 'pointBeamProbe', 'burstProbe',
+                  'flipbookProbe', 'panelProbe', 'worldProbe', 'textureProbe', 'beamProbe', 'auraProbe',
+                  'lightningProbe', 'fireProbe', 'attachmentProbe', 'handProbe', 'trailProbe', 'sphereAerodynamicsProbe', 'fluidTraitsProbe', 'dynamicMeshProbe', 'fluidDropPerformanceProbe', 'meshTearProbe', 'basicGeometryProbe', 'geometryPlaneProbe', 'distortionProbe']
+if (probeProps.any { providers.gradleProperty(it).isPresent() }) {
+    neoForge.mods.vdfrunrender.sourceSet(probe)
+}
+
+if (providers.gradleProperty('panelProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.panelProbe=true')
+if (providers.gradleProperty('worldProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.worldProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1920', '--height', '1057')
+}
+
+if (providers.gradleProperty('fluidDropPerformanceProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.fluidDropPerformanceProbe=true')
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.fluidDropPerformanceProbe.variant=' + providers.gradleProperty('fluidDropPerformanceVariant').getOrElse('candidate'))
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.fluidDropPerformanceProbe.output=' + providers.gradleProperty('fluidDropPerformanceOutput').getOrElse('../runtime/build/reports/fluid-drop-performance/session-01'))
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.fluidDropPerformanceProbe.session=' + providers.gradleProperty('fluidDropPerformanceSession').getOrElse('session-01'))
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--username', 'VfxFluidDropProbe', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('textureProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.textureProbe=true')
+
+if (providers.gradleProperty('meshTearProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.meshTearProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--username', 'VfxTearProbe', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('basicGeometryProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.basicGeometryProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--username', 'VfxGeomProbe', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('geometryPlaneProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.geometryPlaneProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--username', 'VfxPlaneProbe', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('distortionProbe').isPresent()) {
+    neoForge.runs.client.gameDirectory = rootProject.file('run-world-probe')
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.distortionProbe=true')
+    neoForge.runs.client.programArguments.addAll('--username', 'VfxDistortionProbe', '--width', '1280', '--height', '800')
+    // IntelliJ/manual acceptance: reach the title screen and choose/create any world.
+    // The automated launcher supplies quick-play explicitly after checking its world.
+    if (!providers.gradleProperty('distortionProbeManual').isPresent()) {
+        neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world')
+    }
+}
+
+if (providers.gradleProperty('beamProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.beamProbe=true')
+
+if (providers.gradleProperty('auraProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.auraProbe=true')
+
+if (providers.gradleProperty('lightningProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.lightningProbe=true')
+
+if (providers.gradleProperty('fireProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.fireProbe=true')
+
+if (providers.gradleProperty('attachmentProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.attachmentProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('handProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.handProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('trailProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.trailProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('flipbookProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.flipbookProbe=true')
+
+if (providers.gradleProperty('burstProbe').isPresent()) neoForge.runs.client.jvmArgument('-Dvdfrunrender.burstProbe=true')
+
+if (providers.gradleProperty('pointBeamProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.pointBeamProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('projectileProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.projectileProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('arcProjectileProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.arcProjectileProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('motionPathProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.motionPathProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('sharedFlightProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.sharedFlightProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('visualTemplateProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.visualTemplateProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '1280', '--height', '800')
+}
+
+if (providers.gradleProperty('multiplayerProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.multiplayerProbe=true')
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.multiplayerRole=host')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--username', 'VfxHost', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('visibilityProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.visibilityProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('profilingProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.profilingProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('shaderFreeProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.shaderFreeProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('particleFeatureProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.particleFeatureProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('multiplayerWakeProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.multiplayerWakeProbe=true')
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.multiplayerRole=host')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--username', 'VfxHost', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('fluidTraitsProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.fluidTraitsProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('dynamicMeshProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.dynamicMeshProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
+}
+
+if (providers.gradleProperty('wakeRenderProbe').isPresent()) {
+    neoForge.runs.client.jvmArgument('-Dvdfrunrender.wakeRenderProbe=true')
+    neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
+}

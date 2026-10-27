@@ -1,0 +1,139 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/texture_smoke",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0.0,
+        0
+      ],
+      "end": [
+        0,
+        0.0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "spark",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "sprite",
+      "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+      "color": [
+        0.7,
+        0.75,
+        0.8,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "sprite_emitter",
+      "role": "CORE",
+      "geometry": "spark",
+      "material": "sprite",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 24,
+        "element_lifetime_seconds": 8,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            0.18,
+            0.18,
+            0.18
+          ],
+          "velocity": [
+            0,
+            0.5,
+            0
+          ],
+          "velocity_variation": [
+            0.12,
+            0.12,
+            0.12
+          ],
+          "acceleration": [
+            0,
+            0.08,
+            0
+          ],
+          "drag": 0.12,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 128,
+          "particle_lifetime_seconds": 3,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.25
+              },
+              {
+                "time": 1,
+                "value": 1.15
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 0.15,
+                "value": 0.55
+              },
+              {
+                "time": 0.75,
+                "value": 0.3
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": []
+        }
+      },
+      "path": "origin"
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "sprite_emitter"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

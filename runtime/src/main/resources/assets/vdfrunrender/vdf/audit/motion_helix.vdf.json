@@ -1,0 +1,9 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/motion_helix",
+  "runrender": {
+    "template": "vdfrunrender:projectile_blue",
+    "motion": {"kind": "HELIX", "range": 8, "speed": 8, "radius": 0.75, "turns": 3},
+    "tail_seconds": 0.2
+  }
+}

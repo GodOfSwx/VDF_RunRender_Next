@@ -1,0 +1,322 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/hierarchy",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        1.5,
+        4
+      ],
+      "end": [
+        0,
+        1.5,
+        4
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "node",
+      "kind": "CUBE",
+      "size": 0.3
+    },
+    {
+      "id": "spark",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "m0",
+      "color": [
+        1,
+        0.3,
+        0.05,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "m1",
+      "color": [
+        0.2,
+        1,
+        0.4,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "m2",
+      "color": [
+        0.3,
+        0.55,
+        1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "m3",
+      "color": [
+        1,
+        0.15,
+        0.7,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "trail",
+      "color": [
+        0.5,
+        0.8,
+        1,
+        1
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "root",
+      "role": "CORE",
+      "geometry": "node",
+      "material": "m0",
+      "drivers": [
+        {
+          "property": "transform.rotation",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 6,
+              "value": [
+                0,
+                6.283185307179586,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 6
+      },
+      "path": "origin",
+      "scale": [
+        1.4,
+        1.4,
+        1.4
+      ]
+    },
+    {
+      "id": "node1",
+      "role": "CORE",
+      "geometry": "node",
+      "material": "m1",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 6
+      },
+      "parent": "root",
+      "offset_space": "PARENT",
+      "offset": [
+        1,
+        0,
+        0
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "inherit": [
+        "POSITION",
+        "ROTATION",
+        "SCALE"
+      ]
+    },
+    {
+      "id": "node2",
+      "role": "CORE",
+      "geometry": "node",
+      "material": "m2",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 6
+      },
+      "parent": "node1",
+      "offset_space": "PARENT",
+      "offset": [
+        1,
+        0,
+        0
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "inherit": [
+        "POSITION",
+        "ROTATION",
+        "SCALE"
+      ]
+    },
+    {
+      "id": "node3",
+      "role": "CORE",
+      "geometry": "node",
+      "material": "m3",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 6
+      },
+      "parent": "node2",
+      "offset_space": "PARENT",
+      "offset": [
+        1,
+        0,
+        0
+      ],
+      "scale": [
+        0.85,
+        0.85,
+        0.85
+      ],
+      "inherit": [
+        "POSITION",
+        "ROTATION",
+        "SCALE"
+      ]
+    },
+    {
+      "id": "leaf_sparks",
+      "role": "CORE",
+      "geometry": "spark",
+      "material": "trail",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 60,
+        "element_lifetime_seconds": 6,
+        "motion": {
+          "spawn_shape": "POINT",
+          "dimensions": [
+            0,
+            0,
+            0
+          ],
+          "velocity": [
+            0,
+            0.2,
+            0
+          ],
+          "velocity_variation": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "drag": 0,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 256,
+          "particle_lifetime_seconds": 2,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": true,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.12
+              },
+              {
+                "time": 1,
+                "value": 0.06
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          }
+        }
+      },
+      "parent": "node3",
+      "offset_space": "PARENT",
+      "offset": [
+        0.5,
+        0,
+        0
+      ],
+      "inherit": [
+        "POSITION",
+        "ROTATION",
+        "SCALE"
+      ]
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "root",
+          "node1",
+          "node2",
+          "node3",
+          "leaf_sparks"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

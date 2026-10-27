@@ -1,0 +1,293 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:advanced_dynamics_demo",
+  "paths": [
+    {
+      "id": "tube",
+      "kind": "CATMULL_ROM",
+      "alpha": 0.5,
+      "space": "WORLD",
+      "parameterization": "ARC_LENGTH",
+      "points": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0.2,
+          0,
+          1
+        ],
+        [
+          3,
+          0,
+          2
+        ],
+        [
+          4,
+          0,
+          5
+        ]
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "flow",
+      "kind": "GPU_PARTICLE",
+      "capacity": 256,
+      "spawn_shape": "SPHERE",
+      "particle_shape": "SOFT",
+      "lifetime_min": 4,
+      "lifetime_max": 4,
+      "drag": 0.4,
+      "seed": 81,
+      "size_over_life": [
+        [
+          0,
+          0.08
+        ],
+        [
+          1,
+          0.08
+        ]
+      ],
+      "flow_field": {
+        "path": "tube",
+        "radius": 1.8,
+        "attraction": 6,
+        "forward": 3,
+        "swirl": 6,
+        "max_acceleration": 12,
+        "samples": 96
+      }
+    },
+    {
+      "id": "swarm",
+      "kind": "GPU_PARTICLE",
+      "capacity": 128,
+      "spawn_shape": "SPHERE",
+      "particle_shape": "SOFT",
+      "lifetime_min": 4,
+      "lifetime_max": 4,
+      "seed": 82,
+      "initial_velocity": [
+        0,
+        0.2,
+        0.5
+      ],
+      "velocity_variance": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "drag": 0.05,
+      "size_over_life": [
+        [
+          0,
+          0.09
+        ],
+        [
+          1,
+          0.09
+        ]
+      ],
+      "boids": {
+        "neighbor_radius": 2,
+        "separation_radius": 0.25,
+        "separation": 0.25,
+        "alignment": 2,
+        "cohesion": 2,
+        "max_speed": 2,
+        "max_acceleration": 8,
+        "max_neighbors": 64
+      }
+    },
+    {
+      "id": "fluid",
+      "kind": "GPU_PARTICLE",
+      "capacity": 256,
+      "spawn_shape": "SPHERE",
+      "particle_shape": "SOFT",
+      "lifetime_min": 4,
+      "lifetime_max": 4,
+      "seed": 83,
+      "acceleration": [
+        0,
+        -0.2,
+        0
+      ],
+      "drag": 4,
+      "size_over_life": [
+        [
+          0,
+          0.1
+        ],
+        [
+          1,
+          0.1
+        ]
+      ],
+      "fluid": {
+        "solver": "PBF",
+        "smoothing_radius": 0.45,
+        "particle_mass": 20,
+        "rest_density": 1000,
+        "viscosity": 0.08,
+        "surface_tension": 0.002,
+        "iterations": 4,
+        "max_step_seconds": 0.016666666666666666,
+        "relaxation": 0.00001,
+        "artificial_pressure": 0.001
+      }
+    },
+    {
+      "id": "guide",
+      "kind": "RIBBON",
+      "max_points": 128,
+      "point_spacing": 0.02,
+      "lifetime": 4,
+      "smooth": true,
+      "width_over_life": [
+        [
+          0,
+          0.04
+        ],
+        [
+          1,
+          0.04
+        ]
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "cyan",
+      "color": [
+        0.1,
+        0.8,
+        1,
+        0.9
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "gold",
+      "color": [
+        1,
+        0.65,
+        0.1,
+        0.9
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "blue",
+      "color": [
+        0.3,
+        0.4,
+        1,
+        0.9
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "spline_flow",
+      "role": "CORE",
+      "geometry": "flow",
+      "material": "cyan",
+      "offset": [
+        -5,
+        0,
+        0
+      ],
+      "orientation_frame": {
+        "space": "WORLD"
+      },
+      "emission": {
+        "burst_count": 256,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    },
+    {
+      "id": "boids",
+      "role": "SECONDARY",
+      "geometry": "swarm",
+      "material": "gold",
+      "offset": [
+        2,
+        0,
+        0
+      ],
+      "orientation_frame": {
+        "space": "WORLD"
+      },
+      "emission": {
+        "burst_count": 128,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    },
+    {
+      "id": "pbf_droplet",
+      "role": "SECONDARY",
+      "geometry": "fluid",
+      "material": "blue",
+      "offset": [
+        6,
+        0,
+        0
+      ],
+      "orientation_frame": {
+        "space": "WORLD"
+      },
+      "emission": {
+        "burst_count": 256,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    },
+    {
+      "id": "centripetal_guide",
+      "role": "DECORATIVE",
+      "geometry": "guide",
+      "material": "cyan",
+      "path": "tube",
+      "offset": [
+        -5,
+        0,
+        0
+      ],
+      "emission": {
+        "burst_count": 0,
+        "element_lifetime_seconds": 4
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "main",
+    "phases": [
+      {
+        "id": "main",
+        "components": [
+          "spline_flow",
+          "boids",
+          "pbf_droplet",
+          "centripetal_guide"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

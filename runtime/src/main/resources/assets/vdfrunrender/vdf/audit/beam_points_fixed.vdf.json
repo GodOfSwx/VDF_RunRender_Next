@@ -1,0 +1,377 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/beam_points_fixed",
+  "metadata": {
+    "effect_kind": "BEAM",
+    "procedural_profile": "runrender:point_beam"
+  },
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "source_path",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        -2,
+        0,
+        1
+      ],
+      "end": [
+        -2,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "target_path",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        2,
+        0.8,
+        3
+      ],
+      "end": [
+        2,
+        0.8,
+        3
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "beam_source",
+      "kind": "BILLBOARD",
+      "width": 0.2,
+      "height": 0.2
+    },
+    {
+      "id": "beam_target",
+      "kind": "BILLBOARD",
+      "width": 0.2,
+      "height": 0.2
+    },
+    {
+      "id": "glow",
+      "kind": "BILLBOARD",
+      "width": 0.46,
+      "height": 1
+    },
+    {
+      "id": "core",
+      "kind": "BILLBOARD",
+      "width": 0.12,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "beam_source",
+      "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+      "color": [
+        0.1,
+        0.7,
+        1,
+        1
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "beam_target",
+      "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+      "color": [
+        1,
+        0.45,
+        0.1,
+        1
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "glow",
+      "texture": "vdfrunrender:textures/vfx/beam_soft.png",
+      "color": [
+        0.08,
+        0.55,
+        1,
+        0.55
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "core",
+      "texture": "vdfrunrender:textures/vfx/beam_soft.png",
+      "color": [
+        0.65,
+        0.9,
+        1,
+        0.95
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "beam_source",
+      "role": "CORE",
+      "path": "source_path",
+      "geometry": "beam_source",
+      "material": "beam_source",
+      "drivers": [
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.18,
+              "value": 1
+            },
+            {
+              "time": 11.5,
+              "value": 1
+            },
+            {
+              "time": 12,
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "beam_target",
+      "role": "CORE",
+      "path": "target_path",
+      "geometry": "beam_target",
+      "material": "beam_target",
+      "drivers": [
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.18,
+              "value": 1
+            },
+            {
+              "time": 11.5,
+              "value": 1
+            },
+            {
+              "time": 12,
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "glow",
+      "role": "CORE",
+      "path": "origin",
+      "geometry": "glow",
+      "material": "glow",
+      "drivers": [
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.18,
+              "value": 1
+            },
+            {
+              "time": 11.5,
+              "value": 1
+            },
+            {
+              "time": 12,
+              "value": 0
+            }
+          ]
+        },
+        {
+          "property": "transform.scale",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0.05,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 0.18,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 11.5,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0.05,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "core",
+      "role": "CORE",
+      "path": "origin",
+      "geometry": "core",
+      "material": "core",
+      "drivers": [
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.18,
+              "value": 1
+            },
+            {
+              "time": 11.5,
+              "value": 1
+            },
+            {
+              "time": 12,
+              "value": 0
+            }
+          ]
+        },
+        {
+          "property": "transform.scale",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0.05,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 0.18,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 11.5,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0.05,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "beam",
+    "phases": [
+      {
+        "id": "beam",
+        "components": [
+          "beam_source",
+          "beam_target",
+          "glow",
+          "core"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

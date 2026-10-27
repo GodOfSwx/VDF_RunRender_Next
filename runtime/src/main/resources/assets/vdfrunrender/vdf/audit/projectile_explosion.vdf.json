@@ -1,0 +1,9 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/projectile_explosion",
+  "runrender": {
+    "template": "vdfrunrender:projectile_blue",
+    "motion": {"kind": "LINEAR", "range": 8, "speed": 8},
+    "impact": "vdfrunrender:audit/explosion_burst"
+  }
+}

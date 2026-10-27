@@ -1,0 +1,148 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/flipbook_loop",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "sprite",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "atlas",
+      "texture": "vdfrunrender:textures/vfx/explosion_stylized.png",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT",
+      "surface": {
+        "flipbook": {
+          "columns": 4,
+          "rows": 4,
+          "fps": 8,
+          "interpolate_frames": true
+        }
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "explosion",
+      "role": "CORE",
+      "path": "origin",
+      "geometry": "sprite",
+      "material": "atlas",
+      "drivers": [],
+      "emission": {
+        "burst_count": 6,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 0.05,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            3,
+            1.8,
+            0.3
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "velocity_variation": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "radial_speed": 0,
+          "drag": 0.2,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 6,
+          "particle_lifetime_seconds": 5,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1.2
+              },
+              {
+                "time": 1,
+                "value": 1.2
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.8
+              },
+              {
+                "time": 0.9,
+                "value": 0.8
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "force_fields": [],
+          "flipbook": {
+            "mode": "LOOP",
+            "random_start": true
+          }
+        }
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "burst",
+    "phases": [
+      {
+        "id": "burst",
+        "components": [
+          "explosion"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

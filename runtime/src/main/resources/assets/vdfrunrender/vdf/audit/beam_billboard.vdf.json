@@ -1,0 +1,345 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/beam_billboard",
+  "metadata": {
+    "effect_kind": "BEAM",
+    "procedural_profile": "runrender:axial_beam"
+  },
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        1,
+        0
+      ],
+      "end": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "glow",
+      "kind": "BILLBOARD",
+      "width": 0.46,
+      "height": 8
+    },
+    {
+      "id": "core",
+      "kind": "BILLBOARD",
+      "width": 0.12,
+      "height": 8
+    }
+  ],
+  "materials": [
+    {
+      "id": "glow",
+      "color": [
+        0.08,
+        0.55,
+        1,
+        0.55
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT",
+      "texture": "vdfrunrender:textures/vfx/beam_soft.png"
+    },
+    {
+      "id": "core",
+      "color": [
+        0.65,
+        0.9,
+        1,
+        0.95
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT",
+      "texture": "vdfrunrender:textures/vfx/beam_soft.png"
+    }
+  ],
+  "components": [
+    {
+      "id": "glow",
+      "role": "CORE",
+      "geometry": "glow",
+      "material": "glow",
+      "path": "origin",
+      "drivers": [
+        {
+          "property": "transform.rotation",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 4,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 6,
+              "value": [
+                0.12,
+                0.45,
+                0
+              ]
+            },
+            {
+              "time": 8,
+              "value": [
+                -0.12,
+                -0.45,
+                0
+              ]
+            },
+            {
+              "time": 10,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "property": "transform.scale",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0.05,
+                0.05,
+                1
+              ]
+            },
+            {
+              "time": 0.4,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 10.8,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0.05,
+                0.05,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.3,
+              "value": 1
+            },
+            {
+              "time": 10.8,
+              "value": 1
+            },
+            {
+              "time": 12,
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "core",
+      "role": "CORE",
+      "geometry": "core",
+      "material": "core",
+      "path": "origin",
+      "drivers": [
+        {
+          "property": "transform.rotation",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 4,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 6,
+              "value": [
+                0.12,
+                0.45,
+                0
+              ]
+            },
+            {
+              "time": 8,
+              "value": [
+                -0.12,
+                -0.45,
+                0
+              ]
+            },
+            {
+              "time": 10,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0,
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "property": "transform.scale",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": [
+                0.05,
+                0.05,
+                1
+              ]
+            },
+            {
+              "time": 0.4,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 10.8,
+              "value": [
+                1,
+                1,
+                1
+              ]
+            },
+            {
+              "time": 12,
+              "value": [
+                0.05,
+                0.05,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "EASE_IN_OUT",
+          "keys": [
+            {
+              "time": 0,
+              "value": 0
+            },
+            {
+              "time": 0.3,
+              "value": 1
+            },
+            {
+              "time": 10.8,
+              "value": 1
+            },
+            {
+              "time": 12,
+              "value": 0
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "glow",
+          "core"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

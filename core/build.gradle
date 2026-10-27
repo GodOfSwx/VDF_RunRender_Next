@@ -1,0 +1,235 @@
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+import java.nio.file.Files
+import java.util.jar.JarFile
+
+plugins { id 'java-library'; id 'application'; id 'jacoco' }
+
+abstract class VerifyCoreBoundaryTask extends DefaultTask {
+    private static final List<String> FORBIDDEN_CLASS_PREFIXES = [
+            'net/minecraft/', 'net/neoforged/', 'net/minecraftforge/', 'net/fabricmc/',
+            'dev/vdfrunrender/', 'org/lwjgl/', 'org/joml/', 'com/mojang/'
+    ]
+    private static final java.util.regex.Pattern FORBIDDEN_PACKAGE_REFERENCE =
+            java.util.regex.Pattern.compile('\\b(?:net\\.minecraft|net\\.neoforged|net\\.minecraftforge|net\\.fabricmc|dev\\.vdfrunrender|org\\.lwjgl|org\\.joml|com\\.mojang)\\.')
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getProductionSources()
+
+    @Classpath
+    abstract ConfigurableFileCollection getRuntimeArtifacts()
+
+    @TaskAction
+    void verifyBoundary() {
+        def violations = []
+        productionSources.files.each { sourceFile ->
+            sourceFile.eachLine('UTF-8') { line, lineNumber ->
+                if (FORBIDDEN_PACKAGE_REFERENCE.matcher(line).find()) {
+                    violations << "${sourceFile}: line ${lineNumber} references a forbidden platform package"
+                }
+            }
+        }
+
+        runtimeArtifacts.files.each { artifact ->
+            if (artifact.isDirectory()) {
+                def root = artifact.toPath()
+                def paths = Files.walk(root)
+                try {
+                    def iterator = paths.iterator()
+                    while (iterator.hasNext()) {
+                        def path = iterator.next()
+                        if (Files.isRegularFile(path)) {
+                            def entryName = root.relativize(path).toString().replace('\\', '/')
+                            if (FORBIDDEN_CLASS_PREFIXES.any { prefix -> entryName.startsWith(prefix) }) {
+                                violations << "runtime classpath directory ${artifact} contains forbidden package ${entryName}"
+                                break
+                            }
+                        }
+                    }
+                } finally {
+                    paths.close()
+                }
+            } else if (artifact.isFile() && (artifact.name.endsWith('.jar') || artifact.name.endsWith('.zip'))) {
+                new JarFile(artifact).withCloseable { jar ->
+                    def entries = jar.entries()
+                    while (entries.hasMoreElements()) {
+                        def entryName = entries.nextElement().name
+                        if (FORBIDDEN_CLASS_PREFIXES.any { prefix -> entryName.startsWith(prefix) }) {
+                            violations << "runtime artifact ${artifact.name} contains forbidden package ${entryName}"
+                            break
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!violations.isEmpty()) {
+            throw new GradleException('Core platform boundary violations:\n - ' + violations.join('\n - '))
+        }
+    }
+}
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+    withSourcesJar()
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+dependencies {
+    implementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+def allocationTestMethods = [
+    'dev.archetype.vfx.core.ParticleSimulationTest.reusableParticleHotPathAllocatesNoHeapMemory',
+    'dev.archetype.vfx.core.ClothDynamicsTest.zeroHeapAllocationDuringClothSimulation',
+    'dev.archetype.vfx.core.expression.BatchExpressionExtendedTest.testBatchExpressionSteadyStateZeroAllocation'
+]
+tasks.named('test') {
+    useJUnitPlatform()
+    // Coverage instrumentation changes the allocations observed by exact-zero assertions.
+    allocationTestMethods.each { methodPattern -> filter.excludeTestsMatching(methodPattern) }
+}
+tasks.register('allocationTest', Test) {
+    group = 'verification'
+    description = 'Runs exact-zero allocation regressions without coverage instrumentation.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    allocationTestMethods.each { methodPattern -> filter.includeTestsMatching(methodPattern) }
+    jacoco.enabled = false
+    shouldRunAfter tasks.named('test')
+}
+base { archivesName = 'archetype-vfx-core' }
+application {
+    mainClass = 'dev.archetype.vfx.core.CoreCli'
+    applicationName = 'vfx-core'
+}
+tasks.register('acceptanceTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.archetype.vfx.core.CoreAcceptanceTest'
+    workingDir = projectDir
+    if (providers.gradleProperty('parityFixture').isPresent()) {
+        args providers.gradleProperty('parityFixture').get()
+    }
+}
+tasks.register('simulateExample', JavaExec) {
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = application.mainClass
+    workingDir = projectDir
+    args 'simulate', 'examples/golden_dome.vdf.json', 'build/golden-dome.snapshot.json', '1.7'
+}
+
+tasks.register('allocationProbe', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.archetype.vfx.core.AllocationProbe'
+    workingDir = projectDir
+}
+
+tasks.register('upgradeAllocationProbe', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.archetype.vfx.core.RuntimeUpgradeAllocationProbe'
+    workingDir = projectDir
+}
+
+tasks.register('verifyCoreBoundary', VerifyCoreBoundaryTask) {
+    group = 'verification'
+    description = 'Rejects Minecraft, loader, renderer, and runtime adapter dependencies in Core.'
+    productionSources.from(sourceSets.main.allJava)
+    runtimeArtifacts.from(configurations.runtimeClasspath)
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('allocationTest')
+    dependsOn tasks.named('verifyCoreBoundary')
+    dependsOn tasks.named('jacocoTestCoverageVerification'), tasks.named('jacocoTestReport')
+}
+
+// Production code must compile without javac lint warnings; test compatibility probes may use deprecated APIs.
+tasks.named('compileJava', JavaCompile) {
+    options.compilerArgs.addAll(['-Xlint:all', '-Werror'])
+}
+jacoco { toolVersion = '0.8.13' }
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports { xml.required = true; html.required = true }
+}
+tasks.named('jacocoTestCoverageVerification') {
+    dependsOn tasks.named('test')
+    violationRules {
+        rule {
+            limit { counter = 'LINE'; value = 'COVEREDRATIO'; minimum = 0.80 }
+        }
+        rule {
+            element = 'CLASS'
+            includes = ['dev.archetype.vfx.core.GpuParticleSimulator',
+                        'dev.archetype.vfx.core.RibbonPointBuffer',
+                        'dev.archetype.vfx.core.DivergenceFreeTurbulence',
+                        'dev.archetype.vfx.core.SphFluidSpec',
+                        'dev.archetype.vfx.core.SphFluidSolver',
+                        'dev.archetype.vfx.core.ParticleGeometryParser']
+            limit { counter = 'LINE'; value = 'COVEREDRATIO'; minimum = 0.80 }
+        }
+    }
+}
+
+tasks.register('batchEvaluatorBenchmark', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.archetype.vfx.core.BatchEvaluatorBenchmark'
+    workingDir = projectDir
+}
+
+tasks.register('fluidDropBenchmark', JavaExec) {
+    group = 'verification'
+    description = 'Measures the authored fluid_drop playback workload in an independent JVM process.'
+    dependsOn testClasses
+    def modeProvider = providers.gradleProperty('fluidDropMode').orElse('candidate')
+    def runIndexProvider = providers.gradleProperty('fluidDropRunIndex').orElse('1')
+    def minSamplesProvider = providers.gradleProperty('fluidDropMinimumBandSamples').orElse('100')
+    def configuredOutput = providers.gradleProperty('fluidDropOutput')
+    def defaultOutput = providers.provider {
+        rootProject.file(".tmp/fluid-drop-repair/${modeProvider.get()}/run-${runIndexProvider.get()}.json").absolutePath
+    }
+    def baselineClasses = providers.gradleProperty('fluidDropCoreClasses')
+    def baselineDirectory = baselineClasses.isPresent() ? rootProject.file(baselineClasses.get()) : null
+
+    classpath = sourceSets.test.runtimeClasspath
+    if (baselineClasses.isPresent()) {
+        classpath = files(baselineDirectory, sourceSets.test.runtimeClasspath)
+    }
+    mainClass = 'dev.archetype.vfx.core.FluidDropCpuBenchmark'
+    workingDir = rootProject.projectDir
+    systemProperty 'fluidDropMode', modeProvider.get()
+    systemProperty 'fluidDropRunIndex', runIndexProvider.get()
+    systemProperty 'fluidDropMinimumBandSamples', minSamplesProvider.get()
+    systemProperty 'fluidDropOutput', configuredOutput.orElse(defaultOutput).get()
+    if (baselineClasses.isPresent()) {
+        systemProperty 'fluidDropCoreClasses', baselineDirectory.absolutePath
+    }
+    inputs.file(rootProject.file('runtime/src/main/resources/assets/vdfrunrender/vdf/audit/fluid_drop.vdf.json'))
+    inputs.files(sourceSets.test.output.classesDirs)
+    inputs.files(sourceSets.main.output.classesDirs)
+    outputs.file(configuredOutput.orElse(defaultOutput).get())
+    outputs.upToDateWhen { false }
+    doFirst {
+        if (modeProvider.get() == 'baseline' && !baselineClasses.isPresent()) {
+            throw new GradleException('Baseline mode requires -PfluidDropCoreClasses=<original Core classes directory>.')
+        }
+        if (baselineDirectory != null && !baselineDirectory.isDirectory()) {
+            throw new GradleException("fluidDropCoreClasses is not a directory: ${baselineDirectory}")
+        }
+    }
+}

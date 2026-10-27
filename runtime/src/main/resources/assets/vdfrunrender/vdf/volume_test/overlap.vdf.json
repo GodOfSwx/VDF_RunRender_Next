@@ -1,0 +1,19 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:volume_test/overlap",
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {"id":"red_field","kind":"VOLUME_FIELD","shape":"SPHERE","radius":0.95,"height":1.9,"facets":8,"steps":8,"noise_scale":1.8,"absorption":0.68,"emission":0.3,"hollow":0.0},
+    {"id":"cyan_field","kind":"VOLUME_FIELD","shape":"SPHERE","radius":0.75,"height":1.5,"facets":8,"steps":8,"noise_scale":2.4,"absorption":0.52,"emission":0.3,"hollow":0.0}
+  ],
+  "materials": [
+    {"id":"red","color":[1.0,0.08,0.2,1.0],"blend":"ALPHA","lighting":"FULLBRIGHT"},
+    {"id":"cyan","color":[0.06,0.86,1.0,1.0],"blend":"ALPHA","lighting":"FULLBRIGHT"}
+  ],
+  "components": [
+    {"id":"red_core","role":"CORE","geometry":"red_field","material":"red","emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":30},"drivers":[]},
+    {"id":"cyan_core","role":"CORE","geometry":"cyan_field","material":"cyan","emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":30},"drivers":[]}
+  ],
+  "composition": {"initial_phase":"main","phases":[{"id":"main","components":["red_core","cyan_core"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}

@@ -1,0 +1,158 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/liquid_surface_mesh_water",
+  "paths": [
+    {
+      "id": "drop_origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        2.4,
+        0
+      ],
+      "end": [
+        0,
+        2.4,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "fluid_carrier",
+      "kind": "SPHERE",
+      "radius": 0.22,
+      "facets": 8
+    }
+  ],
+  "materials": [
+    {
+      "id": "water",
+      "color": [
+        0.22,
+        0.68,
+        0.92,
+        0.72
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "water_body",
+      "role": "CORE",
+      "geometry": "fluid_carrier",
+      "material": "water",
+      "path": "drop_origin",
+      "activation_seconds": 0,
+      "drivers": [],
+      "emission": {
+        "burst_count": 128,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 0.05,
+        "motion": {
+          "spawn_shape": "SPHERE",
+          "dimensions": [
+            0.55,
+            0.55,
+            0.55
+          ],
+          "velocity": [
+            0,
+            -0.2,
+            0
+          ],
+          "velocity_variation": [
+            0.05,
+            0.05,
+            0.05
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "drag": 0.0,
+          "seed": 831742
+        },
+        "particle_simulation": {
+          "capacity": 128,
+          "particle_lifetime_seconds": 2.4,
+          "simulation_space": "WORLD",
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0.0,
+                "value": 1.0
+              },
+              {
+                "time": 1.0,
+                "value": 1.0
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0.0,
+                "value": 0.92
+              },
+              {
+                "time": 0.48,
+                "value": 0.92
+              },
+              {
+                "time": 1.0,
+                "value": 0.0
+              }
+            ]
+          },
+          "collision_response": {
+            "mode": "BOUNCE",
+            "restitution": 0.5,
+            "friction": 0.12
+          },
+          "fluid": {
+            "smoothing_radius": 0.18,
+            "particle_mass": 0.01,
+            "rest_density": 17.5,
+            "stiffness": 8.0,
+            "viscosity": 0.005,
+            "max_step_seconds": 0.0025,
+            "surface_tension": 0.0005,
+            "iterations": 4,
+            "solver": "WCSPH",
+            "surface": {
+              "resolution": 24,
+              "iso_level": 0.025,
+              "max_triangles": 16384
+            },
+            "impact_splash": {
+              "strength": 0.5,
+              "min_speed": 1.2
+            }
+          }
+        }
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "liquid",
+    "phases": [
+      {
+        "id": "liquid",
+        "components": [
+          "water_body"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

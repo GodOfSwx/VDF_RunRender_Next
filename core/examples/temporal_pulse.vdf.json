@@ -1,0 +1,176 @@
+{
+  "vdf_version": 1,
+  "id": "archetypevfx:temporal_pulse",
+  "metadata": {
+    "effect_kind": "GENERIC",
+    "priority": 10
+  },
+  "parameters": {
+    "base_scale": {
+      "default": 1.0,
+      "min": 0.1,
+      "max": 5.0,
+      "mutability": "STRUCTURAL"
+    },
+    "pulse_frequency": {
+      "default": 3.141592653589793,
+      "min": 0.5,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    }
+  },
+  "paths": [],
+  "geometries": [
+    {
+      "id": "pulse_quad",
+      "kind": "BILLBOARD",
+      "width": 1.0,
+      "height": 1.0
+    }
+  ],
+  "materials": [
+    {
+      "id": "pulsing_material",
+      "color": [
+        {
+          "add": [
+            0.5,
+            {
+              "mul": [
+                0.5,
+                {
+                  "sin": {
+                    "mul": [
+                      {
+                        "time": "PHASE_TIME"
+                      },
+                      {
+                        "constant": "PI"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        0.8,
+        0.2,
+        {
+          "remap": {
+            "value": {
+              "cos": {
+                "mul": [
+                  {
+                    "time": "ELEMENT_AGE"
+                  },
+                  2.0
+                ]
+              }
+            },
+            "in_min": -1.0,
+            "in_max": 1.0,
+            "out_min": 0.1,
+            "out_max": 1.0,
+            "clamp": true
+          }
+        }
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT",
+      "surface": {
+        "emission": 1.5,
+        "dissolve": {
+          "amount": {
+            "clamp": {
+              "value": {
+                "mul": [
+                  {
+                    "time": "PHASE_TIME"
+                  },
+                  0.25
+                ]
+              },
+              "min": 0.0,
+              "max": 1.0
+            }
+          },
+          "softness": 0.1,
+          "edge_width": 0.05,
+          "edge_intensity": 1.0
+        }
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "pulse_orb",
+      "role": "CORE",
+      "geometry": "pulse_quad",
+      "material": "pulsing_material",
+      "activation_seconds": 0.0,
+      "scale": {
+        "add": [
+          {
+            "parameter": "base_scale"
+          },
+          {
+            "mul": [
+              0.4,
+              {
+                "sin": {
+                  "mul": [
+                    {
+                      "time": "EFFECT_TIME"
+                    },
+                    {
+                      "parameter": "pulse_frequency"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "offset": {
+        "vec3": [
+          0.0,
+          {
+            "mul": [
+              0.5,
+              {
+                "sin": {
+                  "time": "EFFECT_TIME"
+                }
+              }
+            ]
+          },
+          0.0
+        ]
+      },
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 4.0
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "pulse_phase",
+    "phases": [
+      {
+        "id": "pulse_phase",
+        "components": [
+          "pulse_orb"
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "pulse_orb"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

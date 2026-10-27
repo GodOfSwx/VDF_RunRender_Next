@@ -1,0 +1,8 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/projectile_sparks",
+  "runrender": {
+    "template": "vdfrunrender:projectile_blue",
+    "motion": {"kind": "LINEAR", "range": 8, "speed": 8}
+  }
+}

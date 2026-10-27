@@ -1,0 +1,330 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:templates/orb_energy",
+  "metadata": {
+    "effect_kind": "PROJECTILE"
+  },
+  "parameters": {
+    "rr_orb_energy": {
+      "default": 1,
+      "min": 1,
+      "max": 1,
+      "mutability": "STRUCTURAL"
+    },
+    "core_red": {
+      "default": 0.16,
+      "min": 0,
+      "max": 1,
+      "mutability": "RUNTIME"
+    },
+    "core_green": {
+      "default": 0.65,
+      "min": 0,
+      "max": 1,
+      "mutability": "RUNTIME"
+    },
+    "core_blue": {
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "mutability": "RUNTIME"
+    },
+    "surface_scale": {
+      "default": 1,
+      "min": 0.5,
+      "max": 1.5,
+      "mutability": "RUNTIME"
+    }
+  },
+  "quick": {
+    "paths": {
+      "flight": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [
+          0,
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0,
+          0
+        ]
+      },
+      "energy_origin": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [
+          0,
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "geometries": {
+      "core": {
+        "kind": "SPHERE",
+        "radius": 0.29,
+        "facets": 40
+      },
+      "halo": {
+        "kind": "SPHERE",
+        "radius": 0.355,
+        "facets": 48
+      },
+      "shell": {
+        "kind": "SPHERE",
+        "radius": 0.49,
+        "facets": 40
+      },
+      "inflow_particle": {
+        "kind": "SPHERE",
+        "radius": 1,
+        "facets": 8
+      },
+      "inflow_spawn": {
+        "kind": "SPHERE",
+        "radius": 1.25,
+        "facets": 16
+      }
+    },
+    "materials": {
+      "core": {
+        "color": [
+          {
+            "parameter": "core_red"
+          },
+          {
+            "parameter": "core_green"
+          },
+          {
+            "parameter": "core_blue"
+          },
+          1
+        ],
+        "blend": "OPAQUE",
+        "lighting": "FULLBRIGHT",
+        "texture": "vdfrunrender:textures/vfx/orb_energy_core.png"
+      },
+      "halo": {
+        "color": [
+          0.15,
+          0.62,
+          1,
+          0.95
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "shell": {
+        "color": [
+          0.08,
+          0.3,
+          1,
+          0.16
+        ],
+        "blend": "ALPHA",
+        "lighting": "FULLBRIGHT"
+      },
+      "inflow": {
+        "color": [
+          0.25,
+          0.7,
+          1,
+          0.95
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      }
+    },
+    "defaults": {
+      "role": "SECONDARY",
+      "life": 12,
+      "path": "flight"
+    },
+    "phases": [
+      {
+        "id": "flight",
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "head"
+        },
+        "layers": [
+          {
+            "id": "head",
+            "role": "CORE",
+            "geometry": "core",
+            "material": "core",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 12,
+                    "value": [
+                      1.4,
+                      5.3,
+                      0.6
+                    ]
+                  }
+                ]
+              }
+            },
+            "scale": [
+              {
+                "parameter": "surface_scale"
+              },
+              {
+                "parameter": "surface_scale"
+              },
+              {
+                "parameter": "surface_scale"
+              }
+            ]
+          },
+          {
+            "id": "halo",
+            "geometry": "halo",
+            "material": "halo",
+            "scale": [
+              {
+                "parameter": "surface_scale"
+              },
+              {
+                "parameter": "surface_scale"
+              },
+              {
+                "parameter": "surface_scale"
+              }
+            ]
+          },
+          {
+            "id": "shell",
+            "geometry": "shell",
+            "material": "shell",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0.3,
+                      0.7,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 12,
+                    "value": [
+                      1.3,
+                      3.1,
+                      -0.6
+                    ]
+                  }
+                ]
+              }
+            },
+            "scale": [
+              {
+                "parameter": "surface_scale"
+              },
+              {
+                "parameter": "surface_scale"
+              },
+              {
+                "parameter": "surface_scale"
+              }
+            ]
+          },
+          {
+            "id": "energy_inflow",
+            "geometry": "inflow_particle",
+            "material": "inflow",
+            "path": "energy_origin",
+            "emit": {
+              "count": 8,
+              "rate": 42,
+              "motion": {
+                "spawn_shape": "GEOMETRY_SURFACE",
+                "surface": {
+                  "geometry": "inflow_spawn",
+                  "region": "SURFACE",
+                  "normal_speed": -1.1
+                },
+                "seed": 1499
+              },
+              "particles": {
+                "capacity": 64,
+                "particle_lifetime_seconds": 0.95,
+                "particle_lifetime_variation": 0,
+                "simulation_space": "LOCAL",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {
+                      "time": 0,
+                      "value": 0.009
+                    },
+                    {
+                      "time": 0.2,
+                      "value": 0.014
+                    },
+                    {
+                      "time": 0.8,
+                      "value": 0.008
+                    },
+                    {
+                      "time": 1,
+                      "value": 0.003
+                    }
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {
+                      "time": 0,
+                      "value": 0
+                    },
+                    {
+                      "time": 0.1,
+                      "value": 1
+                    },
+                    {
+                      "time": 0.85,
+                      "value": 0.8
+                    },
+                    {
+                      "time": 1,
+                      "value": 0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "initial_phase": "flight",
+    "transitions": []
+  }
+}

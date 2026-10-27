@@ -1,0 +1,48 @@
+{
+  "vdf_version": 1,
+  "id": "core-test:supersonic_lance",
+  "paths": [
+    { "id": "trajectory", "kind": "LINEAR", "space": "LOCAL", "start": [0, 0, 0], "end": [0, 0, 40] }
+  ],
+  "geometries": [
+    { "id": "lance_tip", "kind": "BILLBOARD", "width": 0.15, "height": 0.15 },
+    {
+      "id": "mach_cone_distortion", "kind": "DISTORTION_WAVE",
+      "period": 1, "min_radius": 0, "max_radius": 6, "plane": "CAMERA_FACING", "max_alpha": 1,
+      "solver": { "kind": "MACH", "sound_speed": 343, "length": 4, "thickness": 0.2, "facets": 16, "rings": 8 }
+    },
+    {
+      "id": "wake_particles", "kind": "GPU_PARTICLE", "capacity": 32,
+      "spawn_shape": "POINT", "facing": "VELOCITY", "lifetime_min": 0.2, "lifetime_max": 1, "seed": 99,
+      "force_fields": [
+        { "type": "SUPERSONIC_WAKE", "position": [0, 0, 0], "axis": [0, 0, 1], "radius": 12, "strength": 15, "frequency": 0.5, "temporal_speed": 1 }
+      ]
+    }
+  ],
+  "materials": [
+    { "id": "lance", "color": [0.6, 0.9, 1, 1], "blend": "ADDITIVE", "lighting": "FULLBRIGHT" },
+    { "id": "distortion", "color": [1, 1, 1, 0.5], "blend": "ALPHA", "lighting": "FULLBRIGHT" }
+  ],
+  "components": [
+    {
+      "id": "lance_core", "role": "CORE", "geometry": "lance_tip", "material": "lance",
+      "path": "trajectory", "orientation": "PATH_TANGENT", "drivers": [],
+      "emission": { "burst_count": 1, "rate_per_second": 0, "element_lifetime_seconds": 0.1 }
+    },
+    {
+      "id": "mach_shock_lens", "role": "CORE", "geometry": "mach_cone_distortion", "material": "distortion",
+      "path": "trajectory", "orientation": "PATH_TANGENT", "drivers": [],
+      "emission": { "burst_count": 1, "rate_per_second": 0, "element_lifetime_seconds": 0.1 }
+    },
+    {
+      "id": "supersonic_wake_trail", "role": "CORE", "geometry": "wake_particles", "material": "lance",
+      "path": "trajectory", "orientation": "PATH_TANGENT", "drivers": [],
+      "emission": { "burst_count": 16, "rate_per_second": 0, "element_lifetime_seconds": 0.1 }
+    }
+  ],
+  "composition": {
+    "initial_phase": "main",
+    "phases": [ { "id": "main", "components": ["lance_core", "mach_shock_lens", "supersonic_wake_trail"], "completion": { "kind": "ALL_COMPONENTS" } } ],
+    "transitions": []
+  }
+}

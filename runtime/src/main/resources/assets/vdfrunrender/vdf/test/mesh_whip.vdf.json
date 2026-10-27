@@ -1,0 +1,65 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/mesh_whip",
+  "metadata": {
+    "effect_kind": "GENERIC"
+  },
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {
+      "id": "whip_rod_geom",
+      "kind": "ROD",
+      "rod": {
+        "v2": true,
+        "nodes": 24,
+        "length": 3.0,
+        "radius": 0.04,
+        "radial_segments": 8,
+        "pin": true,
+        "direction": [0, -1, 0],
+        "acceleration": [14.0, -9.81, 6.0],
+        "stretch_compliance": 0.0,
+        "bend_compliance": 0.05,
+        "damping": 0.2,
+        "iterations": 10
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "whip_mat",
+      "color": [0.9, 0.4, 0.2, 1.0],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "whip_body",
+      "role": "CORE",
+      "geometry": "whip_rod_geom",
+      "material": "whip_mat",
+      "activation_seconds": 0.0,
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 500.0
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "active",
+    "phases": [
+      {
+        "id": "active",
+        "components": ["whip_body"],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

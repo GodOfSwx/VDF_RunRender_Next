@@ -1,0 +1,564 @@
+{
+  "vdf_version": 1,
+  "id": "archetypevfx:hollow_purple_compact",
+  "paths": [
+    {
+      "id": "swirl_red_path",
+      "kind": "SPIRAL",
+      "center": [
+        0,
+        0.55,
+        2.2
+      ],
+      "start_radius": 1.2,
+      "end_radius": 0,
+      "turns": 1.5,
+      "axis": "Z",
+      "start_angle": 3.141592653589793
+    },
+    {
+      "id": "swirl_blue_path",
+      "kind": "SPIRAL",
+      "center": [
+        0,
+        0.55,
+        2.2
+      ],
+      "start_radius": 1.2,
+      "end_radius": 0,
+      "turns": 1.5,
+      "axis": "Z",
+      "start_angle": 0
+    },
+    {
+      "id": "core_merge_path",
+      "kind": "LINEAR",
+      "start": [
+        0.0,
+        0.55,
+        2.2
+      ],
+      "end": [
+        0.0,
+        0.55,
+        2.2
+      ]
+    },
+    {
+      "id": "flight_path",
+      "kind": "LINEAR",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        {
+          "parameter": "range"
+        }
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "swirl_quad",
+      "kind": "BILLBOARD",
+      "width": 1.2,
+      "height": 1.2
+    },
+    {
+      "id": "core_sphere_quad",
+      "kind": "BILLBOARD",
+      "width": 1.8,
+      "height": 1.8
+    },
+    {
+      "id": "vacuum_annulus",
+      "kind": "ANNULUS",
+      "inner_radius": 1.0,
+      "outer_radius": 2.5
+    },
+    {
+      "id": "purple_void_dome",
+      "kind": "DIRECTIONAL_HULL",
+      "length": {
+        "parameter": "radius"
+      },
+      "radial_scale": {
+        "parameter": "radius"
+      },
+      "facets": 24,
+      "profile": [
+        {
+          "time": 0.0,
+          "value": 0.0
+        },
+        {
+          "time": 0.2,
+          "value": 0.8
+        },
+        {
+          "time": 0.7,
+          "value": 1.0
+        },
+        {
+          "time": 1.0,
+          "value": 0.0
+        }
+      ]
+    },
+    {
+      "id": "ground_shockwave_ring",
+      "kind": "ANNULUS",
+      "inner_radius": {
+        "parameter": "radius",
+        "factor": 0.94
+      },
+      "outer_radius": {
+        "parameter": "radius"
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat_red_divergence",
+      "color": [
+        1.0,
+        0.08,
+        0.12,
+        0.95
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "mat_blue_convergence",
+      "color": [
+        0.08,
+        0.35,
+        1.0,
+        0.95
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "mat_purple_core",
+      "color": [
+        0.82,
+        0.06,
+        0.98,
+        1.0
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "mat_vacuum_singularity",
+      "color": [
+        0.45,
+        0.0,
+        0.7,
+        0.65
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "mat_hollow_void_dome",
+      "color": [
+        0.65,
+        0.02,
+        0.88,
+        0.9
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "mat_ground_shockwave",
+      "color": [
+        0.9,
+        0.4,
+        1.0,
+        0.7
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "red_swirl_component",
+      "role": "SECONDARY",
+      "geometry": "swirl_quad",
+      "material": "mat_red_divergence",
+      "path": "swirl_red_path",
+      "activation_seconds": 0.0,
+      "emission": {
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": 1.2
+      },
+      "drivers": [
+        {
+          "property": "transform.scale",
+          "vec3_keys": [
+            {
+              "time": 0.0,
+              "value": 1.2
+            },
+            {
+              "time": 0.9,
+              "value": 0.7
+            },
+            {
+              "time": 1.2,
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "property": "material.opacity",
+          "scalar_keys": [
+            {
+              "time": 0.0,
+              "value": 0.95
+            },
+            {
+              "time": 1.0,
+              "value": 0.95
+            },
+            {
+              "time": 1.2,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blue_swirl_component",
+      "role": "SECONDARY",
+      "geometry": "swirl_quad",
+      "material": "mat_blue_convergence",
+      "path": "swirl_blue_path",
+      "activation_seconds": 0.0,
+      "emission": {
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": 1.2
+      },
+      "drivers": [
+        {
+          "property": "transform.scale",
+          "vec3_keys": [
+            {
+              "time": 0.0,
+              "value": 1.2
+            },
+            {
+              "time": 0.9,
+              "value": 0.7
+            },
+            {
+              "time": 1.2,
+              "value": 0.05
+            }
+          ]
+        },
+        {
+          "property": "material.opacity",
+          "scalar_keys": [
+            {
+              "time": 0.0,
+              "value": 0.95
+            },
+            {
+              "time": 1.0,
+              "value": 0.95
+            },
+            {
+              "time": 1.2,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formed_purple_core",
+      "role": "CORE",
+      "geometry": "core_sphere_quad",
+      "material": "mat_purple_core",
+      "path": "core_merge_path",
+      "activation_seconds": 1.2,
+      "emission": {
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": 0.8
+      },
+      "drivers": [
+        {
+          "property": "transform.scale",
+          "vec3_keys": [
+            {
+              "time": 1.2,
+              "value": 0.05
+            },
+            {
+              "time": 1.45,
+              "value": 1.6
+            },
+            {
+              "time": 2.0,
+              "value": 2.0
+            }
+          ]
+        },
+        {
+          "property": "material.opacity",
+          "scalar_keys": [
+            {
+              "time": 1.2,
+              "value": 0.1
+            },
+            {
+              "time": 1.4,
+              "value": 1.0
+            },
+            {
+              "time": 2.0,
+              "value": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purple_core_flight",
+      "role": "CORE",
+      "geometry": "core_sphere_quad",
+      "material": "mat_purple_core",
+      "path": "flight_path",
+      "activation_seconds": 0.0,
+      "emission": {
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": {
+          "parameter": "range",
+          "divisor": "speed"
+        }
+      },
+      "drivers": [
+        {
+          "property": "transform.scale",
+          "vec3_keys": [
+            {
+              "time": 0,
+              "value": {
+                "parameter": "scale"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "purple_vacuum_aura",
+      "role": "SECONDARY",
+      "geometry": "vacuum_annulus",
+      "material": "mat_vacuum_singularity",
+      "path": "flight_path",
+      "activation_seconds": 0.0,
+      "emission": {
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": {
+          "parameter": "range",
+          "divisor": "speed"
+        }
+      },
+      "drivers": [
+        {
+          "property": "transform.scale",
+          "vec3_keys": [
+            {
+              "time": 0,
+              "value": {
+                "parameter": "scale"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "impact_void_dome",
+      "role": "CORE",
+      "geometry": "purple_void_dome",
+      "material": "mat_hollow_void_dome",
+      "activation_seconds": 0.0,
+      "emission": {
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": 2.4
+      },
+      "drivers": [
+        {
+          "property": "transform.scale",
+          "vec3_keys": [
+            {
+              "time": 0,
+              "value": 0.05
+            },
+            {
+              "time": 0.45,
+              "value": 1
+            }
+          ],
+          "interpolation": "EASE_OUT"
+        },
+        {
+          "property": "material.opacity",
+          "scalar_keys": [
+            {
+              "time": 0.0,
+              "value": 1.0
+            },
+            {
+              "time": 0.2,
+              "value": 1.0
+            },
+            {
+              "time": 0.6,
+              "value": 0.85
+            },
+            {
+              "time": 1.8,
+              "value": 0.4
+            },
+            {
+              "time": 2.4,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ground_shockwave_expansion",
+      "role": "SECONDARY",
+      "geometry": "ground_shockwave_ring",
+      "material": "mat_ground_shockwave",
+      "activation_seconds": 0.0,
+      "emission": {
+        "rate_per_second": 0.0,
+        "element_lifetime_seconds": 0.85
+      },
+      "drivers": [
+        {
+          "property": "transform.scale",
+          "vec3_keys": [
+            {
+              "time": 0,
+              "value": 0.05
+            },
+            {
+              "time": 0.85,
+              "value": 1.2
+            }
+          ],
+          "interpolation": "EASE_OUT"
+        },
+        {
+          "property": "material.opacity",
+          "scalar_keys": [
+            {
+              "time": 0.0,
+              "value": 0.95
+            },
+            {
+              "time": 0.2,
+              "value": 0.8
+            },
+            {
+              "time": 0.5,
+              "value": 0.3
+            },
+            {
+              "time": 0.85,
+              "value": 0.0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "composition": {
+    "initial_phase": "formation",
+    "phases": [
+      {
+        "id": "formation",
+        "components": [
+          "red_swirl_component",
+          "blue_swirl_component",
+          "formed_purple_core"
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "formed_purple_core"
+        }
+      },
+      {
+        "id": "travel",
+        "components": [
+          "purple_core_flight",
+          "purple_vacuum_aura"
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "purple_core_flight"
+        }
+      },
+      {
+        "id": "impact",
+        "components": [
+          "impact_void_dome",
+          "ground_shockwave_expansion"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "id": "formation_to_travel",
+        "from": "formation",
+        "to": "travel",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        },
+        "anchor": {
+          "component": "formed_purple_core",
+          "pose": "TERMINAL"
+        }
+      },
+      {
+        "id": "travel_to_impact",
+        "from": "travel",
+        "to": "impact",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        },
+        "anchor": {
+          "component": "purple_core_flight",
+          "pose": "TERMINAL"
+        }
+      }
+    ]
+  },
+  "parameters": {
+    "range": 28,
+    "speed": 23.333333333333336,
+    "radius": 4,
+    "scale": 1
+  }
+}

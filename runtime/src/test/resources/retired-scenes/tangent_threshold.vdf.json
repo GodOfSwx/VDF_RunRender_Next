@@ -1,0 +1,91 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/tangent_threshold",
+  "paths": [
+    {
+      "id": "curve",
+      "kind": "CUBIC_BEZIER",
+      "space": "LOCAL",
+      "segments": [
+        {
+          "p0": [
+            0,
+            0,
+            0
+          ],
+          "p1": [
+            1.5,
+            0.5,
+            0
+          ],
+          "p2": [
+            2.5,
+            5,
+            0
+          ],
+          "p3": [
+            3,
+            8,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "bar",
+      "kind": "CUBE",
+      "size": 0.6
+    }
+  ],
+  "materials": [
+    {
+      "id": "yellow",
+      "color": [
+        1,
+        0.8,
+        0.1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "tilting_bar",
+      "role": "CORE",
+      "geometry": "bar",
+      "material": "yellow",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 5
+      },
+      "path": "curve",
+      "orientation": "PATH_TANGENT",
+      "scale": [
+        2,
+        0.3,
+        0.8
+      ]
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "tilting_bar"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

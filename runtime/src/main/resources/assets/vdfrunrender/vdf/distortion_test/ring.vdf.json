@@ -1,0 +1,97 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:distortion_test/ring",
+  "parameters": {},
+  "paths": [
+    {
+      "id": "line",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        -3,
+        0,
+        0
+      ],
+      "end": [
+        3,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "g",
+      "kind": "DISTORTION_WAVE",
+      "period": 2,
+      "min_radius": 0.6,
+      "max_radius": 5,
+      "max_alpha": 1,
+      "plane": "CAMERA_FACING"
+    }
+  ],
+  "materials": [
+    {
+      "id": "m",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "c",
+      "role": "CORE",
+      "geometry": "g",
+      "material": "m",
+      "scale": [
+        1.1,
+        0.9,
+        1
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 30,
+        "motion": {
+          "dimensions": [
+            0,
+            0,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "p",
+    "phases": [
+      {
+        "id": "p",
+        "components": [
+          "c"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

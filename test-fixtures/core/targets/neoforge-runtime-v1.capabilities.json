@@ -1,0 +1,10 @@
+{
+  "target": "neoforge-runtime-v1",
+  "nativePathKinds": ["LINEAR"],
+  "spaces": ["WORLD", "LOCAL"],
+  "geometryKinds": ["BILLBOARD", "DIRECTIONAL_HULL", "ANNULUS"],
+  "propertyDrivers": [],
+  "phaseTransitions": true,
+  "terminalPoseHandoff": true,
+  "particleSimulation": false
+}

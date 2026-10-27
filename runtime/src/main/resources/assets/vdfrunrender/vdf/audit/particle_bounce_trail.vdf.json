@@ -1,0 +1,128 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/particle_bounce_trail",
+  "paths": [
+    {
+      "id": "origin",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, 0]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "spark",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    }
+  ],
+  "materials": [
+    {
+      "id": "sprite",
+      "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+      "color": [1.0, 0.6, 0.18, 1.0],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "sprite_emitter",
+      "role": "CORE",
+      "geometry": "spark",
+      "material": "sprite",
+      "drivers": [],
+      "emission": {
+        "burst_count": 3,
+        "rate_per_second": 5.0,
+        "element_lifetime_seconds": 2.5,
+        "motion": {
+          "spawn_shape": "POINT",
+          "dimensions": [0, 0, 0],
+          "velocity": [1.8, 3.5, 0.0],
+          "velocity_variation": [0.6, 0.8, 0.6],
+          "acceleration": [0.0, -9.81, 0.0],
+          "drag": 0.03,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 32,
+          "particle_lifetime_seconds": 2.2,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": false,
+          "size_over_life": [
+            [0.0, 0.14],
+            [0.2, 0.18],
+            [1.0, 0.03]
+          ],
+          "opacity_over_life": [
+            [0.0, 1.0],
+            [0.8, 0.9],
+            [1.0, 0.0]
+          ],
+          "force_fields": [],
+          "particle_lifetime_variation": 0.2,
+          "color_over_life": [
+            {
+              "time": 0.0,
+              "color": [1.0, 0.9, 0.6, 1.0]
+            },
+            {
+              "time": 0.6,
+              "color": [1.0, 0.5, 0.1, 1.0]
+            },
+            {
+              "time": 1.0,
+              "color": [0.7, 0.1, 0.0, 0.0]
+            }
+          ],
+          "collision_response": {
+            "mode": "BOUNCE",
+            "restitution": 0.62,
+            "friction": 0.22
+          },
+          "trail": {
+            "lifetime_seconds": 0.3,
+            "sample_spacing_seconds": 0.02,
+            "max_points": 20,
+            "width_over_life": [
+              [0.0, 0.0],
+              [1.0, 0.07]
+            ],
+            "color_over_life": [
+              {
+                "time": 0.0,
+                "color": [0.3, 0.6, 1.0, 0.0]
+              },
+              {
+                "time": 1.0,
+                "color": [1.0, 0.55, 0.1, 1.0]
+              }
+            ]
+          },
+          "sub_emitters": {
+            "on_collision": "vdfrunrender:audit/particle_contact_flash"
+          }
+        }
+      },
+      "path": "origin"
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "sprite_emitter"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

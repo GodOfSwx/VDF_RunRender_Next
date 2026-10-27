@@ -1,0 +1,43 @@
+{
+  "target": "vdf-runrender-0.4",
+  "nativePathKinds": [
+    "LINEAR",
+    "CUBIC_BEZIER",
+    "SPIRAL",
+    "HELIX",
+    "ORBIT"
+  ],
+  "spaces": [
+    "WORLD",
+    "LOCAL",
+    "PARENT_ATTACHMENT"
+  ],
+  "geometryKinds": [
+    "BILLBOARD",
+    "DIRECTIONAL_HULL",
+    "ANNULUS",
+    "SPHERE"
+  ],
+  "propertyDrivers": [
+    "transform.scale",
+    "transform.rotation",
+    "material.opacity",
+    "material.dissolve",
+    "emission.rate"
+  ],
+  "phaseTransitions": true,
+  "terminalPoseHandoff": true,
+  "irVersion": 2,
+  "particleMotion": true,
+  "uvScroll": true,
+  "easing": true,
+  "arcLength": true,
+  "componentParenting": true,
+  "pathTangent": true,
+  "geometryPlane": true,
+  "geometryPivot": true,
+  "particleSimulation": false,
+  "perspectivePolicies": [
+    "ALL"
+  ]
+}

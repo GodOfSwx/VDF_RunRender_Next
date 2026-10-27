@@ -1,0 +1,9 @@
+plugins { id 'base' }
+allprojects {
+    group = 'dev.archetype.vfx'
+    version = '0.5.0'
+    repositories { mavenCentral() }
+}
+project(':core') {
+    plugins.withId('java') { tasks.named('test') { workingDir rootProject.file('test-fixtures/core') } }
+}

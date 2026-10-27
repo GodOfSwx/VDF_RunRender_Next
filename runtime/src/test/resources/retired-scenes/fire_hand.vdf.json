@@ -1,0 +1,1252 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/fire_hand",
+  "paths": [
+    {
+      "id": "base",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0.0,
+        0.0,
+        0.1575
+      ],
+      "end": [
+        0.0,
+        0.0,
+        0.1575
+      ]
+    },
+    {
+      "id": "smoke_start",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0.0,
+        0.385,
+        0.1575
+      ],
+      "end": [
+        0.0,
+        0.385,
+        0.1575
+      ]
+    },
+    {
+      "id": "side_base",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0.0315,
+        0.0,
+        0.16625
+      ],
+      "end": [
+        0.0315,
+        0.0,
+        0.16625
+      ]
+    },
+    {
+      "id": "core_base",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        -0.014,
+        0.0,
+        0.14875
+      ],
+      "end": [
+        -0.014,
+        0.0,
+        0.14875
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "flame",
+      "kind": "BILLBOARD",
+      "width": 0.40249999999999997,
+      "height": 0.6649999999999999
+    },
+    {
+      "id": "side",
+      "kind": "BILLBOARD",
+      "width": 0.322,
+      "height": 0.595
+    },
+    {
+      "id": "core",
+      "kind": "BILLBOARD",
+      "width": 0.22749999999999998,
+      "height": 0.385
+    },
+    {
+      "id": "ember",
+      "kind": "BILLBOARD",
+      "width": 0.35,
+      "height": 0.35
+    },
+    {
+      "id": "smoke",
+      "kind": "BILLBOARD",
+      "width": 0.42,
+      "height": 0.42
+    }
+  ],
+  "materials": [
+    {
+      "id": "flame",
+      "texture": "vdfrunrender:textures/vfx/fire_natural.png",
+      "color": [
+        1,
+        1,
+        1,
+        0.8
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "core",
+      "texture": "vdfrunrender:textures/vfx/fire_natural.png",
+      "color": [
+        1,
+        0.98,
+        0.8,
+        0.22
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "ember",
+      "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+      "color": [
+        1,
+        0.45,
+        0.06,
+        0.95
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "smoke",
+      "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+      "color": [
+        0.22,
+        0.19,
+        0.17,
+        0.2
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "side",
+      "texture": "vdfrunrender:textures/vfx/fire_natural.png",
+      "color": [
+        1,
+        0.95,
+        0.8,
+        0.45
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "embers",
+      "role": "CORE",
+      "geometry": "ember",
+      "material": "ember",
+      "path": "base",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 10,
+        "element_lifetime_seconds": 12,
+        "motion": {
+          "spawn_shape": "CYLINDER",
+          "dimensions": [
+            0.21,
+            0.014,
+            0.21
+          ],
+          "velocity": [
+            0.0,
+            0.42,
+            0.0
+          ],
+          "velocity_variation": [
+            0.14,
+            0.105,
+            0.14
+          ],
+          "acceleration": [
+            0.0,
+            -0.1225,
+            0.0
+          ],
+          "drag": 0.15,
+          "seed": 830,
+          "initial_rotation_variation_radians": 3.14,
+          "angular_velocity_radians_per_second": 0.35,
+          "angular_velocity_variation_radians_per_second": 0.15
+        },
+        "particle_simulation": {
+          "capacity": 48,
+          "particle_lifetime_seconds": 1.6,
+          "particle_lifetime_variation": 0.25,
+          "simulation_space": "LOCAL",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.045
+              },
+              {
+                "time": 0.2,
+                "value": 0.036
+              },
+              {
+                "time": 1,
+                "value": 0.008
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 0.08,
+                "value": 1
+              },
+              {
+                "time": 0.5,
+                "value": 0.65
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "color_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  1,
+                  0.25,
+                  0.03,
+                  0
+                ]
+              }
+            ]
+          },
+          "force_fields": [
+            {
+              "type": "TURBULENCE",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 1.0499999999999998,
+              "strength": 0.027999999999999997,
+              "frequency": 1.4,
+              "temporal_speed": 0.9,
+              "seed": 831
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "thin_smoke",
+      "role": "CORE",
+      "geometry": "smoke",
+      "material": "smoke",
+      "path": "smoke_start",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 10,
+        "element_lifetime_seconds": 12,
+        "motion": {
+          "spawn_shape": "CYLINDER",
+          "dimensions": [
+            0.147,
+            0.014,
+            0.147
+          ],
+          "velocity": [
+            0.0,
+            0.1925,
+            0.0
+          ],
+          "velocity_variation": [
+            0.0455,
+            0.042,
+            0.0455
+          ],
+          "acceleration": [
+            0.0,
+            0.021,
+            0.0
+          ],
+          "drag": 0.25,
+          "seed": 840,
+          "initial_rotation_variation_radians": 2.0,
+          "angular_velocity_radians_per_second": -0.12,
+          "angular_velocity_variation_radians_per_second": 0.15
+        },
+        "particle_simulation": {
+          "capacity": 64,
+          "particle_lifetime_seconds": 2.2,
+          "particle_lifetime_variation": 0.25,
+          "simulation_space": "LOCAL",
+          "inherit_emitter_velocity": false,
+          "size_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.22
+              },
+              {
+                "time": 0.25,
+                "value": 0.65
+              },
+              {
+                "time": 1,
+                "value": 1.25
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0
+              },
+              {
+                "time": 0.2,
+                "value": 0.45
+              },
+              {
+                "time": 0.7,
+                "value": 0.2
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
+          "color_over_life": {
+            "interpolation": "EASE_IN_OUT",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  0.8,
+                  0.8,
+                  0.8,
+                  0
+                ]
+              }
+            ]
+          },
+          "force_fields": [
+            {
+              "type": "TURBULENCE",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "radius": 1.0499999999999998,
+              "strength": 0.041999999999999996,
+              "frequency": 1.4,
+              "temporal_speed": 0.9,
+              "seed": 841
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "flame_body",
+      "role": "CORE",
+      "geometry": "flame",
+      "material": "flame",
+      "path": "base",
+      "rotation": [
+        0,
+        0,
+        -0.035
+      ],
+      "drivers": [
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0
+            },
+            {
+              "time": 0.2,
+              "value": 0.5791652438508516
+            },
+            {
+              "time": 0.4,
+              "value": 0.9837754610413131
+            },
+            {
+              "time": 0.6,
+              "value": 0.961219148088133
+            },
+            {
+              "time": 0.8,
+              "value": 0.9209360956994239
+            },
+            {
+              "time": 1.0,
+              "value": 0.8936283672361024
+            },
+            {
+              "time": 1.2,
+              "value": 0.8763537849634238
+            },
+            {
+              "time": 1.4,
+              "value": 0.8465689396617184
+            },
+            {
+              "time": 1.6,
+              "value": 0.8014217328006868
+            },
+            {
+              "time": 1.8,
+              "value": 0.7725433945597934
+            },
+            {
+              "time": 2.0,
+              "value": 0.7956061468215508
+            },
+            {
+              "time": 2.2,
+              "value": 0.8681503136982998
+            },
+            {
+              "time": 2.4,
+              "value": 0.9449941846728311
+            },
+            {
+              "time": 2.6,
+              "value": 0.9788507578947458
+            },
+            {
+              "time": 2.8,
+              "value": 0.9625098974775937
+            },
+            {
+              "time": 3.0,
+              "value": 0.927391951575496
+            },
+            {
+              "time": 3.2,
+              "value": 0.903165086956786
+            },
+            {
+              "time": 3.4,
+              "value": 0.8866204549720712
+            },
+            {
+              "time": 3.6,
+              "value": 0.8550109996453531
+            },
+            {
+              "time": 3.8,
+              "value": 0.8053836778889089
+            },
+            {
+              "time": 4.0,
+              "value": 0.7701691616950541
+            },
+            {
+              "time": 4.2,
+              "value": 0.7871582756745714
+            },
+            {
+              "time": 4.4,
+              "value": 0.8564687763092382
+            },
+            {
+              "time": 4.6,
+              "value": 0.9343268446911409
+            },
+            {
+              "time": 4.8,
+              "value": 0.972764466549304
+            },
+            {
+              "time": 5.0,
+              "value": 0.9624419928069344
+            },
+            {
+              "time": 5.2,
+              "value": 0.9327026720379882
+            },
+            {
+              "time": 5.4,
+              "value": 0.9121023763700501
+            },
+            {
+              "time": 5.6,
+              "value": 0.8970062567086086
+            },
+            {
+              "time": 5.8,
+              "value": 0.8642634291074546
+            },
+            {
+              "time": 6.0,
+              "value": 0.8106175080463646
+            },
+            {
+              "time": 6.2,
+              "value": 0.7691456099898754
+            },
+            {
+              "time": 6.4,
+              "value": 0.7797142928624199
+            },
+            {
+              "time": 6.6,
+              "value": 0.8451209963284521
+            },
+            {
+              "time": 6.8,
+              "value": 0.9232202266946244
+            },
+            {
+              "time": 7.0,
+              "value": 0.9656159279161415
+            },
+            {
+              "time": 7.2,
+              "value": 0.9610275777413562
+            },
+            {
+              "time": 7.4,
+              "value": 0.9367899530357693
+            },
+            {
+              "time": 7.6,
+              "value": 0.9202954949748104
+            },
+            {
+              "time": 7.8,
+              "value": 0.9073438459869951
+            },
+            {
+              "time": 8.0,
+              "value": 0.8741869912414217
+            },
+            {
+              "time": 8.2,
+              "value": 0.8170546700882506
+            },
+            {
+              "time": 8.4,
+              "value": 0.7694962571457408
+            },
+            {
+              "time": 8.6,
+              "value": 0.7733829333660187
+            },
+            {
+              "time": 8.8,
+              "value": 0.8342675399131814
+            },
+            {
+              "time": 9.0,
+              "value": 0.9118372050085952
+            },
+            {
+              "time": 9.2,
+              "value": 0.9575203427760419
+            },
+            {
+              "time": 9.4,
+              "value": 0.9582992704007196
+            },
+            {
+              "time": 9.6,
+              "value": 0.9395943276100022
+            },
+            {
+              "time": 9.8,
+              "value": 0.9276111596648595
+            },
+            {
+              "time": 10.0,
+              "value": 0.917466463605143
+            },
+            {
+              "time": 10.2,
+              "value": 0.8846319770863033
+            },
+            {
+              "time": 10.4,
+              "value": 0.8246082682412395
+            },
+            {
+              "time": 10.6,
+              "value": 0.7712240069524297
+            },
+            {
+              "time": 10.8,
+              "value": 0.7682563530593605
+            },
+            {
+              "time": 11.0,
+              "value": 0.8240615053686777
+            },
+            {
+              "time": 11.2,
+              "value": 0.9003445796989004
+            },
+            {
+              "time": 11.4,
+              "value": 0.9326313907844369
+            },
+            {
+              "time": 11.6,
+              "value": 0.6393918167264965
+            },
+            {
+              "time": 11.8,
+              "value": 0.21245959419569999
+            },
+            {
+              "time": 12.0,
+              "value": 0.0
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "flame_side",
+      "role": "CORE",
+      "geometry": "side",
+      "material": "side",
+      "path": "side_base",
+      "rotation": [
+        0,
+        0,
+        0.06
+      ],
+      "drivers": [
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0
+            },
+            {
+              "time": 0.2,
+              "value": 0.5811683611229488
+            },
+            {
+              "time": 0.4,
+              "value": 0.8861396426112066
+            },
+            {
+              "time": 0.6,
+              "value": 0.8312039068972013
+            },
+            {
+              "time": 0.8,
+              "value": 0.8148424018790713
+            },
+            {
+              "time": 1.0,
+              "value": 0.8189835322844901
+            },
+            {
+              "time": 1.2,
+              "value": 0.8185962019043238
+            },
+            {
+              "time": 1.4,
+              "value": 0.8170194826786444
+            },
+            {
+              "time": 1.6,
+              "value": 0.8411910014622098
+            },
+            {
+              "time": 1.8,
+              "value": 0.9026015828978713
+            },
+            {
+              "time": 2.0,
+              "value": 0.971799139787742
+            },
+            {
+              "time": 2.2,
+              "value": 0.9998398902316626
+            },
+            {
+              "time": 2.4,
+              "value": 0.9656273278819657
+            },
+            {
+              "time": 2.6,
+              "value": 0.8969524710836835
+            },
+            {
+              "time": 2.8,
+              "value": 0.8418068318769635
+            },
+            {
+              "time": 3.0,
+              "value": 0.8222575723732898
+            },
+            {
+              "time": 3.2,
+              "value": 0.821625045076771
+            },
+            {
+              "time": 3.4,
+              "value": 0.8159632579389345
+            },
+            {
+              "time": 3.6,
+              "value": 0.809492762061476
+            },
+            {
+              "time": 3.8,
+              "value": 0.8304098503313151
+            },
+            {
+              "time": 4.0,
+              "value": 0.8917319736264384
+            },
+            {
+              "time": 4.2,
+              "value": 0.9647150810193401
+            },
+            {
+              "time": 4.4,
+              "value": 0.999295287396581
+            },
+            {
+              "time": 4.6,
+              "value": 0.9717276901733986
+            },
+            {
+              "time": 4.8,
+              "value": 0.9071935715124033
+            },
+            {
+              "time": 5.0,
+              "value": 0.8525859343317259
+            },
+            {
+              "time": 5.2,
+              "value": 0.8305263661274672
+            },
+            {
+              "time": 5.4,
+              "value": 0.8255359657400769
+            },
+            {
+              "time": 5.6,
+              "value": 0.8146436130004292
+            },
+            {
+              "time": 5.8,
+              "value": 0.802936197754784
+            },
+            {
+              "time": 6.0,
+              "value": 0.8199552732016848
+            },
+            {
+              "time": 6.2,
+              "value": 0.880428028961377
+            },
+            {
+              "time": 6.4,
+              "value": 0.9565578615973647
+            },
+            {
+              "time": 6.6,
+              "value": 0.9973752465791695
+            },
+            {
+              "time": 6.8,
+              "value": 0.9765883933799084
+            },
+            {
+              "time": 7.0,
+              "value": 0.9167157147643916
+            },
+            {
+              "time": 7.2,
+              "value": 0.8633737363393708
+            },
+            {
+              "time": 7.4,
+              "value": 0.8395120491398825
+            },
+            {
+              "time": 7.6,
+              "value": 0.830651603247587
+            },
+            {
+              "time": 7.8,
+              "value": 0.8146641575380961
+            },
+            {
+              "time": 8.0,
+              "value": 0.7974603316744916
+            },
+            {
+              "time": 8.2,
+              "value": 0.8099881557950616
+            },
+            {
+              "time": 8.4,
+              "value": 0.8688519303995879
+            },
+            {
+              "time": 8.6,
+              "value": 0.9474410365210858
+            },
+            {
+              "time": 8.8,
+              "value": 0.9941095902068848
+            },
+            {
+              "time": 9.0,
+              "value": 0.9801464468025186
+            },
+            {
+              "time": 9.2,
+              "value": 0.9253827811771198
+            },
+            {
+              "time": 9.4,
+              "value": 0.8740029109893424
+            },
+            {
+              "time": 9.6,
+              "value": 0.8490670455177369
+            },
+            {
+              "time": 9.8,
+              "value": 0.8368887448112107
+            },
+            {
+              "time": 10.0,
+              "value": 0.8160312276794748
+            },
+            {
+              "time": 10.2,
+              "value": 0.7931593879411887
+            },
+            {
+              "time": 10.4,
+              "value": 0.8006622899907405
+            },
+            {
+              "time": 10.6,
+              "value": 0.8571701687867147
+            },
+            {
+              "time": 10.8,
+              "value": 0.937492564501732
+            },
+            {
+              "time": 11.0,
+              "value": 0.989548232829493
+            },
+            {
+              "time": 11.2,
+              "value": 0.9823584898871298
+            },
+            {
+              "time": 11.4,
+              "value": 0.9173578181522761
+            },
+            {
+              "time": 11.6,
+              "value": 0.5924909351181881
+            },
+            {
+              "time": 11.8,
+              "value": 0.19393784718296878
+            },
+            {
+              "time": 12.0,
+              "value": 0.0
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    },
+    {
+      "id": "hot_core",
+      "role": "CORE",
+      "geometry": "core",
+      "material": "core",
+      "path": "core_base",
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "drivers": [
+        {
+          "property": "material.opacity",
+          "clock": "ELEMENT_AGE",
+          "interpolation": "LINEAR",
+          "keys": [
+            {
+              "time": 0.0,
+              "value": 0.0
+            },
+            {
+              "time": 0.2,
+              "value": 0.4904013708846796
+            },
+            {
+              "time": 0.4,
+              "value": 0.7771323691427873
+            },
+            {
+              "time": 0.6,
+              "value": 0.7972438503779621
+            },
+            {
+              "time": 0.8,
+              "value": 0.8365883955017351
+            },
+            {
+              "time": 1.0,
+              "value": 0.8638986159520317
+            },
+            {
+              "time": 1.2,
+              "value": 0.8810486920697138
+            },
+            {
+              "time": 1.4,
+              "value": 0.9105807541351975
+            },
+            {
+              "time": 1.6,
+              "value": 0.9564585246222009
+            },
+            {
+              "time": 1.8,
+              "value": 0.9877308284809639
+            },
+            {
+              "time": 2.0,
+              "value": 0.967714082373137
+            },
+            {
+              "time": 2.2,
+              "value": 0.8968003260906497
+            },
+            {
+              "time": 2.4,
+              "value": 0.8190035220738167
+            },
+            {
+              "time": 2.6,
+              "value": 0.7824795912089829
+            },
+            {
+              "time": 2.8,
+              "value": 0.796405772849973
+            },
+            {
+              "time": 3.0,
+              "value": 0.8304839198110506
+            },
+            {
+              "time": 3.2,
+              "value": 0.8545324249527197
+            },
+            {
+              "time": 3.4,
+              "value": 0.8707359668077709
+            },
+            {
+              "time": 3.6,
+              "value": 0.90187600665435
+            },
+            {
+              "time": 3.8,
+              "value": 0.9520693549376908
+            },
+            {
+              "time": 4.0,
+              "value": 0.9896344168322825
+            },
+            {
+              "time": 4.2,
+              "value": 0.9758119723051167
+            },
+            {
+              "time": 4.4,
+              "value": 0.9083858162665217
+            },
+            {
+              "time": 4.6,
+              "value": 0.8298597955810922
+            },
+            {
+              "time": 4.8,
+              "value": 0.788957148782028
+            },
+            {
+              "time": 5.0,
+              "value": 0.7969252214120698
+            },
+            {
+              "time": 5.2,
+              "value": 0.8255531951625144
+            },
+            {
+              "time": 5.4,
+              "value": 0.8458151339123317
+            },
+            {
+              "time": 5.6,
+              "value": 0.860359923290598
+            },
+            {
+              "time": 5.8,
+              "value": 0.8924066473473083
+            },
+            {
+              "time": 6.0,
+              "value": 0.9464299647939299
+            },
+            {
+              "time": 6.2,
+              "value": 0.9901775774229757
+            },
+            {
+              "time": 6.4,
+              "value": 0.9828672677954363
+            },
+            {
+              "time": 6.6,
+              "value": 0.9195819684662566
+            },
+            {
+              "time": 6.8,
+              "value": 0.8411006149058036
+            },
+            {
+              "time": 7.0,
+              "value": 0.7964601502111798
+            },
+            {
+              "time": 7.2,
+              "value": 0.7987831061315065
+            },
+            {
+              "time": 7.4,
+              "value": 0.8218683015723998
+            },
+            {
+              "time": 7.6,
+              "value": 0.8378878636919566
+            },
+            {
+              "time": 7.8,
+              "value": 0.8500879844255045
+            },
+            {
+              "time": 8.0,
+              "value": 0.8823156754191118
+            },
+            {
+              "time": 8.2,
+              "value": 0.9396152236947648
+            },
+            {
+              "time": 8.4,
+              "value": 0.9893437402403459
+            },
+            {
+              "time": 8.6,
+              "value": 0.9887766767191577
+            },
+            {
+              "time": 8.8,
+              "value": 0.9302304733111676
+            },
+            {
+              "time": 9.0,
+              "value": 0.8525614852981388
+            },
+            {
+              "time": 9.2,
+              "value": 0.804868409196794
+            },
+            {
+              "time": 9.4,
+              "value": 0.8019399972727707
+            },
+            {
+              "time": 9.6,
+              "value": 0.8194821454205587
+            },
+            {
+              "time": 9.8,
+              "value": 0.8308795729445837
+            },
+            {
+              "time": 10.0,
+              "value": 0.8400861299561668
+            },
+            {
+              "time": 10.2,
+              "value": 0.8717558123890695
+            },
+            {
+              "time": 10.4,
+              "value": 0.9317179313277617
+            },
+            {
+              "time": 10.6,
+              "value": 0.9871370006810971
+            },
+            {
+              "time": 10.8,
+              "value": 0.9934539861016299
+            },
+            {
+              "time": 11.0,
+              "value": 0.9401812849370081
+            },
+            {
+              "time": 11.2,
+              "value": 0.8640748339667045
+            },
+            {
+              "time": 11.4,
+              "value": 0.8003387641608514
+            },
+            {
+              "time": 11.6,
+              "value": 0.5402492797482802
+            },
+            {
+              "time": 11.8,
+              "value": 0.18477019535679823
+            },
+            {
+              "time": 12.0,
+              "value": 0.0
+            }
+          ]
+        }
+      ],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 12
+      }
+    }
+  ],
+  "metadata": {
+    "procedural_profile": "runrender:flame_flow"
+  },
+  "composition": {
+    "initial_phase": "burn",
+    "phases": [
+      {
+        "id": "burn",
+        "components": [
+          "embers",
+          "thin_smoke",
+          "flame_body",
+          "flame_side",
+          "hot_core"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

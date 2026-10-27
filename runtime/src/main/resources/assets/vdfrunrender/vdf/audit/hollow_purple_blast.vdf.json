@@ -1,0 +1,721 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/hollow_purple_blast",
+  "metadata": {
+    "effect_kind": "PROJECTILE",
+    "procedural_profile": "runrender:straight_projectile"
+  },
+  "parameters": {
+    "range": {
+      "default": 24,
+      "min": 0,
+      "max": 4096,
+      "mutability": "STRUCTURAL"
+    },
+    "speed": {
+      "default": 28,
+      "min": 0.1,
+      "max": 256,
+      "mutability": "STRUCTURAL"
+    }
+  },
+  "quick": {
+    "paths": {
+      "flight": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [
+          0,
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0,
+          {
+            "parameter": "range"
+          }
+        ]
+      },
+      "impact_origin": {
+        "kind": "LINEAR",
+        "space": "WORLD",
+        "start": [
+          0,
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "geometries": {
+      "core_sphere": {
+        "kind": "SPHERE",
+        "radius": 0.22,
+        "facets": 32
+      },
+      "void_core": {
+        "kind": "SPHERE",
+        "radius": 0.16,
+        "facets": 24
+      },
+      "lightning_halo": {
+        "kind": "BILLBOARD",
+        "width": 3.2,
+        "height": 3.2
+      },
+      "outer_haze": {
+        "kind": "BILLBOARD",
+        "width": 4.5,
+        "height": 4.5
+      },
+      "shockwave_ring": {
+        "kind": "BILLBOARD",
+        "width": 2.8,
+        "height": 2.8
+      },
+      "spark_quad": {
+        "kind": "BILLBOARD",
+        "width": 0.16,
+        "height": 0.16
+      },
+      "impact_flash": {
+        "kind": "BILLBOARD",
+        "width": 5.5,
+        "height": 5.5
+      },
+      "impact_shockwave": {
+        "kind": "BILLBOARD",
+        "width": 7.5,
+        "height": 7.5
+      },
+      "impact_spark_quad": {
+        "kind": "BILLBOARD",
+        "width": 0.22,
+        "height": 0.22
+      },
+      "plasma_sphere": {
+        "kind": "SPHERE",
+        "radius": 0.55,
+        "facets": 32
+      },
+      "outer_sphere": {
+        "kind": "SPHERE",
+        "radius": 1.4,
+        "facets": 32
+      }
+    },
+    "materials": {
+      "core": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_core.png",
+        "color": [
+          1,
+          0.9,
+          1,
+          1
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "void_black": {
+        "color": [
+          0.01,
+          0,
+          0.02,
+          1
+        ],
+        "blend": "OPAQUE",
+        "lighting": "FULLBRIGHT"
+      },
+      "lightning_halo": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_lightning.png",
+        "color": [
+          0.9,
+          0.5,
+          1,
+          0.85
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "outer_haze": {
+        "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+        "color": [
+          0.45,
+          0.08,
+          0.85,
+          0.35
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "shockwave_ring": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_ring.png",
+        "color": [
+          0.9,
+          0.4,
+          1,
+          0.85
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "spark_aura": {
+        "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+        "color": [
+          0.95,
+          0.5,
+          1,
+          1
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "impact_flash": {
+        "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+        "color": [
+          1,
+          0.7,
+          1,
+          1
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "impact_shockwave": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_ring.png",
+        "color": [
+          1,
+          0.45,
+          1,
+          1
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "impact_sparks": {
+        "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+        "color": [
+          0.95,
+          0.55,
+          1,
+          1
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "plasma_energy": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_lightning.png",
+        "color": [
+          0.9,
+          0.4,
+          1.0,
+          0.75
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "outer_plasma": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_core.png",
+        "color": [
+          0.65,
+          0.2,
+          0.95,
+          0.4
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      }
+    },
+    "defaults": {
+      "role": "CORE"
+    },
+    "phases": [
+      {
+        "id": "flight",
+        "layers": [
+          {
+            "id": "head",
+            "geometry": "core_sphere",
+            "material": "core",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 2,
+                    "value": [
+                      5.5,
+                      14.2,
+                      3.8
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "void_core",
+            "geometry": "void_core",
+            "material": "void_black"
+          },
+          {
+            "id": "inner_plasma",
+            "geometry": "plasma_sphere",
+            "material": "plasma_energy",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 2,
+                    "value": [
+                      -8.0,
+                      10.0,
+                      -12.0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "outer_shell",
+            "geometry": "outer_sphere",
+            "material": "outer_plasma",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 2,
+                    "value": [
+                      6.0,
+                      -9.0,
+                      15.0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "lightning_halo",
+            "geometry": "lightning_halo",
+            "material": "lightning_halo",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 2,
+                    "value": [
+                      0,
+                      0,
+                      -16.0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "outer_haze",
+            "geometry": "outer_haze",
+            "material": "outer_haze"
+          },
+          {
+            "id": "shockwave_ring",
+            "orientation": "PATH_TANGENT",
+            "geometry": "shockwave_ring",
+            "material": "shockwave_ring",
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0,
+                      0,
+                      0
+                    ]
+                  },
+                  {
+                    "time": 2,
+                    "value": [
+                      0,
+                      0,
+                      12.56
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": "spark_wake",
+            "geometry": "spark_quad",
+            "material": "spark_aura",
+            "emit": {
+              "count": 0,
+              "rate": 180,
+              "motion": {
+                "spawn_shape": "SPHERE",
+                "dimensions": [
+                  0.6,
+                  0.6,
+                  0.6
+                ],
+                "velocity": [
+                  0,
+                  0,
+                  -3.5
+                ],
+                "velocity_variation": [
+                  1.5,
+                  1.5,
+                  1.5
+                ],
+                "acceleration": [
+                  0,
+                  0,
+                  0
+                ],
+                "drag": 0.88,
+                "seed": 1899
+              },
+              "particles": {
+                "capacity": 160,
+                "particle_lifetime_seconds": 0.55,
+                "particle_lifetime_variation": 0.15,
+                "simulation_space": "WORLD",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {
+                      "time": 0,
+                      "value": 0.18
+                    },
+                    {
+                      "time": 0.35,
+                      "value": 0.12
+                    },
+                    {
+                      "time": 1,
+                      "value": 0.015
+                    }
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {
+                      "time": 0,
+                      "value": 1.0
+                    },
+                    {
+                      "time": 0.6,
+                      "value": 0.85
+                    },
+                    {
+                      "time": 1,
+                      "value": 0.0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "head"
+        },
+        "defaults": {
+          "path": "flight",
+          "life": {
+            "parameter": "range",
+            "divisor": "speed"
+          }
+        }
+      },
+      {
+        "id": "impact",
+        "layers": [
+          {
+            "id": "impact_flash",
+            "path": "impact_origin",
+            "geometry": "impact_flash",
+            "material": "impact_flash",
+            "life": 0.45,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0.2,
+                      0.2,
+                      0.2
+                    ]
+                  },
+                  {
+                    "time": 0.07,
+                    "value": [
+                      1.5,
+                      1.5,
+                      1.5
+                    ]
+                  },
+                  {
+                    "time": 0.45,
+                    "value": [
+                      2.5,
+                      2.5,
+                      2.5
+                    ]
+                  }
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "material.opacity": {
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": 1
+                  },
+                  {
+                    "time": 0.1,
+                    "value": 0.95
+                  },
+                  {
+                    "time": 0.45,
+                    "value": 0
+                  }
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "impact_shockwave",
+            "path": "impact_origin",
+            "orientation": "SURFACE_NORMAL",
+            "geometry": "impact_shockwave",
+            "material": "impact_shockwave",
+            "life": 0.5,
+            "animate": {
+              "transform.scale": {
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": [
+                      0.1,
+                      0.1,
+                      0.1
+                    ]
+                  },
+                  {
+                    "time": 0.15,
+                    "value": [
+                      2.0,
+                      2.0,
+                      2.0
+                    ]
+                  },
+                  {
+                    "time": 0.5,
+                    "value": [
+                      4.2,
+                      4.2,
+                      4.2
+                    ]
+                  }
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              },
+              "material.opacity": {
+                "keys": [
+                  {
+                    "time": 0,
+                    "value": 1.0
+                  },
+                  {
+                    "time": 0.25,
+                    "value": 0.8
+                  },
+                  {
+                    "time": 0.5,
+                    "value": 0
+                  }
+                ],
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR"
+              }
+            }
+          },
+          {
+            "id": "impact_sparks",
+            "path": "impact_origin",
+            "geometry": "impact_spark_quad",
+            "material": "impact_sparks",
+            "life": 0.05,
+            "emit": {
+              "count": 64,
+              "rate": 0,
+              "motion": {
+                "spawn_shape": "SPHERE",
+                "dimensions": [
+                  0.15,
+                  0.15,
+                  0.15
+                ],
+                "velocity": [
+                  0,
+                  1.2,
+                  0
+                ],
+                "velocity_variation": [
+                  4.5,
+                  4.5,
+                  4.5
+                ],
+                "acceleration": [
+                  0,
+                  -4.5,
+                  0
+                ],
+                "drag": 0.85,
+                "seed": 2499
+              },
+              "particles": {
+                "capacity": 128,
+                "particle_lifetime_seconds": 0.8,
+                "particle_lifetime_variation": 0.25,
+                "simulation_space": "WORLD",
+                "inherit_emitter_velocity": false,
+                "size_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {
+                      "time": 0,
+                      "value": 0.12
+                    },
+                    {
+                      "time": 0.3,
+                      "value": 0.09
+                    },
+                    {
+                      "time": 1,
+                      "value": 0.01
+                    }
+                  ]
+                },
+                "opacity_over_life": {
+                  "interpolation": "LINEAR",
+                  "keys": [
+                    {
+                      "time": 0,
+                      "value": 1
+                    },
+                    {
+                      "time": 0.65,
+                      "value": 0.9
+                    },
+                    {
+                      "time": 1,
+                      "value": 0
+                    }
+                  ]
+                },
+                "collision_response": {
+                  "mode": "BOUNCE",
+                  "restitution": 0.32,
+                  "friction": 0.22
+                }
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "COMPONENT",
+          "component": "impact_flash"
+        }
+      }
+    ],
+    "initial_phase": "flight",
+    "transitions": [
+      {
+        "id": "arrive",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        },
+        "anchor": {
+          "component": "head",
+          "pose": "TERMINAL"
+        }
+      },
+      {
+        "id": "hit",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {
+          "kind": "SIGNAL",
+          "signal": "impact"
+        },
+        "anchor": {
+          "component": "head",
+          "pose": "CURRENT"
+        }
+      }
+    ]
+  }
+}

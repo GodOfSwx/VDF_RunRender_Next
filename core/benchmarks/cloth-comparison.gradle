@@ -1,0 +1,19 @@
+// Run from the sibling RunRender checkout with -I ../VFXRebuild/core/benchmarks/cloth-comparison.gradle.
+allprojects {
+    afterEvaluate {
+        if (project.name == 'VDF_RunRender') {
+            tasks.register('compileClothComparison', JavaCompile) {
+                dependsOn tasks.named('compileVdfRuntimeVerification')
+                classpath = files()
+                source = files('../VFXRebuild/core/benchmarks/ClothComparison.java')
+                destinationDirectory = file('build/cloth-comparison')
+                options.release = 21
+            }
+            tasks.register('benchmarkClothComparison', JavaExec) {
+                dependsOn tasks.named('compileClothComparison')
+                classpath = files('build/cloth-comparison', 'build/vdf-runtime-verification-classes') + sourceSets.main.runtimeClasspath
+                mainClass = 'ClothComparison'
+            }
+        }
+    }
+}

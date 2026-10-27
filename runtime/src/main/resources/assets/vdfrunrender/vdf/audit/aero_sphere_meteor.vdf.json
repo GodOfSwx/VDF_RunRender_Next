@@ -1,0 +1,85 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/aero_sphere_meteor",
+  "metadata": {
+    "effect_kind": "PROJECTILE",
+    "procedural_profile": "runrender:straight_projectile"
+  },
+  "parameters": {
+    "range": {"default": 36.0, "min": 0.1, "max": 4096.0, "mutability": "STRUCTURAL"},
+    "speed": {"default": 24.0, "min": 0.1, "max": 1000.0, "mutability": "STRUCTURAL"},
+    "sound_speed": {"default": 343.0, "min": 1.0, "max": 2000.0, "mutability": "RUNTIME"},
+    "mach": {"default": 2.5, "min": 0.0, "max": 20.0, "mutability": "RUNTIME"},
+    "wake_spacing": {"default": 2.0, "min": 0.1, "max": 64.0, "mutability": "RUNTIME"},
+    "wake_max_slots": {"default": 16.0, "min": 1.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "wake_max_lifetime": {"default": 0.8, "min": 0.05, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_max_spawns_per_tick": {"default": 8.0, "min": 1.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "wake_teleport_threshold": {"default": 200.0, "min": 1.0, "max": 1000.0, "mutability": "STRUCTURAL"},
+    "wake_rc": {"default": 1.2, "min": 0.1, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_epsilon": {"default": 1.0, "min": 0.0, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_length": {"default": 2.0, "min": 0.1, "max": 10.0, "mutability": "STRUCTURAL"},
+    "wake_rim_width": {"default": 0.4, "min": 0.0, "max": 2.0, "mutability": "STRUCTURAL"},
+    "wake_rings": {"default": 8.0, "min": 2.0, "max": 16.0, "mutability": "STRUCTURAL"},
+    "wake_sectors": {"default": 16.0, "min": 3.0, "max": 64.0, "mutability": "STRUCTURAL"},
+    "aerodynamic_base_radius": {"default": 0.60, "min": 0.01, "max": 10.0, "mutability": "RUNTIME"},
+    "wake_radius": {"default": 0.60, "min": 0.01, "max": 10.0, "mutability": "RUNTIME"},
+    "wake_nose_radius": {"default": 0.60, "min": 0.001, "max": 10.0, "mutability": "RUNTIME"},
+    "cone_half_angle": {"default": 90.0, "min": 1.0, "max": 90.0, "mutability": "RUNTIME"}
+  },
+  "paths": [
+    {
+      "id": "flight_path",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [0, 0, 0],
+      "end": [0, 0, {"parameter": "range"}]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "sphere_core",
+      "kind": "SPHERE",
+      "radius": 0.6,
+      "facets": 8
+    }
+  ],
+  "materials": [
+    {
+      "id": "sphere_mat",
+      "color": [1.0, 0.55, 0.1, 1.0],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "meteor_sphere",
+      "role": "CORE",
+      "geometry": "sphere_core",
+      "material": "sphere_mat",
+      "path": "flight_path",
+      "drivers": [],
+      "orientation": "PATH_TANGENT",
+      "aerodynamics": {
+        "enabled": true,
+        "preset": "heavy_kinetic"
+      },
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": {"parameter": "range", "divisor": "speed"}
+      }
+    }
+  ],
+  "composition": {
+    "initial_phase": "flight",
+    "phases": [
+      {
+        "id": "flight",
+        "components": ["meteor_sphere"],
+        "completion": { "kind": "ALL_COMPONENTS" }
+      }
+    ],
+    "transitions": []
+  }
+}

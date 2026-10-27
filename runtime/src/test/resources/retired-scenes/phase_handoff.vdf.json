@@ -1,0 +1,221 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/phase_handoff",
+  "paths": [
+    {
+      "id": "sphere",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "cube",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        -2,
+        0,
+        2
+      ]
+    },
+    {
+      "id": "cylinder",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        -1,
+        -2
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "sphere",
+      "kind": "SPHERE",
+      "radius": 0.6,
+      "facets": 24
+    },
+    {
+      "id": "cube",
+      "kind": "CUBE",
+      "size": 1.2
+    },
+    {
+      "id": "cylinder",
+      "kind": "DIRECTIONAL_HULL",
+      "length": 1.2,
+      "radial_scale": 0.6,
+      "facets": 24,
+      "profile": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 1
+        }
+      ],
+      "pivot": "CENTER"
+    }
+  ],
+  "materials": [
+    {
+      "id": "sphere",
+      "color": [
+        0.15,
+        0.8,
+        1,
+        1
+      ],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "cube",
+      "color": [
+        1,
+        0.55,
+        0.1,
+        1
+      ],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "cylinder",
+      "color": [
+        0.85,
+        0.25,
+        1,
+        1
+      ],
+      "blend": "OPAQUE",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "sphere",
+      "role": "CORE",
+      "geometry": "sphere",
+      "material": "sphere",
+      "path": "sphere",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 2
+      }
+    },
+    {
+      "id": "cube",
+      "role": "CORE",
+      "geometry": "cube",
+      "material": "cube",
+      "path": "cube",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 2
+      }
+    },
+    {
+      "id": "cylinder",
+      "role": "CORE",
+      "geometry": "cylinder",
+      "material": "cylinder",
+      "path": "cylinder",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 2
+      },
+      "rotation": [
+        -1.5707963267948966,
+        0,
+        0
+      ]
+    }
+  ],
+  "composition": {
+    "initial_phase": "sphere",
+    "phases": [
+      {
+        "id": "sphere",
+        "components": [
+          "sphere"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      },
+      {
+        "id": "cube",
+        "components": [
+          "cube"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      },
+      {
+        "id": "cylinder",
+        "components": [
+          "cylinder"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "id": "sphere_to_cube",
+        "from": "sphere",
+        "to": "cube",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        },
+        "anchor": {
+          "component": "sphere",
+          "pose": "TERMINAL"
+        }
+      },
+      {
+        "id": "cube_to_cylinder",
+        "from": "cube",
+        "to": "cylinder",
+        "trigger": {
+          "kind": "PHASE_COMPLETE"
+        },
+        "anchor": {
+          "component": "cube",
+          "pose": "TERMINAL"
+        }
+      }
+    ]
+  }
+}

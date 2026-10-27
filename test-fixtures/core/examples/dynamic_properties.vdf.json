@@ -1,0 +1,270 @@
+{
+  "vdf_version": 1,
+  "id": "archetypevfx:dynamic_properties",
+  "metadata": {
+    "effect_kind": "GENERIC"
+  },
+  "parameters": {
+    "roughness_param": {
+      "default": 0.4,
+      "min": -5.0,
+      "max": 5.0,
+      "mutability": "RUNTIME"
+    },
+    "normal_param": {
+      "default": 1.5,
+      "min": -5.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "cutoff_param": {
+      "default": 0.25,
+      "min": -5.0,
+      "max": 5.0,
+      "mutability": "RUNTIME"
+    },
+    "dim_x_param": {
+      "default": 2.0,
+      "min": -10.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "drag_param": {
+      "default": 0.1,
+      "min": -5.0,
+      "max": 5.0,
+      "mutability": "RUNTIME"
+    },
+    "sphere_r_param": {
+      "default": 1.5,
+      "min": -10.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "cone_r_param": {
+      "default": 2.0,
+      "min": -10.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "cone_h_param": {
+      "default": 3.0,
+      "min": -10.0,
+      "max": 20.0,
+      "mutability": "RUNTIME"
+    },
+    "inner_r_param": {
+      "default": 1.0,
+      "min": -10.0,
+      "max": 20.0,
+      "mutability": "RUNTIME"
+    },
+    "outer_r_param": {
+      "default": 2.5,
+      "min": -10.0,
+      "max": 20.0,
+      "mutability": "RUNTIME"
+    },
+    "billboard_w_param": {
+      "default": 1.2,
+      "min": -10.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    },
+    "billboard_h_param": {
+      "default": 1.8,
+      "min": -10.0,
+      "max": 10.0,
+      "mutability": "RUNTIME"
+    }
+  },
+  "paths": [
+    {
+      "id": "static_origin",
+      "kind": "LINEAR",
+      "space": "WORLD",
+      "start": [
+        0,
+        0,
+        0
+      ],
+      "end": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "dyn_sphere",
+      "kind": "SPHERE",
+      "radius": {
+        "parameter": "sphere_r_param"
+      },
+      "facets": 16
+    },
+    {
+      "id": "dyn_cone",
+      "kind": "CONE",
+      "radius": {
+        "parameter": "cone_r_param"
+      },
+      "height": {
+        "parameter": "cone_h_param"
+      },
+      "facets": 16
+    },
+    {
+      "id": "dyn_annulus",
+      "kind": "ANNULUS",
+      "inner_radius": {
+        "parameter": "inner_r_param"
+      },
+      "outer_radius": {
+        "parameter": "outer_r_param"
+      },
+      "plane": "XY"
+    },
+    {
+      "id": "dyn_billboard",
+      "kind": "BILLBOARD",
+      "width": {
+        "parameter": "billboard_w_param"
+      },
+      "height": {
+        "parameter": "billboard_h_param"
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "dyn_surface_mat",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "WORLD_LIT",
+      "surface": {
+        "roughness": {
+          "parameter": "roughness_param"
+        },
+        "normal_strength": {
+          "parameter": "normal_param"
+        },
+        "alpha_cutoff": {
+          "parameter": "cutoff_param"
+        },
+        "emission": 0.0
+      }
+    }
+  ],
+  "components": [
+    {
+      "id": "sphere_comp",
+      "role": "CORE",
+      "geometry": "dyn_sphere",
+      "material": "dyn_surface_mat",
+      "path": "static_origin",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 10,
+        "element_lifetime_seconds": 10.0,
+        "motion": {
+          "spawn_shape": "BOX",
+          "dimensions": [
+            {
+              "parameter": "dim_x_param"
+            },
+            1.0,
+            1.0
+          ],
+          "velocity": [
+            0,
+            1,
+            0
+          ],
+          "velocity_variation": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "drag": {
+            "parameter": "drag_param"
+          },
+          "seed": 42
+        }
+      },
+      "drivers": []
+    },
+    {
+      "id": "cone_comp",
+      "role": "CORE",
+      "geometry": "dyn_cone",
+      "material": "dyn_surface_mat",
+      "path": "static_origin",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10.0
+      },
+      "drivers": []
+    },
+    {
+      "id": "annulus_comp",
+      "role": "CORE",
+      "geometry": "dyn_annulus",
+      "material": "dyn_surface_mat",
+      "path": "static_origin",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10.0
+      },
+      "drivers": []
+    },
+    {
+      "id": "billboard_comp",
+      "role": "CORE",
+      "geometry": "dyn_billboard",
+      "material": "dyn_surface_mat",
+      "path": "static_origin",
+      "activation_seconds": 0,
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 10.0
+      },
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "main",
+    "phases": [
+      {
+        "id": "main",
+        "components": [
+          "sphere_comp",
+          "cone_comp",
+          "annulus_comp",
+          "billboard_comp"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

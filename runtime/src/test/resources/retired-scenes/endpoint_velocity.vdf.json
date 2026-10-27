@@ -1,0 +1,159 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/endpoint_velocity",
+  "paths": [
+    {
+      "id": "flight",
+      "kind": "LINEAR",
+      "space": "LOCAL",
+      "start": [
+        0,
+        0.0,
+        0
+      ],
+      "end": [
+        10,
+        0.0,
+        0
+      ]
+    }
+  ],
+  "geometries": [
+    {
+      "id": "spark",
+      "kind": "BILLBOARD",
+      "width": 1,
+      "height": 1
+    },
+    {
+      "id": "marker",
+      "kind": "SPHERE",
+      "radius": 0.18
+    }
+  ],
+  "materials": [
+    {
+      "id": "green",
+      "color": [
+        0.2,
+        1,
+        0.3,
+        1
+      ],
+      "blend": "ADDITIVE",
+      "lighting": "FULLBRIGHT"
+    },
+    {
+      "id": "orange",
+      "color": [
+        1,
+        0.4,
+        0.05,
+        1
+      ],
+      "blend": "ALPHA",
+      "lighting": "FULLBRIGHT"
+    }
+  ],
+  "components": [
+    {
+      "id": "emitter_marker",
+      "role": "CORE",
+      "geometry": "marker",
+      "material": "orange",
+      "drivers": [],
+      "emission": {
+        "burst_count": 1,
+        "rate_per_second": 0,
+        "element_lifetime_seconds": 2
+      },
+      "path": "flight"
+    },
+    {
+      "id": "inherited_sparks",
+      "role": "CORE",
+      "geometry": "spark",
+      "material": "green",
+      "drivers": [],
+      "emission": {
+        "burst_count": 0,
+        "rate_per_second": 4,
+        "element_lifetime_seconds": 2,
+        "motion": {
+          "spawn_shape": "POINT",
+          "dimensions": [
+            0,
+            0,
+            0
+          ],
+          "velocity": [
+            0,
+            0,
+            0
+          ],
+          "velocity_variation": [
+            0,
+            0,
+            0
+          ],
+          "acceleration": [
+            0,
+            0,
+            0
+          ],
+          "drag": 0,
+          "seed": 499
+        },
+        "particle_simulation": {
+          "capacity": 32,
+          "particle_lifetime_seconds": 4,
+          "simulation_space": "WORLD",
+          "inherit_emitter_velocity": true,
+          "size_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.12
+              },
+              {
+                "time": 1,
+                "value": 0.06
+              }
+            ]
+          },
+          "opacity_over_life": {
+            "interpolation": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          }
+        }
+      },
+      "path": "flight"
+    }
+  ],
+  "composition": {
+    "initial_phase": "test",
+    "phases": [
+      {
+        "id": "test",
+        "components": [
+          "emitter_marker",
+          "inherited_sparks"
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": []
+  }
+}

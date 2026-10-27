@@ -1,0 +1,16 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:volume_test/cylinder",
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {"id":"cylinder","kind":"VOLUME_FIELD","shape":"CYLINDER","radius":0.8,"height":2.2,"facets":8,"steps":8,"noise_scale":1.7,"absorption":0.75,"emission":0.36,"hollow":0.0}
+  ],
+  "materials": [
+    {"id":"amber","color":[1.0,0.32,0.06,1.0],"blend":"ALPHA","lighting":"FULLBRIGHT"}
+  ],
+  "components": [
+    {"id":"cylinder_core","role":"CORE","geometry":"cylinder","material":"amber","emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":30},"drivers":[]}
+  ],
+  "composition": {"initial_phase":"main","phases":[{"id":"main","components":["cylinder_core"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}

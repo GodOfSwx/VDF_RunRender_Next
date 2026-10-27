@@ -1,0 +1,19 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:volume_test/occlusion_cube",
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {"id":"field","kind":"VOLUME_FIELD","shape":"SPHERE","radius":1.0,"height":2.0,"facets":8,"steps":8,"noise_scale":2.0,"absorption":0.8,"emission":0.3,"hollow":0.0},
+    {"id":"cube","kind":"CUBE","size":0.65}
+  ],
+  "materials": [
+    {"id":"volume_color","color":[0.18,0.55,1.0,1.0],"blend":"ALPHA","lighting":"FULLBRIGHT"},
+    {"id":"solid","color":[1.0,0.88,0.18,1.0],"blend":"OPAQUE","lighting":"FULLBRIGHT"}
+  ],
+  "components": [
+    {"id":"field_core","role":"CORE","geometry":"field","material":"volume_color","emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":30},"drivers":[]},
+    {"id":"occluder","role":"SECONDARY","geometry":"cube","material":"solid","emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":30},"drivers":[]}
+  ],
+  "composition": {"initial_phase":"main","phases":[{"id":"main","components":["field_core","occluder"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}

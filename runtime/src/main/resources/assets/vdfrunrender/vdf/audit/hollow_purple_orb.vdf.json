@@ -1,0 +1,283 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/hollow_purple_orb",
+  "metadata": {
+    "effect_kind": "AURA"
+  },
+  "quick": {
+    "paths": {
+      "origin": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [
+          0,
+          0,
+          0
+        ],
+        "end": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "geometries": {
+      "purple_core": {
+        "kind": "SPHERE",
+        "radius": 0.22,
+        "facets": 44
+      },
+      "lightning_halo": {
+        "kind": "BILLBOARD",
+        "width": 3.2,
+        "height": 3.2
+      },
+      "purple_outer_haze": {
+        "kind": "BILLBOARD",
+        "width": 4.5,
+        "height": 4.5
+      },
+      "shockwave_ring": {
+        "kind": "BILLBOARD",
+        "width": 2.8,
+        "height": 2.8
+      },
+      "spark_quad": {
+        "kind": "BILLBOARD",
+        "width": 0.14,
+        "height": 0.14
+      }
+    },
+    "materials": {
+      "core": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_core.png",
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "blend": "OPAQUE",
+        "lighting": "FULLBRIGHT"
+      },
+      "lightning_halo": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_lightning.png",
+        "color": [
+          0.9,
+          0.5,
+          1,
+          0.85
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_outer_haze": {
+        "texture": "vdfrunrender:textures/vfx/smoke_soft.png",
+        "color": [
+          0.45,
+          0.08,
+          0.85,
+          0.35
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "shockwave_ring": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_ring.png",
+        "color": [
+          0.9,
+          0.4,
+          1,
+          0.75
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "spark_mat": {
+        "texture": "vdfrunrender:textures/vfx/spark_soft.png",
+        "color": [
+          0.95,
+          0.55,
+          1,
+          1
+        ],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      }
+    },
+    "defaults": {
+      "role": "SECONDARY",
+      "path": "origin",
+      "life": 12
+    },
+    "layers": [
+      {
+        "id": "head",
+        "role": "CORE",
+        "geometry": "purple_core",
+        "material": "core",
+        "animate": {
+          "transform.rotation": {
+            "clock": "ELEMENT_AGE",
+            "ease": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "time": 12,
+                "value": [
+                  2.8,
+                  7.2,
+                  1.6
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "lightning_halo",
+        "geometry": "lightning_halo",
+        "material": "lightning_halo",
+        "animate": {
+          "transform.rotation": {
+            "clock": "ELEMENT_AGE",
+            "ease": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "time": 12,
+                "value": [
+                  0,
+                  0,
+                  -12.56
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "purple_outer_haze",
+        "geometry": "purple_outer_haze",
+        "material": "purple_outer_haze"
+      },
+      {
+        "id": "shockwave_ring",
+        "geometry": "shockwave_ring",
+        "material": "shockwave_ring",
+        "animate": {
+          "transform.rotation": {
+            "clock": "ELEMENT_AGE",
+            "ease": "LINEAR",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "time": 12,
+                "value": [
+                  0,
+                  0,
+                  8.4
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "spark_aura",
+        "geometry": "spark_quad",
+        "material": "spark_mat",
+        "emit": {
+          "count": 0,
+          "rate": 120,
+          "motion": {
+            "spawn_shape": "SPHERE",
+            "dimensions": [
+              1.2,
+              1.2,
+              1.2
+            ],
+            "velocity": [
+              0,
+              0,
+              0
+            ],
+            "velocity_variation": [
+              0.6,
+              0.6,
+              0.6
+            ],
+            "acceleration": [
+              0,
+              0,
+              0
+            ],
+            "radial_speed": 0.45,
+            "seed": 2048
+          },
+          "particles": {
+            "capacity": 96,
+            "particle_lifetime_seconds": 0.55,
+            "simulation_space": "WORLD",
+            "inherit_emitter_velocity": false,
+            "size_over_life": {
+              "interpolation": "LINEAR",
+              "keys": [
+                {
+                  "time": 0,
+                  "value": 0.1
+                },
+                {
+                  "time": 0.4,
+                  "value": 0.08
+                },
+                {
+                  "time": 1,
+                  "value": 0.01
+                }
+              ]
+            },
+            "opacity_over_life": {
+              "interpolation": "LINEAR",
+              "keys": [
+                {
+                  "time": 0,
+                  "value": 1
+                },
+                {
+                  "time": 0.7,
+                  "value": 0.85
+                },
+                {
+                  "time": 1,
+                  "value": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  }
+}
