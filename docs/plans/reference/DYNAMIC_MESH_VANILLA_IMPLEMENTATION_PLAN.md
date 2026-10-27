@@ -35,17 +35,17 @@ Các đường dẫn trong tài liệu tính từ gốc dự án. Tên file ở 
 
 | Nơi hiện có | Quan sát | Hệ quả cho kế hoạch |
 |---|---|---|
-| `core/src/main/java/dev/archetype/vfx/core/v2/render/DynamicMeshRenderBuffer.java` | Vertex gồm position/normal/UV, 8 float; index triangle; có nội suy theo stable vertex ID | Tái dùng dữ liệu và các test nội suy; không tự làm lại một hệ buffer song song |
-| `core/src/main/java/dev/archetype/vfx/core/v2/render/DynamicTubeRenderBuffer.java` | Dựng hai vòng riêng cho mỗi segment; basis chọn theo từng segment; UV dọc đặt lại 0–1; sin/cos tính trong vòng cập nhật | Đo chi phí; mẫu roi cần builder chuỗi liên tục, không chỉ nối renderer vào hình ống cũ |
-| `core/src/main/java/dev/archetype/vfx/core/v2/V2ClothInstance.java`, `V2RodInstance.java` | `step(dt)` vừa solve vừa cập nhật render buffer | Phải tách đường solve/publish khi cần, tránh dựng mesh sau mỗi substep và dựng lại ở runtime |
-| `core/src/main/java/dev/archetype/vfx/core/RotationMinimizingFrames.java` | Có `build(...)` dùng mảng tái sử dụng, vận chuyển frame bằng double reflection | Tái dùng cho mặt cắt roi; bổ sung test đầu vào suy biến và ổn định theo thời gian |
-| `core/src/main/java/dev/archetype/vfx/core/Model.java`, `definition/ParticleGeometryParser.java` | Đã có `ClothGeometry`, `RodGeometry`, `ClothSpec`, `RodSpec` | Dùng schema CLOTH/ROD hiện có; không thêm một bộ thông số vật lý cạnh tranh |
-| `core/src/main/java/dev/archetype/vfx/core/playback/PlaybackEngine.java` | Là gateway lifecycle hiện tại, chưa có owner playback mesh vải/roi tương ứng | Việc nối cần cả lifecycle Core, không thể chỉ thêm một nhánh render |
-| `runtime/src/main/resources/assets/vdfrunrender/capabilities.json` | Chỉ công bố BILLBOARD/SPHERE/CUBE/DIRECTIONAL_HULL/RIBBON | Chỉ bật từng kind mới khi cả validation, playback và renderer đã hoàn chỉnh |
-| `runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java` | FULLBRIGHT; giới hạn PNG/kind; RIBBON hiện từ chối rod | Sửa allowlist có giới hạn, tiếp tục báo lỗi cấu hình không hỗ trợ |
-| `runtime/src/main/java/dev/vdfrunrender/render/PlaybackRenderTypes.java` | Có triangle POSITION_COLOR cho wake/fluid; PNG hiện dùng vanilla beacon-beam shader và QUADS | Tạo variant TRIANGLES đúng vertex format; không dùng factory QUADS cho mesh |
-| `runtime/src/main/java/dev/vdfrunrender/render/FluidSurfacePresentation.java` | Có tiền lệ mesh Core được runtime trình bày riêng | Tham khảo cách nối; không coi đó là hỗ trợ mesh tổng quát đã xong |
-| `runtime/src/main/java/dev/vdfrunrender/diagnostics/VfxProfiler.java` | Đo CPU tick/prepare/submit/flush/render, chưa tách riêng mesh | Bổ sung phép đo solve/build/prepare phù hợp; không gọi submit time là GPU time |
+| `src/core/java/dev/archetype/vfx/core/v2/render/DynamicMeshRenderBuffer.java` | Vertex gồm position/normal/UV, 8 float; index triangle; có nội suy theo stable vertex ID | Tái dùng dữ liệu và các test nội suy; không tự làm lại một hệ buffer song song |
+| `src/core/java/dev/archetype/vfx/core/v2/render/DynamicTubeRenderBuffer.java` | Dựng hai vòng riêng cho mỗi segment; basis chọn theo từng segment; UV dọc đặt lại 0–1; sin/cos tính trong vòng cập nhật | Đo chi phí; mẫu roi cần builder chuỗi liên tục, không chỉ nối renderer vào hình ống cũ |
+| `src/core/java/dev/archetype/vfx/core/v2/V2ClothInstance.java`, `V2RodInstance.java` | `step(dt)` vừa solve vừa cập nhật render buffer | Phải tách đường solve/publish khi cần, tránh dựng mesh sau mỗi substep và dựng lại ở runtime |
+| `src/core/java/dev/archetype/vfx/core/RotationMinimizingFrames.java` | Có `build(...)` dùng mảng tái sử dụng, vận chuyển frame bằng double reflection | Tái dùng cho mặt cắt roi; bổ sung test đầu vào suy biến và ổn định theo thời gian |
+| `src/core/java/dev/archetype/vfx/core/Model.java`, `definition/ParticleGeometryParser.java` | Đã có `ClothGeometry`, `RodGeometry`, `ClothSpec`, `RodSpec` | Dùng schema CLOTH/ROD hiện có; không thêm một bộ thông số vật lý cạnh tranh |
+| `src/core/java/dev/archetype/vfx/core/playback/PlaybackEngine.java` | Là gateway lifecycle hiện tại, chưa có owner playback mesh vải/roi tương ứng | Việc nối cần cả lifecycle Core, không thể chỉ thêm một nhánh render |
+| `src/next/resources/assets/vdfrunrender/capabilities.json` | Chỉ công bố BILLBOARD/SPHERE/CUBE/DIRECTIONAL_HULL/RIBBON | Chỉ bật từng kind mới khi cả validation, playback và renderer đã hoàn chỉnh |
+| `src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java` | FULLBRIGHT; giới hạn PNG/kind; RIBBON hiện từ chối rod | Sửa allowlist có giới hạn, tiếp tục báo lỗi cấu hình không hỗ trợ |
+| `src/next/java/dev/vdfrunrender/render/PlaybackRenderTypes.java` | Có triangle POSITION_COLOR cho wake/fluid; PNG hiện dùng vanilla beacon-beam shader và QUADS | Tạo variant TRIANGLES đúng vertex format; không dùng factory QUADS cho mesh |
+| `src/next/java/dev/vdfrunrender/render/FluidSurfacePresentation.java` | Có tiền lệ mesh Core được runtime trình bày riêng | Tham khảo cách nối; không coi đó là hỗ trợ mesh tổng quát đã xong |
+| `src/next/java/dev/vdfrunrender/diagnostics/VfxProfiler.java` | Đo CPU tick/prepare/submit/flush/render, chưa tách riêng mesh | Bổ sung phép đo solve/build/prepare phù hợp; không gọi submit time là GPU time |
 
 `revision()` của các buffer hiện tăng sau cập nhật pose, không phải revision topology riêng. Direct NIO buffer cũng không làm đường `VertexConsumer` thành zero-copy: runtime vẫn phải đọc index và ghi vertex vào buffer Minecraft.
 
@@ -165,9 +165,9 @@ Owner QA/performance, trước đổi thuật toán.
 
 Owner Core engineer.
 
-Sửa: `core/src/main/java/dev/archetype/vfx/core/v2/render/DynamicMeshRenderBuffer.java`, `DynamicTubeRenderBuffer.java` trong cùng package; `core/src/main/java/dev/archetype/vfx/core/v2/V2ClothInstance.java`, `V2RodInstance.java` trong cùng package. Tạo mới contract mesh tại `core/src/main/java/dev/archetype/vfx/core/` và builder continuous-chain trong `v2/render/` khi sang bước 4.
+Sửa: `src/core/java/dev/archetype/vfx/core/v2/render/DynamicMeshRenderBuffer.java`, `DynamicTubeRenderBuffer.java` trong cùng package; `src/core/java/dev/archetype/vfx/core/v2/V2ClothInstance.java`, `V2RodInstance.java` trong cùng package. Tạo mới contract mesh tại `src/core/java/dev/archetype/vfx/core/` và builder continuous-chain trong `v2/render/` khi sang bước 4.
 
-Viết regression trước: pose/topology revision tách biệt, index cache không rebuild vì đổi position, buffer access không đổi cursor, capacity/invalid input, history và lần publish duy nhất sau nhiều substep. Giữ các assert trong `core/src/test/java/dev/archetype/vfx/core/v2/DynamicMeshPresentationTest.java`, nhất là stable ID sau compaction.
+Viết regression trước: pose/topology revision tách biệt, index cache không rebuild vì đổi position, buffer access không đổi cursor, capacity/invalid input, history và lần publish duy nhất sau nhiều substep. Giữ các assert trong `tests/core/java/dev/archetype/vfx/core/v2/DynamicMeshPresentationTest.java`, nhất là stable ID sau compaction.
 
 Đầu ra: API nhỏ có ownership mô tả được và fixture Core cung cấp hai pose mà runtime đọc được; chưa mở capability công khai.
 
@@ -175,7 +175,7 @@ Viết regression trước: pose/topology revision tách biệt, index cache kh�
 
 Owner runtime/render integrator; phụ thuộc bước 1.
 
-Tạo mới đề xuất: `runtime/src/main/java/dev/vdfrunrender/render/DynamicMeshRenderer.java`, presentation/cache tương ứng nếu cần. Sửa `PlaybackRenderTypes.java`, `BasicRenderBackend.java`, `RenderBounds.java`, `RenderQuality.java` trong cùng package; dùng `CountingVertexConsumer` và batching sẵn có.
+Tạo mới đề xuất: `src/next/java/dev/vdfrunrender/render/DynamicMeshRenderer.java`, presentation/cache tương ứng nếu cần. Sửa `PlaybackRenderTypes.java`, `BasicRenderBackend.java`, `RenderBounds.java`, `RenderQuality.java` trong cùng package; dùng `CountingVertexConsumer` và batching sẵn có.
 
 - Fixture Core đơn giản biến dạng theo thời gian, mặt màu và mặt PNG kín; chạy bằng probe nội bộ chưa cần mở CUSTOM_MESH hay CLOTH/ROD đại trà.
 - Thêm recording-consumer test: đúng 3 corner/triangle, UV/color/lightmap/transform; không mutate nguồn; hai mặt không bị nhân đôi; bounds chứa toàn bộ output; budget khớp số submit; reload bỏ material cache cũ.
@@ -187,10 +187,10 @@ Tạo mới đề xuất: `runtime/src/main/java/dev/vdfrunrender/render/Dynamic
 
 Owner Core rồi runtime, phụ thuộc bước 1; ghép renderer sau bước 2.
 
-Tạo mới đề xuất `core/src/main/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java` và storage cần thiết. Sửa đúng các owner hiện có: `CoreEffectInstance.java`, `playback/PlaybackEngine.java`, `CorePhaseMachine.java`, `CoreParameterUpdates.java`, `PlaybackCheckpoint.java`, `CoreCheckpointCodec.java`, `CoreCheckpointRestore.java`. Chỉ chạm presentation evaluator/context khi hook thực tế yêu cầu.
+Tạo mới đề xuất `src/core/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java` và storage cần thiết. Sửa đúng các owner hiện có: `CoreEffectInstance.java`, `playback/PlaybackEngine.java`, `CorePhaseMachine.java`, `CoreParameterUpdates.java`, `PlaybackCheckpoint.java`, `CoreCheckpointCodec.java`, `CoreCheckpointRestore.java`. Chỉ chạm presentation evaluator/context khi hook thực tế yêu cầu.
 
 - Owner mesh quản lý component activation/phase visit, bước vật lý và snapshot. Không tạo một clock khác ở adapter.
-- Runtime sửa `runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java` để bind/copy view tái sử dụng và xử lý dispose/reload/stop; kiểm tra `isFinished` không retire sớm hoặc giữ mesh vô hạn.
+- Runtime sửa `src/next/java/dev/vdfrunrender/runtime/VdfInstance.java` để bind/copy view tái sử dụng và xử lý dispose/reload/stop; kiểm tra `isFinished` không retire sớm hoặc giữ mesh vô hạn.
 - Chốt bản đầu mỗi component có một mesh, chỉ nhận emission hữu hạn phù hợp một body; reject particle emission/nhân bản không hỗ trợ. Không mặc định dùng một solver để giả nhiều lượt emission.
 - Phạm vi đầu: WORLD/LOCAL và parent transform xác định từ Core; collider giải tích. Attachment lịch sử động hoặc collider lấy từ Minecraft chỉ mở khi có hợp đồng input/replay riêng. Không gọi client sampling hiện tại để giả lại quá khứ lúc late join.
 - Geometry/spec thay đổi kích thước/topology dùng cơ chế layout/rebind hiện có hoặc reject live update; không âm thầm reset body. Thông số được công bố live-edit phải có policy thời điểm áp dụng và history rõ.
@@ -205,7 +205,7 @@ Owner Core geometry -> runtime/asset -> QA; phụ thuộc 1–3.
 - Implement mục 3.4 bằng builder riêng cho chain hoặc đường chain có kiểm soát trong buffer hiện có. Không thay solver trước khi số đo buộc phải làm.
 - `RodSpec.v2=true`, `branch_depth=1`; tiếp tục reject torsion/Cosserat không hỗ trợ như constructor/initFromSpec hiện tại. Chưa mở RIBBON có rod hoặc nhánh chỉ vì đã mở ROD.
 - Regression: đường thẳng, cong chữ S, khớp gấp, node trùng, tangent đối nhau, root quay liên tục; không NaN, ring chung không hở, UV không reset, frame không đổi dấu bất thường. Test count/tessellation thay đổi hình học nhưng Core state không đổi.
-- Thêm asset đề xuất `runtime/src/main/resources/assets/vdfrunrender/vdf/test/mesh_whip.vdf.json`; phải load/validate và được browser tìm thấy, không chỉ fixture programmatic.
+- Thêm asset đề xuất `src/next/resources/assets/vdfrunrender/vdf/test/mesh_whip.vdf.json`; phải load/validate và được browser tìm thấy, không chỉ fixture programmatic.
 - Cập nhật registry/material allowlist cho đúng subset; chỉ thêm ROD vào capabilities khi lifecycle, bounds, quality và test/probe của ROD đã qua. CoreCompiler capability flags khác cũng phải được rà bằng asset thật; không bật soft-body/collision flag rộng để lách analyzer.
 
 Đầu ra: roi uốn liên tục, không còn hình các ống rời ở khớp; có bằng chứng client và phép đo riêng solve/build/submit.
@@ -216,14 +216,14 @@ Owner Core -> runtime/asset -> QA; phụ thuộc 1–3, nên làm sau mẫu roi 
 
 - Map `ClothSpec` theo mục 3.5 và ghi bảng supported/rejected trong hướng dẫn tác giả. Không nhận fields rồi bỏ qua.
 - Test numerical: pin không trôi, chiều dài/stretch trong ngưỡng fixture, bounded collision penetration, normal hữu hạn, bounds và replay. Tolerance chốt từ fixture vật lý, không nới chỉ để xanh.
-- Asset đề xuất `runtime/src/main/resources/assets/vdfrunrender/vdf/test/mesh_cloth.vdf.json`: pin, gió, một collider giải tích; thêm chế độ self-contact riêng nếu đã đủ mapping/test.
+- Asset đề xuất `src/next/resources/assets/vdfrunrender/vdf/test/mesh_cloth.vdf.json`: pin, gió, một collider giải tích; thêm chế độ self-contact riêng nếu đã đủ mapping/test.
 - Bật CLOTH trong capabilities sau khi đường asset thật qua đủ gate. Điều kiện v2/fixed topology/soft-body subset/PNG opaque phải enforce bằng registry và compiler phù hợp; legacy/v2=false còn thiếu bị reject rõ.
 
 Đầu ra: một tấm vải nhìn được nếp gấp và chuyển động mềm giữa các tick, không giật theo 20 FPS, không phải tập billboard.
 
 ### Bước 6 — Probe, tối ưu có số đo và nghiệm thu chung
 
-Owner QA/performance; specialist sửa lỗi theo khu vực. Tạo mới đề xuất `runtime/src/probe/java/dev/vdfrunrender/render/DynamicMeshRenderProbe.java` và `tools/run-dynamic-mesh-probe.py`, theo package các render probe hiện có. Đăng ký mode/launch trong `runtime/build.gradle` và cơ chế bootstrap hiện có, đọc launcher để dùng đúng prerequisite.
+Owner QA/performance; specialist sửa lỗi theo khu vực. Tạo mới đề xuất `tests/client/java/dev/vdfrunrender/render/DynamicMeshRenderProbe.java` và `tools/run-dynamic-mesh-probe.py`, theo package các render probe hiện có. Đăng ký mode/launch trong `runtime/build.gradle` và cơ chế bootstrap hiện có, đọc launcher để dùng đúng prerequisite.
 
 - Probe cần snapshot ở các mốc bắt đầu, uốn/gấp mạnh, pause, resume, đổi LOD, Stop. Thêm chuỗi frame/video ngắn để thấy rung/đảo frame; một PNG đẹp không chứng minh chuyển động mượt.
 - Kiểm tra từ trước/sau vải, camera sát mặt, root roi đổi hướng, tọa độ xa, cull ra/vào, resource reload và hiệu ứng cũ xuất hiện cùng scene.
@@ -263,9 +263,9 @@ Các con số dưới là ngân sách đề xuất để Anti đo và báo đạ
 
 ## 7. Bộ test, lệnh chạy và bằng chứng bàn giao
 
-Core dựa trên `core/src/test/java/dev/archetype/vfx/core/v2/DynamicMeshPresentationTest.java`, `V2RodInstanceTest.java`, `V2ClothInstanceAndCouplerTest.java`; thêm các regression có ý nghĩa đã nêu và các ca playback/checkpoint. Tham khảo benchmark self-collision hiện có trước tạo một framework đo mới.
+Core dựa trên `tests/core/java/dev/archetype/vfx/core/v2/DynamicMeshPresentationTest.java`, `V2RodInstanceTest.java`, `V2ClothInstanceAndCouplerTest.java`; thêm các regression có ý nghĩa đã nêu và các ca playback/checkpoint. Tham khảo benchmark self-collision hiện có trước tạo một framework đo mới.
 
-Runtime dựa trên `runtime/src/test/java/dev/vdfrunrender/render/RenderVisibilityTest.java`, `RenderQualityTest.java` trong cùng package và recording/allocation test mesh mới. Tạo thêm enclosure test cho mesh tương tự cách kiểm output của `AerodynamicRenderBoundsEnclosureTest.java` trong cùng package. Không coi một assert getter/count đơn thuần thay cho geometry/replay/real rendering.
+Runtime dựa trên `tests/next/java/dev/vdfrunrender/render/RenderVisibilityTest.java`, `RenderQualityTest.java` trong cùng package và recording/allocation test mesh mới. Tạo thêm enclosure test cho mesh tương tự cách kiểm output của `AerodynamicRenderBoundsEnclosureTest.java` trong cùng package. Không coi một assert getter/count đơn thuần thay cho geometry/replay/real rendering.
 
 Chạy từ gốc dự án sau thay đổi Java, theo prerequisite trong AGENTS và skill chất lượng:
 

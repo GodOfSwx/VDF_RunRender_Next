@@ -12,7 +12,7 @@ Use literal fixtures and explicit tolerances for floating-point math. Record why
 
 ## Exercise real simulation and boundaries
 
-- Prefer real Core objects, fixed seeds, and explicit tick durations. Keep `core/src/test/` free of Minecraft/platform dependencies.
+- Prefer real Core objects, fixed seeds, and explicit tick durations. Keep `tests/core/java/` free of Minecraft/platform dependencies.
 - Test zero/one/many particles, birth/death at boundaries, pause/resume, seeking, checkpoints, independent instances, and reused buffers when they affect the change.
 - For network code, test the emitted payload, timing, lifecycle, and replay results. Use actual two-client probes for parity and late joins.
 - For rendering, distinguish geometry/vertex tests from visible in-game evidence. CPU fallback does not prove that GPU dispatch or shader-pack interoperability worked.

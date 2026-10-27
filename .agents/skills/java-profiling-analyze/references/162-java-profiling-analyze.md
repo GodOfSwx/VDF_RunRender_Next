@@ -24,7 +24,7 @@ Resolve filenames by listing the selected directory. Record missing metadata as 
 
 ## VfxProfiler semantics
 
-Check the current `runtime/src/main/java/dev/vdfrunrender/diagnostics/VfxProfiler.java` and its call sites before interpreting new fields.
+Check the current `src/next/java/dev/vdfrunrender/diagnostics/VfxProfiler.java` and its call sites before interpreting new fields.
 
 - Durations use `System.nanoTime()` on the client thread. The six CPU stages are `LOCAL_TICK`, `NETWORK_TICK`, `PREPARE`, `SUBMIT`, `FLUSH`, and `RENDER`.
 - Each stage has a separate rolling history of at most 240 samples. Average, p95, maximum, and sample count describe that window. A short run or small sample count cannot characterize a long session's tail latency.

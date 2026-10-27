@@ -1,6 +1,6 @@
 {
   "mode": "built-in image_gen",
-  "asset": "runtime/src/main/resources/assets/vdfrunrender/textures/vfx/orb_surface.png",
+  "asset": "src/next/resources/assets/vdfrunrender/textures/vfx/orb_surface.png",
   "prompt": "Use case: stylized-concept. Asset type: a flat UV material texture for an actual 3D energy sphere in a Minecraft VFX renderer. Generate ONE rectangular 2:1 full-bleed texture, no transparent background. Entire canvas covered with luminous turbulent plasma, loosely flowing cloudy curls and medium-scale folded filaments. Deep electric cobalt and azure fields, cyan eddies, small off-white hot patches dispersed irregularly across the entire surface. Broad shapes readable at distance; moderate detail, avoid excessive tiny noise. No central focal point or hot central disk. No orb, ball, circle, silhouette, vignette, halo, cast shadow, scenery, perspective, text, grid or UI. This is the UNWRAPPED MATERIAL MAP, not a picture of an orb. Keep brightness and contrast balanced over the whole canvas, with darker cobalt pockets so layering does not become uniform white. Aim for tileable left/right edges and calm broad low-contrast plasma along the top and bottom edges to reduce polar pinching. Smooth painted realtime game VFX material, with wispy rounded cloud structure and no hard geometric contours.",
   "uv_notes": "Mirrored longitude joins identical edge samples; polar UVs converge to one coordinate. All artwork remains unmodified."
 }

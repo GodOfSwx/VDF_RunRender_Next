@@ -1,4 +1,4 @@
-param([ValidateSet('run','test','testgl','build','core','alloc')][string]$Action='run')
+param([ValidateSet('run','test','testgl','build','core','alloc','benchmark')][string]$Action='run')
 $ErrorActionPreference='Stop'
 $javaPath=$env:JAVA_HOME
 if (-not $javaPath -or -not (Test-Path -LiteralPath "$javaPath\bin\java.exe")) {
@@ -17,13 +17,14 @@ if ($env:JAVA_TOOL_OPTIONS) {
     $env:JAVA_TOOL_OPTIONS=$taskTempOptions
 }
 # P3 gate split: 'test' is the portable logic gate (excludes tag "gl"); 'testgl'
-# adds the hardware/GL gate on the target machine.
+# adds GL correctness on the target machine; timing requires explicit 'benchmark'.
 [string[]]$tasks=switch($Action){
     'run'    {@(':runtime:runClient')}
     'test'   {@(':core:check',':runtime:test',':runtime:jar')}
     'testgl' {@(':core:check',':runtime:test',':runtime:testGl',':runtime:jar')}
     'core'   {@(':core:check')}
     'alloc'  {@(':core:allocationTest')}
+    'benchmark' {@(':runtime:benchmark')}
     'build'  {@(':runtime:jar')}}
 Push-Location -LiteralPath $PSScriptRoot
 try {

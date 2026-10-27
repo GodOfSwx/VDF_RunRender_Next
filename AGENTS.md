@@ -65,8 +65,9 @@ Run from the project root. `dev.ps1` locates JDK 21, configures local temporary 
 | Core suite/boundary/coverage | `.\gradlew.bat :core:check --offline --no-daemon --console=plain --max-workers=1` | Exit 0; inspect test and coverage results |
 | Core allocation gate | `.\gradlew.bat :core:allocationTest --offline --no-daemon --console=plain --max-workers=1` | Exit 0; exact-zero heap assertions |
 | Core benchmarks | `.\gradlew.bat :core:fluidDropBenchmark --offline --no-daemon --console=plain --max-workers=1` | Exit 0; independent JVM benchmark run |
-| Java/runtime logic gate (no GL/timing) | `powershell.exe -File dev.ps1 test` | Core check, runtime logic tests (excludes JUnit tag "gl") and runtime JAR succeed |
-| Hardware/GL gate (target GPU) | `powershell.exe -File dev.ps1 testgl` | Core check, runtime logic tests, GL-tagged tests and runtime JAR succeed |
+| Java/runtime logic gate (no GL/timing) | `powershell.exe -File dev.ps1 test` | Core check, runtime logic tests (excludes tags "gl" and "benchmark") and runtime JAR succeed |
+| GL correctness gate (target GPU) | `powershell.exe -File dev.ps1 testgl` | Core check, runtime logic, GL-tagged correctness tests (excludes "benchmark") and runtime JAR succeed |
+| Runtime performance benchmark (explicit only) | `powershell.exe -File dev.ps1 benchmark` | Runs `:runtime:benchmark` from `benchmarks/next`; inspect backend/hardware, fallback and timing/allocation evidence separately |
 | Runtime JAR | `powershell.exe -File dev.ps1 build` | Exit 0 and produced JAR |
 | Launch development client | `powershell.exe -File dev.ps1 run` | Starts a client; launch alone is not a probe result |
 | World/panel/burst client probe | `.\gradlew.bat :runtime:runClient -PworldProbe --offline --no-daemon --console=plain --max-workers=1` | Inspect the selected probe output; substitute `-PpanelProbe` or `-PburstProbe` as needed |

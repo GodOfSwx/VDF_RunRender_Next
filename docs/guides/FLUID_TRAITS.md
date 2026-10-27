@@ -142,10 +142,10 @@ Fluid droplet clusters are authored within `emission.particle_simulation.fluid` 
 
 `fluid.solver` is `WCSPH` (default) or `PBF`. Both are simulation choices, not
 render quality tiers. The table describes the bounds enforced by
-[SphFluidSpec](../../core/src/main/java/dev/archetype/vfx/core/SphFluidSpec.java);
-[SphFluidSolver](../../core/src/main/java/dev/archetype/vfx/core/SphFluidSolver.java)
+[SphFluidSpec](../../src/core/java/dev/archetype/vfx/core/SphFluidSpec.java);
+[SphFluidSolver](../../src/core/java/dev/archetype/vfx/core/SphFluidSolver.java)
 and the full-spec
-[CPU backend](../../core/src/main/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java)
+[CPU backend](../../src/core/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java)
 use the linear WCSPH pressure law above. PBF uses density constraints instead.
 Do not compare different solvers as if they must produce identical trajectories.
 
@@ -192,7 +192,7 @@ Use low viscosity and surface tension to let droplets separate. The density mesh
 
 ## 3. The Three Reference Liquid Presets
 
-Three audited presets are included in `runtime/src/main/resources/assets/vdfrunrender/vdf/audit/`:
+Three audited presets are included in `src/next/resources/assets/vdfrunrender/vdf/audit/`:
 
 | Liquid Preset | Resource ID | Viscosity $\mu$ | Surface Tension $\sigma$ | Contact Response | Visual Appearance |
 |---|---|---|---|---|---|
@@ -222,7 +222,7 @@ After preparing the probe classes and client launch artifacts described in `AGEN
 
 ### Hot-Reloading Assets
 - In development client: Press `F3 + T` to reload resource packs and definitions.
-- If modifying JSON source files under `runtime/src/main/resources/`, ensure `:runtime:processResources` runs or compile with Gradle so the updated files copy to build outputs.
+- If modifying JSON source files under `src/next/resources/`, ensure `:runtime:processResources` runs or compile with Gradle so the updated files copy to build outputs.
 
 ---
 

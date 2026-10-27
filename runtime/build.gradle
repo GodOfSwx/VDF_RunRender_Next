@@ -53,17 +53,37 @@ tasks.named('classes') { dependsOn unpack }
 sourceSets.test.compileClasspath += sourceSets.main.runtimeClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 tasks.named('test') { useJUnitPlatform(); systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
-    // P3 gate split (ARCHITECTURE_DEBT_REPAIR_PLAN): the logic gate excludes tests
-    // tagged "gl" — hardware/GL-context and wall-clock timing checks are not
-    // portable logic and belong to the dedicated testGl gate below.
-    useJUnitPlatform { excludeTags 'gl' } }
-// Hardware/GL gate: requires the target machine's GPU; run explicitly.
+    // Portable logic never selects GL contexts or performance measurements.
+    useJUnitPlatform { excludeTags 'gl', 'benchmark' } }
+// GL correctness only; timing measurements have their own explicit task.
 tasks.register('testGl', Test) {
-    useJUnitPlatform { includeTags 'gl' }
+    useJUnitPlatform { includeTags 'gl'; excludeTags 'benchmark' }
     systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     shouldRunAfter tasks.named('test')
+}
+
+sourceSets {
+    benchmark {
+        java.srcDirs = [rootProject.file('benchmarks/next/java')]
+        resources.srcDirs = [rootProject.file('benchmarks/next/resources')]
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+configurations {
+    benchmarkImplementation.extendsFrom testImplementation
+    benchmarkRuntimeOnly.extendsFrom testRuntimeOnly
+}
+tasks.register('benchmark', Test) {
+    group = 'verification'
+    description = 'Runs explicit runtime performance measurements; GPU benchmarks require the target hardware.'
+    useJUnitPlatform { includeTags 'benchmark' }
+    systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
+    testClassesDirs = sourceSets.benchmark.output.classesDirs
+    classpath = sourceSets.benchmark.runtimeClasspath
+    shouldRunAfter tasks.named('testGl')
 }
 tasks.withType(JavaCompile).configureEach { options.release=21; options.encoding='UTF-8' }
 tasks.withType(AbstractArchiveTask).configureEach { preserveFileTimestamps=false; reproducibleFileOrder=true }

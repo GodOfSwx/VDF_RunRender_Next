@@ -76,7 +76,7 @@ behavior; use the fresh checks in [REPO_MAP.md](REPO_MAP.md) for claims.
 
 | Area | Source state | Verification surface |
 |---|---|---|
-| Core loading / simulation / replay | IMPLEMENTED | `core/src/test/java/`, Core boundary and coverage tasks |
+| Core loading / simulation / replay | IMPLEMENTED | `tests/core/java/`, Core boundary and coverage tasks |
 | Core CLOTH/ROD playback -> Runtime mesh rendering | INTEGRATED in source; behavior unverified | `CoreMeshPlaybackTest`, `MeshFrameBufferTest`, `DynamicMeshIntegrationTest`; targeted client render evidence |
 | Coupled / rift / fracture V2 APIs | CODE EXISTS; regular playback integration UNKNOWN; P7 governance (2026-10-24) classifies them as standalone public branches, deliberately kept, not production playback paths | V2-specific Core tests; verify a concrete runtime path before claiming integration; maintained route/decision matrix in [REPO_MAP.md](REPO_MAP.md) core/v2 section |
 | Fluid impact splash / droplet / surface | INTEGRATED in source; visual behavior unverified | Core splash tests, Runtime droplet/surface tests, fluid client probe |
@@ -108,13 +108,13 @@ Core project version is inherited as `0.5.0`; runtime build and mod metadata use
 
 | Path | Role |
 |---|---|
-| `core/src/main/java/` | Pure Java library and CLI; canonical Core implementation |
-| `runtime/src/main/java/` | Minecraft, client UI, rendering, networking and public adapter APIs |
-| `core/src/test/`, `runtime/src/test/` | JUnit source and test resources |
-| `runtime/src/probe/` | Real-client visual, lifecycle and multiplayer probes |
-| `runtime/src/main/resources/` | Mod metadata, capabilities, VDF, templates, PNGs and translations |
-| `core/examples/`, `core/targets/`, `test-fixtures/`, `examples/` | Example/compatibility input sets and resource-pack examples |
-| `core/benchmarks/`, `tools/` | Comparison harnesses, asset generators and client launchers |
+| `src/core/java/` | Pure Java library and CLI; canonical Core implementation |
+| `src/next/java/` | Minecraft, client UI, rendering, networking and public adapter APIs |
+| `tests/core/`, `tests/next/` | JUnit source and test resources |
+| `tests/client/java/` | Real-client visual, lifecycle and multiplayer probes |
+| `src/next/resources/` | Mod metadata, capabilities, VDF, templates, PNGs and translations |
+| `tests/fixtures/core/examples/`, `core/targets/`, `tests/fixtures/`, `examples/` | Example/compatibility input sets and resource-pack examples |
+| `benchmarks/core/`, `tools/` | Comparison harnesses, asset generators and client launchers |
 | `.agents/skills/`, `AGENTS.md` | Engineering workflows; load relevant skills on demand |
 | `README.md`, `docs/guides/`, `docs/plans/`, `docs/plans/reference/` | Documentation entrypoint, authoring guides, active technical plans and reference baselines; reference location does not imply all acceptance criteria passed |
 | `.run/`, `.vscode/`, `.idea/` | IDE launch/project settings, not application domains |
@@ -374,7 +374,7 @@ is offline/no-daemon/one-worker. Runtime archives use reproducible ordering/time
 
 ## 34. Development Workflow
 
-From root: `powershell.exe -File dev.ps1 test` (logic gate, excludes JUnit tag `gl`), `testgl` (adds hardware/GL gate), `build` or `run`.
+From root: `powershell.exe -File dev.ps1 test` (logic gate, excludes JUnit tags `gl` and `benchmark`), `testgl` (adds GL correctness tests on the target GPU; timing benchmarks run separately), `build` or `run`.
 [AGENTS.md](AGENTS.md) determines the affected checks. Commands are source-verified,
 not executed here. Markdown-only work needs content/path validation, not Minecraft.
 
@@ -621,58 +621,58 @@ Check actual capabilities and report evidence separately from unknowns.
 - Method: installed Project DNA skill; compact 58-section schema, source and configuration review.
 - No build/test/client outcome is recorded by these documents; consult fresh command output before making a pass claim.
 
-[mod]: runtime/src/main/java/dev/vdfrunrender/VdfRunRenderMod.java
-[loader]: core/src/main/java/dev/archetype/vfx/core/VdfLoader.java
-[validation]: core/src/main/java/dev/archetype/vfx/core/validation/JsonValidation.java
-[instance]: core/src/main/java/dev/archetype/vfx/core/CoreEffectInstance.java
-[engine]: core/src/main/java/dev/archetype/vfx/core/playback/PlaybackEngine.java
-[mesh-playback]: core/src/main/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java
-[mesh-buffer]: core/src/main/java/dev/archetype/vfx/core/MeshFrameBuffer.java
-[dynamic-mesh-renderer]: runtime/src/main/java/dev/vdfrunrender/render/DynamicMeshRenderer.java
-[soft-body]: core/src/main/java/dev/archetype/vfx/core/SoftBodySpec.java
-[cloth-solver]: core/src/main/java/dev/archetype/vfx/core/XpbdClothSolver.java
-[branching-rod]: core/src/main/java/dev/archetype/vfx/core/v2/physics/BranchingCosseratRod.java
-[dynamic-cloth]: core/src/main/java/dev/archetype/vfx/core/v2/physics/DynamicXpbdCloth.java
-[v2-rod]: core/src/main/java/dev/archetype/vfx/core/v2/V2RodInstance.java
-[legacy-rod-solver]: core/src/main/java/dev/archetype/vfx/core/XpbdRodSolver.java
-[component-decoder]: core/src/main/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java
-[geometry-parser]: core/src/main/java/dev/archetype/vfx/core/definition/ParticleGeometryParser.java
-[cloth-spec]: core/src/main/java/dev/archetype/vfx/core/ClothSpec.java
-[rod-spec]: core/src/main/java/dev/archetype/vfx/core/RodSpec.java
-[model]: core/src/main/java/dev/archetype/vfx/core/Model.java
-[timeline]: core/src/main/java/dev/archetype/vfx/core/CorePlaybackTimeline.java
-[cli]: core/src/main/java/dev/archetype/vfx/core/CoreCli.java
-[manager]: runtime/src/main/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java
-[runtime-instance]: runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java
-[registry]: runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java
-[caps]: runtime/src/main/resources/assets/vdfrunrender/capabilities.json
-[client]: runtime/src/main/java/dev/vdfrunrender/client/VdfRunRenderClient.java
-[client-network]: runtime/src/main/java/dev/vdfrunrender/client/ClientVfxNetwork.java
-[network]: runtime/src/main/java/dev/vdfrunrender/network/VfxNetwork.java
-[payloads]: runtime/src/main/java/dev/vdfrunrender/network/VfxPayloads.java
-[server]: runtime/src/main/java/dev/vdfrunrender/api/ServerVfxPlayback.java
-[server-events]: runtime/src/main/java/dev/vdfrunrender/network/VfxServerEvents.java
-[server-command]: runtime/src/main/java/dev/vdfrunrender/network/VfxServerCommand.java
-[api]: runtime/src/main/java/dev/vdfrunrender/api/VfxPlayback.java
-[backend]: runtime/src/main/java/dev/vdfrunrender/render/BasicRenderBackend.java
-[render-types]: runtime/src/main/java/dev/vdfrunrender/render/PlaybackRenderTypes.java
-[compute]: runtime/src/main/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java
-[compute-registry]: core/src/main/java/dev/archetype/vfx/core/compute/ComputeRegistry.java
-[cpu-fallback]: core/src/main/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java
-[fluid-gather]: core/src/main/java/dev/archetype/vfx/core/compute/FluidParticleForceGatherPool.java
-[browser]: runtime/src/main/java/dev/vdfrunrender/client/VdfEffectBrowserScreen.java
-[browser-controller]: runtime/src/main/java/dev/vdfrunrender/client/VdfPlaybackBrowserController.java
-[flight-docs]: runtime/src/main/java/dev/vdfrunrender/runtime/FlightDocuments.java
-[templates]: runtime/src/main/java/dev/vdfrunrender/runtime/VisualTemplates.java
-[textures]: runtime/src/main/java/dev/vdfrunrender/runtime/TextureResources.java
-[profiler]: runtime/src/main/java/dev/vdfrunrender/diagnostics/VfxProfiler.java
-[gpu-timer]: runtime/src/main/java/dev/vdfrunrender/render/GpuFrameTimer.java
+[mod]: src/next/java/dev/vdfrunrender/VdfRunRenderMod.java
+[loader]: src/core/java/dev/archetype/vfx/core/VdfLoader.java
+[validation]: src/core/java/dev/archetype/vfx/core/validation/JsonValidation.java
+[instance]: src/core/java/dev/archetype/vfx/core/CoreEffectInstance.java
+[engine]: src/core/java/dev/archetype/vfx/core/playback/PlaybackEngine.java
+[mesh-playback]: src/core/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java
+[mesh-buffer]: src/core/java/dev/archetype/vfx/core/MeshFrameBuffer.java
+[dynamic-mesh-renderer]: src/next/java/dev/vdfrunrender/render/DynamicMeshRenderer.java
+[soft-body]: src/core/java/dev/archetype/vfx/core/SoftBodySpec.java
+[cloth-solver]: src/core/java/dev/archetype/vfx/core/XpbdClothSolver.java
+[branching-rod]: src/core/java/dev/archetype/vfx/core/v2/physics/BranchingCosseratRod.java
+[dynamic-cloth]: src/core/java/dev/archetype/vfx/core/v2/physics/DynamicXpbdCloth.java
+[v2-rod]: src/core/java/dev/archetype/vfx/core/v2/V2RodInstance.java
+[legacy-rod-solver]: src/core/java/dev/archetype/vfx/core/XpbdRodSolver.java
+[component-decoder]: src/core/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java
+[geometry-parser]: src/core/java/dev/archetype/vfx/core/definition/ParticleGeometryParser.java
+[cloth-spec]: src/core/java/dev/archetype/vfx/core/ClothSpec.java
+[rod-spec]: src/core/java/dev/archetype/vfx/core/RodSpec.java
+[model]: src/core/java/dev/archetype/vfx/core/Model.java
+[timeline]: src/core/java/dev/archetype/vfx/core/CorePlaybackTimeline.java
+[cli]: src/core/java/dev/archetype/vfx/core/CoreCli.java
+[manager]: src/next/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java
+[runtime-instance]: src/next/java/dev/vdfrunrender/runtime/VdfInstance.java
+[registry]: src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java
+[caps]: src/next/resources/assets/vdfrunrender/capabilities.json
+[client]: src/next/java/dev/vdfrunrender/client/VdfRunRenderClient.java
+[client-network]: src/next/java/dev/vdfrunrender/client/ClientVfxNetwork.java
+[network]: src/next/java/dev/vdfrunrender/network/VfxNetwork.java
+[payloads]: src/next/java/dev/vdfrunrender/network/VfxPayloads.java
+[server]: src/next/java/dev/vdfrunrender/api/ServerVfxPlayback.java
+[server-events]: src/next/java/dev/vdfrunrender/network/VfxServerEvents.java
+[server-command]: src/next/java/dev/vdfrunrender/network/VfxServerCommand.java
+[api]: src/next/java/dev/vdfrunrender/api/VfxPlayback.java
+[backend]: src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java
+[render-types]: src/next/java/dev/vdfrunrender/render/PlaybackRenderTypes.java
+[compute]: src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java
+[compute-registry]: src/core/java/dev/archetype/vfx/core/compute/ComputeRegistry.java
+[cpu-fallback]: src/core/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java
+[fluid-gather]: src/core/java/dev/archetype/vfx/core/compute/FluidParticleForceGatherPool.java
+[browser]: src/next/java/dev/vdfrunrender/client/VdfEffectBrowserScreen.java
+[browser-controller]: src/next/java/dev/vdfrunrender/client/VdfPlaybackBrowserController.java
+[flight-docs]: src/next/java/dev/vdfrunrender/runtime/FlightDocuments.java
+[templates]: src/next/java/dev/vdfrunrender/runtime/VisualTemplates.java
+[textures]: src/next/java/dev/vdfrunrender/runtime/TextureResources.java
+[profiler]: src/next/java/dev/vdfrunrender/diagnostics/VfxProfiler.java
+[gpu-timer]: src/next/java/dev/vdfrunrender/render/GpuFrameTimer.java
 [properties]: gradle.properties
 [core-build]: core/build.gradle
 [runtime-build]: runtime/build.gradle
 [wrapper]: gradle/wrapper/gradle-wrapper.properties
 [dev]: dev.ps1
-[mod-toml]: runtime/src/main/resources/META-INF/neoforge.mods.toml
+[mod-toml]: src/next/resources/META-INF/neoforge.mods.toml
 [ts-package]: core/package.json
 [ts-config]: core/tsconfig.json
 [quality]: .agents/skills/runrender-quality/SKILL.md

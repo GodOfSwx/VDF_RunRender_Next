@@ -3,6 +3,11 @@
 Java 21 / Minecraft 1.21.1 / NeoForge 21.1.244. Core sở hữu mô phỏng và replay;
 Runtime tích hợp Minecraft, resource, UI và rendering bằng shader vanilla.
 
+Source ứng dụng nằm trong `src/core/java`, `src/next/java` và
+`src/next/resources`. Unit tests nằm trong `tests/core`/`tests/next`, client
+probes trong `tests/client`; benchmark thực thi riêng ở `benchmarks/core` và
+`benchmarks/next`. `core/` và `runtime/` vẫn là hai Gradle project.
+
 ## Bắt đầu đọc
 
 | Tài liệu | Vai trò |
@@ -50,8 +55,12 @@ powershell.exe -File dev.ps1 build
 powershell.exe -File dev.ps1 test
 ```
 
-`test` là logic gate; `testgl` dành cho hardware/GL. Xem AGENTS trước khi chạy
-client hoặc probe. Giữ nguyên worlds và server list của môi trường đang dùng.
+`test` là logic gate; `testgl` chỉ chạy GL correctness, loại tag `benchmark`.
+`powershell.exe -File dev.ps1 benchmark` chạy benchmark Runtime một cách tường
+minh; không được gọi ngầm từ hai gate trên. `dev.ps1 core` và IntelliJ “Core
+Logic Tests” đều chạy `:core:check` (unit, boundary, coverage và allocation).
+Xem AGENTS trước khi chạy client hoặc probe. Giữ nguyên worlds và server list
+của môi trường đang dùng.
 
 Tài liệu trong `.agents/skills/` thuộc các skill, được giữ cùng package của
 chúng. `.tmp/` chứa backup, handoff và bằng chứng tạm; đã nằm trong `.gitignore`

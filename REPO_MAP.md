@@ -29,47 +29,47 @@ not every method or a complete public API listing.
 
 | Gateway | Symbol / ownership | Line hint |
 |---|---|---:|
-| [Model](core/src/main/java/dev/archetype/vfx/core/Model.java) | `Definition`, `Component`, `Phase`, `Snapshot`; neutral typed contracts | 11 |
-| [VdfLoader](core/src/main/java/dev/archetype/vfx/core/VdfLoader.java) | `load`, `loadPermissive`, `bind`; public loading facade | 10 |
-| [DefinitionLoader](core/src/main/java/dev/archetype/vfx/core/definition/DefinitionLoader.java) | Internal loading gateway; typed definition decoders | 10 |
-| [AuthoringPipeline](core/src/main/java/dev/archetype/vfx/core/authoring/AuthoringPipeline.java) | Lower compact gameplay/Quick/control/path inputs | 10 |
-| [JsonValidation](core/src/main/java/dev/archetype/vfx/core/validation/JsonValidation.java) | `parse`, `read`; strict JSON primitives and limits | 13 |
-| [CoreCompiler](core/src/main/java/dev/archetype/vfx/core/CoreCompiler.java) | `loadCapabilities`, `analyze`, `toIrJson`; target/IR negotiation | 9 |
-| [CoreEffectInstance](core/src/main/java/dev/archetype/vfx/core/CoreEffectInstance.java) | `advance`, `update`, `snapshotInto`, `checkpoint`, `restore`; stable facade | 8 |
-| [PlaybackEngine](core/src/main/java/dev/archetype/vfx/core/playback/PlaybackEngine.java) | Authoritative playback coordinator and owned helper graph | 11 |
-| [CorePhaseMachine](core/src/main/java/dev/archetype/vfx/core/playback/CorePhaseMachine.java) | Clock/phase/component boundaries, emission and particle scheduling | 12 |
-| [CoreParticleMotion](core/src/main/java/dev/archetype/vfx/core/playback/CoreParticleMotion.java) | `integrateForceParticlesTo`; ordinary particle force integration | 11 |
-| [CoreFluidSimulation](core/src/main/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java) | `advance`; fluid stepping per authored component | 12 |
-| [CoreMeshPlayback](core/src/main/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java) | Core playback owner for authored CLOTH/ROD components; V2 facades -> mesh snapshots | 24 |
-| [VolumeSupport](core/src/main/java/dev/archetype/vfx/core/VolumeSupport.java) / [VolumeDensity](core/src/main/java/dev/archetype/vfx/core/VolumeDensity.java) / [VolumeOptics](core/src/main/java/dev/archetype/vfx/core/VolumeOptics.java) | Platform-neutral volume support intersections, density sampling and optical integration | — |
-| [MeshFrameBuffer](core/src/main/java/dev/archetype/vfx/core/MeshFrameBuffer.java) | Caller-owned dynamic mesh snapshot layout and capacity bounds | 9 |
-| [CorePlaybackTimeline](core/src/main/java/dev/archetype/vfx/core/CorePlaybackTimeline.java) | `advance`, `seek`; bounded checkpoints and ordered input journal | 13 |
-| [CoreFrameInterpolator](core/src/main/java/dev/archetype/vfx/core/CoreFrameInterpolator.java) | Reusable component presentation interpolation | 9 |
-| [ComputeRegistry](core/src/main/java/dev/archetype/vfx/core/compute/ComputeRegistry.java) | `register`, `stepFluid`; staged commit, CPU default/recovery | 13 |
-| [CpuFallbackComputeBackend](core/src/main/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java) / [FluidParticleForceGatherPool](core/src/main/java/dev/archetype/vfx/core/compute/FluidParticleForceGatherPool.java) | Conservative WCSPH pass bounds; synchronous force gathering with scalar float order and staged results | 17 / 7 |
-| [V2ClothInstance](core/src/main/java/dev/archetype/vfx/core/v2/V2ClothInstance.java) | V2 cloth facade called by `CoreMeshPlayback`; see the mesh snapshot/render bridge | 18 |
-| [FluidImpactSplash](core/src/main/java/dev/archetype/vfx/core/playback/FluidImpactSplash.java) | Core deterministic fluid collision response helper | 6 |
-| [AirTunnelSpec](core/src/main/java/dev/archetype/vfx/core/AirTunnelSpec.java) / [GroundCompressionSpec](core/src/main/java/dev/archetype/vfx/core/GroundCompressionSpec.java) | Typed Core settings consumed by Runtime playback/presentation adapters | 8 / 6 |
-| [VdfRunRenderMod](runtime/src/main/java/dev/vdfrunrender/VdfRunRenderMod.java) | Common mod registration; payload bus listener | 6 |
-| [VdfRunRenderClient](runtime/src/main/java/dev/vdfrunrender/client/VdfRunRenderClient.java) | Client setup, post-tick, AFTER_LEVEL render, GUI Post and cleanup | 13 |
-| [VdfDefinitionRegistry](runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | `prepare`, `validate`, `apply`; resources, capability gate, last-valid retention | 10 |
-| [VdfRuntimeManager](runtime/src/main/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java) | Local active ownership, capacities, play variants and external-clock exclusion | 9 |
-| [VdfInstance](runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java) | `tick`, `prepareRender`, `isFinished`; Core bridge, buffers and tails | 18 |
-| [BasicRenderBackend](runtime/src/main/java/dev/vdfrunrender/render/BasicRenderBackend.java) | `render`, `renderPrepared`; selection/interpolation/submission/flush | 15 |
-| [VolumeRenderPipeline](runtime/src/main/java/dev/vdfrunrender/render/VolumeRenderPipeline.java) / [VolumeSliceInput](runtime/src/main/java/dev/vdfrunrender/render/VolumeSliceInput.java) / [VolumeSliceBatch](runtime/src/main/java/dev/vdfrunrender/render/VolumeSliceBatch.java) / [VolumeSlicePayload](runtime/src/main/java/dev/vdfrunrender/render/VolumeSlicePayload.java) / [VolumeSliceGlPass](runtime/src/main/java/dev/vdfrunrender/render/VolumeSliceGlPass.java) | Backend-owned volume bridge: scalar snapshots, bounded CPU preparation, vanilla position/color pass; gated by [VolumeSubsetPolicy](runtime/src/main/java/dev/vdfrunrender/render/VolumeSubsetPolicy.java), [RenderQuality](runtime/src/main/java/dev/vdfrunrender/render/RenderQuality.java), [RenderBounds](runtime/src/main/java/dev/vdfrunrender/render/RenderBounds.java), [VdfDefinitionRegistry](runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) and shipped [capabilities.json](runtime/src/main/resources/assets/vdfrunrender/capabilities.json) | — |
-| [DynamicMeshRenderer](runtime/src/main/java/dev/vdfrunrender/render/DynamicMeshRenderer.java) | Interpolates and submits cloth/rod mesh snapshots from `VdfInstance` | 23 |
-| [FluidDroplet](runtime/src/main/java/dev/vdfrunrender/runtime/FluidDroplet.java) / [FluidSurfacePresentation](runtime/src/main/java/dev/vdfrunrender/render/FluidSurfacePresentation.java) | Sphere-fluid admission and surface presentation | 6 / 12 |
-| [PlaybackRenderTypes](runtime/src/main/java/dev/vdfrunrender/render/PlaybackRenderTypes.java) | Vanilla visual shaders and draw-state construction | 11 |
-| [Gl43ComputeBackend](runtime/src/main/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | GL simulation kernels, SSBO/barrier/state/cleanup and fallback | 28 |
-| [VdfEffectBrowserScreen](runtime/src/main/java/dev/vdfrunrender/client/VdfEffectBrowserScreen.java) | Browser panels, interactive controls and GUI entry | 18 |
-| [VdfPlaybackBrowserController](runtime/src/main/java/dev/vdfrunrender/client/VdfPlaybackBrowserController.java) | Search/preview/repeat/placement/trajectory controller | 7 |
-| [VfxPlayback](runtime/src/main/java/dev/vdfrunrender/api/VfxPlayback.java) | Client owner-thread Java API | 5 |
-| [ServerVfxPlayback](runtime/src/main/java/dev/vdfrunrender/api/ServerVfxPlayback.java) | `play`, `playMoving`, `playAttached`, controls; start at gameTime + 2 | 16 |
-| [VfxPayloads](runtime/src/main/java/dev/vdfrunrender/network/VfxPayloads.java) | `Start`, `Stop`, `Control`; wire codecs and limits | 13 |
-| [SyncServerState](runtime/src/main/java/dev/vdfrunrender/network/SyncServerState.java) | Dimension audience, timeline snapshots, expiry and deliveries | 8 |
-| [SyncClientScene](runtime/src/main/java/dev/vdfrunrender/network/SyncClientScene.java) | Replay/catch-up, visibility gating, control validation and retirement | 8 |
-| [ClientVfxNetwork](runtime/src/main/java/dev/vdfrunrender/client/ClientVfxNetwork.java) | Physical-client network adapter; external-clock instance factory | 12 |
-| [VfxProfiler](runtime/src/main/java/dev/vdfrunrender/diagnostics/VfxProfiler.java) | CPU stage windows, populations/vertices/flush and compute counters | 6 |
+| [Model](src/core/java/dev/archetype/vfx/core/Model.java) | `Definition`, `Component`, `Phase`, `Snapshot`; neutral typed contracts | 11 |
+| [VdfLoader](src/core/java/dev/archetype/vfx/core/VdfLoader.java) | `load`, `loadPermissive`, `bind`; public loading facade | 10 |
+| [DefinitionLoader](src/core/java/dev/archetype/vfx/core/definition/DefinitionLoader.java) | Internal loading gateway; typed definition decoders | 10 |
+| [AuthoringPipeline](src/core/java/dev/archetype/vfx/core/authoring/AuthoringPipeline.java) | Lower compact gameplay/Quick/control/path inputs | 10 |
+| [JsonValidation](src/core/java/dev/archetype/vfx/core/validation/JsonValidation.java) | `parse`, `read`; strict JSON primitives and limits | 13 |
+| [CoreCompiler](src/core/java/dev/archetype/vfx/core/CoreCompiler.java) | `loadCapabilities`, `analyze`, `toIrJson`; target/IR negotiation | 9 |
+| [CoreEffectInstance](src/core/java/dev/archetype/vfx/core/CoreEffectInstance.java) | `advance`, `update`, `snapshotInto`, `checkpoint`, `restore`; stable facade | 8 |
+| [PlaybackEngine](src/core/java/dev/archetype/vfx/core/playback/PlaybackEngine.java) | Authoritative playback coordinator and owned helper graph | 11 |
+| [CorePhaseMachine](src/core/java/dev/archetype/vfx/core/playback/CorePhaseMachine.java) | Clock/phase/component boundaries, emission and particle scheduling | 12 |
+| [CoreParticleMotion](src/core/java/dev/archetype/vfx/core/playback/CoreParticleMotion.java) | `integrateForceParticlesTo`; ordinary particle force integration | 11 |
+| [CoreFluidSimulation](src/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java) | `advance`; fluid stepping per authored component | 12 |
+| [CoreMeshPlayback](src/core/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java) | Core playback owner for authored CLOTH/ROD components; V2 facades -> mesh snapshots | 24 |
+| [VolumeSupport](src/core/java/dev/archetype/vfx/core/VolumeSupport.java) / [VolumeDensity](src/core/java/dev/archetype/vfx/core/VolumeDensity.java) / [VolumeOptics](src/core/java/dev/archetype/vfx/core/VolumeOptics.java) | Platform-neutral volume support intersections, density sampling and optical integration | — |
+| [MeshFrameBuffer](src/core/java/dev/archetype/vfx/core/MeshFrameBuffer.java) | Caller-owned dynamic mesh snapshot layout and capacity bounds | 9 |
+| [CorePlaybackTimeline](src/core/java/dev/archetype/vfx/core/CorePlaybackTimeline.java) | `advance`, `seek`; bounded checkpoints and ordered input journal | 13 |
+| [CoreFrameInterpolator](src/core/java/dev/archetype/vfx/core/CoreFrameInterpolator.java) | Reusable component presentation interpolation | 9 |
+| [ComputeRegistry](src/core/java/dev/archetype/vfx/core/compute/ComputeRegistry.java) | `register`, `stepFluid`; staged commit, CPU default/recovery | 13 |
+| [CpuFallbackComputeBackend](src/core/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java) / [FluidParticleForceGatherPool](src/core/java/dev/archetype/vfx/core/compute/FluidParticleForceGatherPool.java) | Conservative WCSPH pass bounds; synchronous force gathering with scalar float order and staged results | 17 / 7 |
+| [V2ClothInstance](src/core/java/dev/archetype/vfx/core/v2/V2ClothInstance.java) | V2 cloth facade called by `CoreMeshPlayback`; see the mesh snapshot/render bridge | 18 |
+| [FluidImpactSplash](src/core/java/dev/archetype/vfx/core/playback/FluidImpactSplash.java) | Core deterministic fluid collision response helper | 6 |
+| [AirTunnelSpec](src/core/java/dev/archetype/vfx/core/AirTunnelSpec.java) / [GroundCompressionSpec](src/core/java/dev/archetype/vfx/core/GroundCompressionSpec.java) | Typed Core settings consumed by Runtime playback/presentation adapters | 8 / 6 |
+| [VdfRunRenderMod](src/next/java/dev/vdfrunrender/VdfRunRenderMod.java) | Common mod registration; payload bus listener | 6 |
+| [VdfRunRenderClient](src/next/java/dev/vdfrunrender/client/VdfRunRenderClient.java) | Client setup, post-tick, AFTER_LEVEL render, GUI Post and cleanup | 13 |
+| [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | `prepare`, `validate`, `apply`; resources, capability gate, last-valid retention | 10 |
+| [VdfRuntimeManager](src/next/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java) | Local active ownership, capacities, play variants and external-clock exclusion | 9 |
+| [VdfInstance](src/next/java/dev/vdfrunrender/runtime/VdfInstance.java) | `tick`, `prepareRender`, `isFinished`; Core bridge, buffers and tails | 18 |
+| [BasicRenderBackend](src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java) | `render`, `renderPrepared`; selection/interpolation/submission/flush | 15 |
+| [VolumeRenderPipeline](src/next/java/dev/vdfrunrender/render/VolumeRenderPipeline.java) / [VolumeSliceInput](src/next/java/dev/vdfrunrender/render/VolumeSliceInput.java) / [VolumeSliceBatch](src/next/java/dev/vdfrunrender/render/VolumeSliceBatch.java) / [VolumeSlicePayload](src/next/java/dev/vdfrunrender/render/VolumeSlicePayload.java) / [VolumeSliceGlPass](src/next/java/dev/vdfrunrender/render/VolumeSliceGlPass.java) | Backend-owned volume bridge: scalar snapshots, bounded CPU preparation, vanilla position/color pass; gated by [VolumeSubsetPolicy](src/next/java/dev/vdfrunrender/render/VolumeSubsetPolicy.java), [RenderQuality](src/next/java/dev/vdfrunrender/render/RenderQuality.java), [RenderBounds](src/next/java/dev/vdfrunrender/render/RenderBounds.java), [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) and shipped [capabilities.json](src/next/resources/assets/vdfrunrender/capabilities.json) | — |
+| [DynamicMeshRenderer](src/next/java/dev/vdfrunrender/render/DynamicMeshRenderer.java) | Interpolates and submits cloth/rod mesh snapshots from `VdfInstance` | 23 |
+| [FluidDroplet](src/next/java/dev/vdfrunrender/runtime/FluidDroplet.java) / [FluidSurfacePresentation](src/next/java/dev/vdfrunrender/render/FluidSurfacePresentation.java) | Sphere-fluid admission and surface presentation | 6 / 12 |
+| [PlaybackRenderTypes](src/next/java/dev/vdfrunrender/render/PlaybackRenderTypes.java) | Vanilla visual shaders and draw-state construction | 11 |
+| [Gl43ComputeBackend](src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | GL simulation kernels, SSBO/barrier/state/cleanup and fallback | 28 |
+| [VdfEffectBrowserScreen](src/next/java/dev/vdfrunrender/client/VdfEffectBrowserScreen.java) | Browser panels, interactive controls and GUI entry | 18 |
+| [VdfPlaybackBrowserController](src/next/java/dev/vdfrunrender/client/VdfPlaybackBrowserController.java) | Search/preview/repeat/placement/trajectory controller | 7 |
+| [VfxPlayback](src/next/java/dev/vdfrunrender/api/VfxPlayback.java) | Client owner-thread Java API | 5 |
+| [ServerVfxPlayback](src/next/java/dev/vdfrunrender/api/ServerVfxPlayback.java) | `play`, `playMoving`, `playAttached`, controls; start at gameTime + 2 | 16 |
+| [VfxPayloads](src/next/java/dev/vdfrunrender/network/VfxPayloads.java) | `Start`, `Stop`, `Control`; wire codecs and limits | 13 |
+| [SyncServerState](src/next/java/dev/vdfrunrender/network/SyncServerState.java) | Dimension audience, timeline snapshots, expiry and deliveries | 8 |
+| [SyncClientScene](src/next/java/dev/vdfrunrender/network/SyncClientScene.java) | Replay/catch-up, visibility gating, control validation and retirement | 8 |
+| [ClientVfxNetwork](src/next/java/dev/vdfrunrender/client/ClientVfxNetwork.java) | Physical-client network adapter; external-clock instance factory | 12 |
+| [VfxProfiler](src/next/java/dev/vdfrunrender/diagnostics/VfxProfiler.java) | CPU stage windows, populations/vertices/flush and compute counters | 6 |
 
 ## Task -> first source -> focused verification
 
@@ -81,25 +81,25 @@ substitute for affected client behavior.
 
 | Change | Read first | Existing focused tests |
 |---|---|---|
-| Schema/authoring/parameters | [VdfLoader](core/src/main/java/dev/archetype/vfx/core/VdfLoader.java), [Model](core/src/main/java/dev/archetype/vfx/core/Model.java), [AuthoringPipeline](core/src/main/java/dev/archetype/vfx/core/authoring/AuthoringPipeline.java), [CoreCompiler](core/src/main/java/dev/archetype/vfx/core/CoreCompiler.java) | [GameplayVdfAuthoringTest](core/src/test/java/dev/archetype/vfx/core/GameplayVdfAuthoringTest.java), [DynamicParameterTest](core/src/test/java/dev/archetype/vfx/core/DynamicParameterTest.java), [SdfOperatorCapabilityTest](core/src/test/java/dev/archetype/vfx/core/SdfOperatorCapabilityTest.java) |
-| Phase/lifecycle/checkpoint/seek | [CoreEffectInstance](core/src/main/java/dev/archetype/vfx/core/CoreEffectInstance.java), [PlaybackEngine](core/src/main/java/dev/archetype/vfx/core/playback/PlaybackEngine.java), [CorePlaybackTimeline](core/src/main/java/dev/archetype/vfx/core/CorePlaybackTimeline.java) | [LifecycleAndContractTest](core/src/test/java/dev/archetype/vfx/core/LifecycleAndContractTest.java), [CorePlaybackTimelineTest](core/src/test/java/dev/archetype/vfx/core/CorePlaybackTimelineTest.java), [CheckpointDeltaTest](core/src/test/java/dev/archetype/vfx/core/CheckpointDeltaTest.java) |
-| CLOTH/ROD Core playback, checkpoint and Runtime mesh bridge | [CoreMeshPlayback](core/src/main/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java), [MeshFrameBuffer](core/src/main/java/dev/archetype/vfx/core/MeshFrameBuffer.java), [VdfInstance](runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java), [DynamicMeshRenderer](runtime/src/main/java/dev/vdfrunrender/render/DynamicMeshRenderer.java), [BasicRenderBackend](runtime/src/main/java/dev/vdfrunrender/render/BasicRenderBackend.java) | [CoreMeshPlaybackTest](core/src/test/java/dev/archetype/vfx/core/playback/CoreMeshPlaybackTest.java), [MeshFrameBufferTest](core/src/test/java/dev/archetype/vfx/core/MeshFrameBufferTest.java), [DynamicMeshPresentationTest](core/src/test/java/dev/archetype/vfx/core/v2/DynamicMeshPresentationTest.java), [DynamicMeshIntegrationTest](runtime/src/test/java/dev/vdfrunrender/render/DynamicMeshIntegrationTest.java) |
-| Particles/forces/trails | [CoreParticleMotion](core/src/main/java/dev/archetype/vfx/core/playback/CoreParticleMotion.java), [CoreParticleLifecycle](core/src/main/java/dev/archetype/vfx/core/playback/CoreParticleLifecycle.java), [CoreParticleTrails](core/src/main/java/dev/archetype/vfx/core/playback/CoreParticleTrails.java) | [ParticleSimulationTest](core/src/test/java/dev/archetype/vfx/core/ParticleSimulationTest.java), [ParticleDynamicsBackendTest](core/src/test/java/dev/archetype/vfx/core/ParticleDynamicsBackendTest.java), [ParticleTrailTest](core/src/test/java/dev/archetype/vfx/core/ParticleTrailTest.java) |
-| Fluid/compute ownership | [CoreFluidSimulation](core/src/main/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java), [ComputeRegistry](core/src/main/java/dev/archetype/vfx/core/compute/ComputeRegistry.java), [Gl43ComputeBackend](runtime/src/main/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | [CoreFluidSimulationTest](core/src/test/java/dev/archetype/vfx/core/playback/CoreFluidSimulationTest.java), [FluidConsistencyRegressionTest](core/src/test/java/dev/archetype/vfx/core/playback/FluidConsistencyRegressionTest.java), [FluidLifecycleIntegrationTest](runtime/src/test/java/dev/vdfrunrender/render/compute/FluidLifecycleIntegrationTest.java) |
-| Compute commit/fallback/barriers | [ComputeRegistry](core/src/main/java/dev/archetype/vfx/core/compute/ComputeRegistry.java), [ParticleComputeLayout](core/src/main/java/dev/archetype/vfx/core/compute/ParticleComputeLayout.java), [FluidComputeLayout](core/src/main/java/dev/archetype/vfx/core/compute/FluidComputeLayout.java), [Gl43ComputeBackend](runtime/src/main/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | [ComputeRecoveryRegressionTest](core/src/test/java/dev/archetype/vfx/core/compute/ComputeRecoveryRegressionTest.java), [ComputeBoundaryAndBarrierTest](core/src/test/java/dev/archetype/vfx/core/compute/ComputeBoundaryAndBarrierTest.java), [ComputePlaybackWiringTest](runtime/src/test/java/dev/vdfrunrender/render/compute/ComputePlaybackWiringTest.java) |
-| Spline/path/surface | [SplineSampling](core/src/main/java/dev/archetype/vfx/core/SplineSampling.java), [SplineGraphTopology](core/src/main/java/dev/archetype/vfx/core/SplineGraphTopology.java), [GeometrySurfaceSpawnSampler](core/src/main/java/dev/archetype/vfx/core/GeometrySurfaceSpawnSampler.java) | [SplineGraphParticleFlowTest](core/src/test/java/dev/archetype/vfx/core/SplineGraphParticleFlowTest.java), [SplineMeshSurfaceSpawnTest](core/src/test/java/dev/archetype/vfx/core/SplineMeshSurfaceSpawnTest.java), [AdaptiveSplineSamplingTest](core/src/test/java/dev/archetype/vfx/core/AdaptiveSplineSamplingTest.java) |
-| Core V2 standalone cloth/rod/coupling/topology/collision | [V2ClothInstance](core/src/main/java/dev/archetype/vfx/core/v2/V2ClothInstance.java), [V2RodInstance](core/src/main/java/dev/archetype/vfx/core/v2/V2RodInstance.java), [V2CoupledClothRodInstance](core/src/main/java/dev/archetype/vfx/core/v2/V2CoupledClothRodInstance.java), [ContinuousCapsuleQuery](core/src/main/java/dev/archetype/vfx/core/v2/collision/ContinuousCapsuleQuery.java) | [V2ClothInstanceAndCouplerTest](core/src/test/java/dev/archetype/vfx/core/v2/V2ClothInstanceAndCouplerTest.java), [V2RodInstanceTest](core/src/test/java/dev/archetype/vfx/core/v2/V2RodInstanceTest.java), [ContinuousCollisionTest](core/src/test/java/dev/archetype/vfx/core/v2/ContinuousCollisionTest.java) |
-| Fluid impact splash / sphere droplets / surface | [FluidImpactSplashSpec](core/src/main/java/dev/archetype/vfx/core/FluidImpactSplashSpec.java), [FluidImpactSplash](core/src/main/java/dev/archetype/vfx/core/playback/FluidImpactSplash.java), [FluidDroplet](runtime/src/main/java/dev/vdfrunrender/runtime/FluidDroplet.java), [FluidSurfacePresentation](runtime/src/main/java/dev/vdfrunrender/render/FluidSurfacePresentation.java) | [FluidImpactSplashTest](core/src/test/java/dev/archetype/vfx/core/playback/FluidImpactSplashTest.java), [FluidImpactSplashContractTest](core/src/test/java/dev/archetype/vfx/core/playback/FluidImpactSplashContractTest.java), [FluidDropletAssetsTest](runtime/src/test/java/dev/vdfrunrender/runtime/FluidDropletAssetsTest.java), [FluidSurfaceQualityTest](runtime/src/test/java/dev/vdfrunrender/render/FluidSurfaceQualityTest.java), [FluidSurfaceSplashTest](runtime/src/test/java/dev/vdfrunrender/runtime/FluidSurfaceSplashTest.java) |
-| Resources/templates/textures | [VdfDefinitionRegistry](runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java), [FlightDocuments](runtime/src/main/java/dev/vdfrunrender/runtime/FlightDocuments.java), [VisualTemplates](runtime/src/main/java/dev/vdfrunrender/runtime/VisualTemplates.java), [TextureResources](runtime/src/main/java/dev/vdfrunrender/runtime/TextureResources.java) | [SharedFlightTest](runtime/src/test/java/dev/vdfrunrender/runtime/SharedFlightTest.java), [VisualInheritanceTest](runtime/src/test/java/dev/vdfrunrender/runtime/VisualInheritanceTest.java), [TextureDefinitionTest](runtime/src/test/java/dev/vdfrunrender/runtime/TextureDefinitionTest.java) |
-| VDF file-to-ID parity and reload retention | [FlightDocuments](runtime/src/main/java/dev/vdfrunrender/runtime/FlightDocuments.java), [VdfDefinitionRegistry](runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | [VdfResourceMappingTest](runtime/src/test/java/dev/vdfrunrender/runtime/VdfResourceMappingTest.java) |
-| Render selection/geometry/materials | [BasicRenderBackend](runtime/src/main/java/dev/vdfrunrender/render/BasicRenderBackend.java), [RenderVisibility](runtime/src/main/java/dev/vdfrunrender/render/RenderVisibility.java), [PlaybackRenderTypes](runtime/src/main/java/dev/vdfrunrender/render/PlaybackRenderTypes.java), [FlipbookFrames](runtime/src/main/java/dev/vdfrunrender/render/FlipbookFrames.java) | [RenderVisibilityTest](runtime/src/test/java/dev/vdfrunrender/render/RenderVisibilityTest.java), [TexturedBillboardTest](runtime/src/test/java/dev/vdfrunrender/render/TexturedBillboardTest.java), [FlipbookPlaybackTest](runtime/src/test/java/dev/vdfrunrender/render/FlipbookPlaybackTest.java) |
-| Volume Field S1 CPU/GL path and normal admission | [VolumeSupport](core/src/main/java/dev/archetype/vfx/core/VolumeSupport.java), [VolumeDensity](core/src/main/java/dev/archetype/vfx/core/VolumeDensity.java), [VolumeOptics](core/src/main/java/dev/archetype/vfx/core/VolumeOptics.java), [VolumeRenderPipeline](runtime/src/main/java/dev/vdfrunrender/render/VolumeRenderPipeline.java), [VolumeSubsetPolicy](runtime/src/main/java/dev/vdfrunrender/render/VolumeSubsetPolicy.java), [VolumeSliceBatch](runtime/src/main/java/dev/vdfrunrender/render/VolumeSliceBatch.java), [VolumeSlicePayload](runtime/src/main/java/dev/vdfrunrender/render/VolumeSlicePayload.java), [VolumeSliceGlPass](runtime/src/main/java/dev/vdfrunrender/render/VolumeSliceGlPass.java), [VdfDefinitionRegistry](runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | [VolumeSupportTest](core/src/test/java/dev/archetype/vfx/core/VolumeSupportTest.java), [VolumeDensityTest](core/src/test/java/dev/archetype/vfx/core/VolumeDensityTest.java), [VolumeOpticsTest](core/src/test/java/dev/archetype/vfx/core/VolumeOpticsTest.java), [VolumeIntegrationRegressionTest](runtime/src/test/java/dev/vdfrunrender/render/VolumeIntegrationRegressionTest.java), [VolumeSubsetPolicyTest](runtime/src/test/java/dev/vdfrunrender/render/VolumeSubsetPolicyTest.java), [VolumeSliceBatchTest](runtime/src/test/java/dev/vdfrunrender/render/VolumeSliceBatchTest.java), [VolumeSlicePayloadTest](runtime/src/test/java/dev/vdfrunrender/render/VolumeSlicePayloadTest.java), [VolumeSliceGlPassTest](runtime/src/test/java/dev/vdfrunrender/render/VolumeSliceGlPassTest.java), [RuntimeGeometrySupportTest](runtime/src/test/java/dev/vdfrunrender/runtime/RuntimeGeometrySupportTest.java) |
-| Basic geometry dimensions/topology/cache | [BasicGeometryTopology](runtime/src/main/java/dev/vdfrunrender/render/BasicGeometryTopology.java), [BasicGeometryRenderer](runtime/src/main/java/dev/vdfrunrender/render/BasicGeometryRenderer.java), [ParametricBasicMesh](runtime/src/main/java/dev/vdfrunrender/render/ParametricBasicMesh.java), [ParametricBasicMeshCache](runtime/src/main/java/dev/vdfrunrender/render/ParametricBasicMeshCache.java) | [BasicGeometryContractTest](runtime/src/test/java/dev/vdfrunrender/render/BasicGeometryContractTest.java), [BasicGeometryIntegrationRegressionTest](runtime/src/test/java/dev/vdfrunrender/render/BasicGeometryIntegrationRegressionTest.java), [BasicMeshPortTest](runtime/src/test/java/dev/vdfrunrender/render/BasicMeshPortTest.java), [ParametricBasicMeshTest](runtime/src/test/java/dev/vdfrunrender/render/ParametricBasicMeshTest.java), [verifier tests](tools/tests/test_basic_geometry_probe.py) |
-| Basic geometry bounds/culling and manager-to-emitter path | [RenderBounds](runtime/src/main/java/dev/vdfrunrender/render/RenderBounds.java), [RenderVisibility](runtime/src/main/java/dev/vdfrunrender/render/RenderVisibility.java), [RenderQuality](runtime/src/main/java/dev/vdfrunrender/render/RenderQuality.java), [VdfRuntimeManager](runtime/src/main/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java) | [BasicGeometryBoundsTest](runtime/src/test/java/dev/vdfrunrender/render/BasicGeometryBoundsTest.java), [BasicGeometryPipelineTest](runtime/src/test/java/dev/vdfrunrender/render/BasicGeometryPipelineTest.java), [RuntimeGeometrySupportTest](runtime/src/test/java/dev/vdfrunrender/runtime/RuntimeGeometrySupportTest.java) |
-| Attachments/collision/placement | [VdfInstance](runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java), [AttachmentMotion](runtime/src/main/java/dev/vdfrunrender/runtime/AttachmentMotion.java), [MinecraftParticleCollisions](runtime/src/main/java/dev/vdfrunrender/client/MinecraftParticleCollisions.java) | [AttachmentMotionTest](runtime/src/test/java/dev/vdfrunrender/runtime/AttachmentMotionTest.java), [CoreCollisionSamplingTest](core/src/test/java/dev/archetype/vfx/core/CoreCollisionSamplingTest.java), [RigidAttachmentTest](runtime/src/test/java/dev/vdfrunrender/runtime/RigidAttachmentTest.java) |
-| Server/wire/replay/controls | [ServerVfxPlayback](runtime/src/main/java/dev/vdfrunrender/api/ServerVfxPlayback.java), [VfxPayloads](runtime/src/main/java/dev/vdfrunrender/network/VfxPayloads.java), [SyncServerState](runtime/src/main/java/dev/vdfrunrender/network/SyncServerState.java), [SyncClientScene](runtime/src/main/java/dev/vdfrunrender/network/SyncClientScene.java) | [MultiplayerTest](runtime/src/test/java/dev/vdfrunrender/network/MultiplayerTest.java), [MultiplayerControlTest](runtime/src/test/java/dev/vdfrunrender/network/MultiplayerControlTest.java), [WakeServerRetentionContractTest](runtime/src/test/java/dev/vdfrunrender/network/WakeServerRetentionContractTest.java) |
-| Wake / air tunnel / ground compression | [AirTunnelSpec](core/src/main/java/dev/archetype/vfx/core/AirTunnelSpec.java), [GroundCompressionSpec](core/src/main/java/dev/archetype/vfx/core/GroundCompressionSpec.java), [WakeSpawnCoordinator](core/src/main/java/dev/archetype/vfx/core/wake/WakeSpawnCoordinator.java), [WakeSequencePlayback](runtime/src/main/java/dev/vdfrunrender/runtime/WakeSequencePlayback.java), [GroundCompressionPlayback](runtime/src/main/java/dev/vdfrunrender/runtime/GroundCompressionPlayback.java), [AerodynamicVfxRenderer](runtime/src/main/java/dev/vdfrunrender/render/AerodynamicVfxRenderer.java) | [AirTunnelSpecTest](core/src/test/java/dev/archetype/vfx/core/AirTunnelSpecTest.java), [GroundCompressionSpecTest](core/src/test/java/dev/archetype/vfx/core/GroundCompressionSpecTest.java), [WakeSpawnCoordinatorTest](core/src/test/java/dev/archetype/vfx/core/wake/WakeSpawnCoordinatorTest.java), [GroundCompressionPlaybackTest](runtime/src/test/java/dev/vdfrunrender/runtime/GroundCompressionPlaybackTest.java), [WakeLingeringLifecycleTest](runtime/src/test/java/dev/vdfrunrender/render/WakeLingeringLifecycleTest.java) |
-| UI/controller/markers | [VdfEffectBrowserScreen](runtime/src/main/java/dev/vdfrunrender/client/VdfEffectBrowserScreen.java), [VdfPlaybackBrowserController](runtime/src/main/java/dev/vdfrunrender/client/VdfPlaybackBrowserController.java), [VdfPlaybackInteraction](runtime/src/main/java/dev/vdfrunrender/client/VdfPlaybackInteraction.java), [VdfPlaybackMarkerOverlay](runtime/src/main/java/dev/vdfrunrender/client/VdfPlaybackMarkerOverlay.java) | [RuntimeBridgeTest](runtime/src/test/java/dev/vdfrunrender/RuntimeBridgeTest.java) |
+| Schema/authoring/parameters | [VdfLoader](src/core/java/dev/archetype/vfx/core/VdfLoader.java), [Model](src/core/java/dev/archetype/vfx/core/Model.java), [AuthoringPipeline](src/core/java/dev/archetype/vfx/core/authoring/AuthoringPipeline.java), [CoreCompiler](src/core/java/dev/archetype/vfx/core/CoreCompiler.java) | [GameplayVdfAuthoringTest](tests/core/java/dev/archetype/vfx/core/GameplayVdfAuthoringTest.java), [DynamicParameterTest](tests/core/java/dev/archetype/vfx/core/DynamicParameterTest.java), [SdfOperatorCapabilityTest](tests/core/java/dev/archetype/vfx/core/SdfOperatorCapabilityTest.java) |
+| Phase/lifecycle/checkpoint/seek | [CoreEffectInstance](src/core/java/dev/archetype/vfx/core/CoreEffectInstance.java), [PlaybackEngine](src/core/java/dev/archetype/vfx/core/playback/PlaybackEngine.java), [CorePlaybackTimeline](src/core/java/dev/archetype/vfx/core/CorePlaybackTimeline.java) | [LifecycleAndContractTest](tests/core/java/dev/archetype/vfx/core/LifecycleAndContractTest.java), [CorePlaybackTimelineTest](tests/core/java/dev/archetype/vfx/core/CorePlaybackTimelineTest.java), [CheckpointDeltaTest](tests/core/java/dev/archetype/vfx/core/CheckpointDeltaTest.java) |
+| CLOTH/ROD Core playback, checkpoint and Runtime mesh bridge | [CoreMeshPlayback](src/core/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java), [MeshFrameBuffer](src/core/java/dev/archetype/vfx/core/MeshFrameBuffer.java), [VdfInstance](src/next/java/dev/vdfrunrender/runtime/VdfInstance.java), [DynamicMeshRenderer](src/next/java/dev/vdfrunrender/render/DynamicMeshRenderer.java), [BasicRenderBackend](src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java) | [CoreMeshPlaybackTest](tests/core/java/dev/archetype/vfx/core/playback/CoreMeshPlaybackTest.java), [MeshFrameBufferTest](tests/core/java/dev/archetype/vfx/core/MeshFrameBufferTest.java), [DynamicMeshPresentationTest](tests/core/java/dev/archetype/vfx/core/v2/DynamicMeshPresentationTest.java), [DynamicMeshIntegrationTest](tests/next/java/dev/vdfrunrender/render/DynamicMeshIntegrationTest.java) |
+| Particles/forces/trails | [CoreParticleMotion](src/core/java/dev/archetype/vfx/core/playback/CoreParticleMotion.java), [CoreParticleLifecycle](src/core/java/dev/archetype/vfx/core/playback/CoreParticleLifecycle.java), [CoreParticleTrails](src/core/java/dev/archetype/vfx/core/playback/CoreParticleTrails.java) | [ParticleSimulationTest](tests/core/java/dev/archetype/vfx/core/ParticleSimulationTest.java), [ParticleDynamicsBackendTest](tests/core/java/dev/archetype/vfx/core/ParticleDynamicsBackendTest.java), [ParticleTrailTest](tests/core/java/dev/archetype/vfx/core/ParticleTrailTest.java) |
+| Fluid/compute ownership | [CoreFluidSimulation](src/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java), [ComputeRegistry](src/core/java/dev/archetype/vfx/core/compute/ComputeRegistry.java), [Gl43ComputeBackend](src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | [CoreFluidSimulationTest](tests/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulationTest.java), [FluidConsistencyRegressionTest](tests/core/java/dev/archetype/vfx/core/playback/FluidConsistencyRegressionTest.java), [FluidLifecycleIntegrationTest](tests/next/java/dev/vdfrunrender/render/compute/FluidLifecycleIntegrationTest.java) |
+| Compute commit/fallback/barriers | [ComputeRegistry](src/core/java/dev/archetype/vfx/core/compute/ComputeRegistry.java), [ParticleComputeLayout](src/core/java/dev/archetype/vfx/core/compute/ParticleComputeLayout.java), [FluidComputeLayout](src/core/java/dev/archetype/vfx/core/compute/FluidComputeLayout.java), [Gl43ComputeBackend](src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | [ComputeRecoveryRegressionTest](tests/core/java/dev/archetype/vfx/core/compute/ComputeRecoveryRegressionTest.java), [ComputeBoundaryAndBarrierTest](tests/core/java/dev/archetype/vfx/core/compute/ComputeBoundaryAndBarrierTest.java), [ComputePlaybackWiringTest](tests/next/java/dev/vdfrunrender/render/compute/ComputePlaybackWiringTest.java) |
+| Spline/path/surface | [SplineSampling](src/core/java/dev/archetype/vfx/core/SplineSampling.java), [SplineGraphTopology](src/core/java/dev/archetype/vfx/core/SplineGraphTopology.java), [GeometrySurfaceSpawnSampler](src/core/java/dev/archetype/vfx/core/GeometrySurfaceSpawnSampler.java) | [SplineGraphParticleFlowTest](tests/core/java/dev/archetype/vfx/core/SplineGraphParticleFlowTest.java), [SplineMeshSurfaceSpawnTest](tests/core/java/dev/archetype/vfx/core/SplineMeshSurfaceSpawnTest.java), [AdaptiveSplineSamplingTest](tests/core/java/dev/archetype/vfx/core/AdaptiveSplineSamplingTest.java) |
+| Core V2 standalone cloth/rod/coupling/topology/collision | [V2ClothInstance](src/core/java/dev/archetype/vfx/core/v2/V2ClothInstance.java), [V2RodInstance](src/core/java/dev/archetype/vfx/core/v2/V2RodInstance.java), [V2CoupledClothRodInstance](src/core/java/dev/archetype/vfx/core/v2/V2CoupledClothRodInstance.java), [ContinuousCapsuleQuery](src/core/java/dev/archetype/vfx/core/v2/collision/ContinuousCapsuleQuery.java) | [V2ClothInstanceAndCouplerTest](tests/core/java/dev/archetype/vfx/core/v2/V2ClothInstanceAndCouplerTest.java), [V2RodInstanceTest](tests/core/java/dev/archetype/vfx/core/v2/V2RodInstanceTest.java), [ContinuousCollisionTest](tests/core/java/dev/archetype/vfx/core/v2/ContinuousCollisionTest.java) |
+| Fluid impact splash / sphere droplets / surface | [FluidImpactSplashSpec](src/core/java/dev/archetype/vfx/core/FluidImpactSplashSpec.java), [FluidImpactSplash](src/core/java/dev/archetype/vfx/core/playback/FluidImpactSplash.java), [FluidDroplet](src/next/java/dev/vdfrunrender/runtime/FluidDroplet.java), [FluidSurfacePresentation](src/next/java/dev/vdfrunrender/render/FluidSurfacePresentation.java) | [FluidImpactSplashTest](tests/core/java/dev/archetype/vfx/core/playback/FluidImpactSplashTest.java), [FluidImpactSplashContractTest](tests/core/java/dev/archetype/vfx/core/playback/FluidImpactSplashContractTest.java), [FluidDropletAssetsTest](tests/next/java/dev/vdfrunrender/runtime/FluidDropletAssetsTest.java), [FluidSurfaceQualityTest](tests/next/java/dev/vdfrunrender/render/FluidSurfaceQualityTest.java), [FluidSurfaceSplashTest](tests/next/java/dev/vdfrunrender/runtime/FluidSurfaceSplashTest.java) |
+| Resources/templates/textures | [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java), [FlightDocuments](src/next/java/dev/vdfrunrender/runtime/FlightDocuments.java), [VisualTemplates](src/next/java/dev/vdfrunrender/runtime/VisualTemplates.java), [TextureResources](src/next/java/dev/vdfrunrender/runtime/TextureResources.java) | [SharedFlightTest](tests/next/java/dev/vdfrunrender/runtime/SharedFlightTest.java), [VisualInheritanceTest](tests/next/java/dev/vdfrunrender/runtime/VisualInheritanceTest.java), [TextureDefinitionTest](tests/next/java/dev/vdfrunrender/runtime/TextureDefinitionTest.java) |
+| VDF file-to-ID parity and reload retention | [FlightDocuments](src/next/java/dev/vdfrunrender/runtime/FlightDocuments.java), [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | [VdfResourceMappingTest](tests/next/java/dev/vdfrunrender/runtime/VdfResourceMappingTest.java) |
+| Render selection/geometry/materials | [BasicRenderBackend](src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java), [RenderVisibility](src/next/java/dev/vdfrunrender/render/RenderVisibility.java), [PlaybackRenderTypes](src/next/java/dev/vdfrunrender/render/PlaybackRenderTypes.java), [FlipbookFrames](src/next/java/dev/vdfrunrender/render/FlipbookFrames.java) | [RenderVisibilityTest](tests/next/java/dev/vdfrunrender/render/RenderVisibilityTest.java), [TexturedBillboardTest](tests/next/java/dev/vdfrunrender/render/TexturedBillboardTest.java), [FlipbookPlaybackTest](tests/next/java/dev/vdfrunrender/render/FlipbookPlaybackTest.java) |
+| Volume Field S1 CPU/GL path and normal admission | [VolumeSupport](src/core/java/dev/archetype/vfx/core/VolumeSupport.java), [VolumeDensity](src/core/java/dev/archetype/vfx/core/VolumeDensity.java), [VolumeOptics](src/core/java/dev/archetype/vfx/core/VolumeOptics.java), [VolumeRenderPipeline](src/next/java/dev/vdfrunrender/render/VolumeRenderPipeline.java), [VolumeSubsetPolicy](src/next/java/dev/vdfrunrender/render/VolumeSubsetPolicy.java), [VolumeSliceBatch](src/next/java/dev/vdfrunrender/render/VolumeSliceBatch.java), [VolumeSlicePayload](src/next/java/dev/vdfrunrender/render/VolumeSlicePayload.java), [VolumeSliceGlPass](src/next/java/dev/vdfrunrender/render/VolumeSliceGlPass.java), [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | [VolumeSupportTest](tests/core/java/dev/archetype/vfx/core/VolumeSupportTest.java), [VolumeDensityTest](tests/core/java/dev/archetype/vfx/core/VolumeDensityTest.java), [VolumeOpticsTest](tests/core/java/dev/archetype/vfx/core/VolumeOpticsTest.java), [VolumeIntegrationRegressionTest](tests/next/java/dev/vdfrunrender/render/VolumeIntegrationRegressionTest.java), [VolumeSubsetPolicyTest](tests/next/java/dev/vdfrunrender/render/VolumeSubsetPolicyTest.java), [VolumeSliceBatchTest](tests/next/java/dev/vdfrunrender/render/VolumeSliceBatchTest.java), [VolumeSlicePayloadTest](tests/next/java/dev/vdfrunrender/render/VolumeSlicePayloadTest.java), [VolumeSliceGlPassTest](tests/next/java/dev/vdfrunrender/render/VolumeSliceGlPassTest.java), [RuntimeGeometrySupportTest](tests/next/java/dev/vdfrunrender/runtime/RuntimeGeometrySupportTest.java) |
+| Basic geometry dimensions/topology/cache | [BasicGeometryTopology](src/next/java/dev/vdfrunrender/render/BasicGeometryTopology.java), [BasicGeometryRenderer](src/next/java/dev/vdfrunrender/render/BasicGeometryRenderer.java), [ParametricBasicMesh](src/next/java/dev/vdfrunrender/render/ParametricBasicMesh.java), [ParametricBasicMeshCache](src/next/java/dev/vdfrunrender/render/ParametricBasicMeshCache.java) | [BasicGeometryContractTest](tests/next/java/dev/vdfrunrender/render/BasicGeometryContractTest.java), [BasicGeometryIntegrationRegressionTest](tests/next/java/dev/vdfrunrender/render/BasicGeometryIntegrationRegressionTest.java), [BasicMeshPortTest](tests/next/java/dev/vdfrunrender/render/BasicMeshPortTest.java), [ParametricBasicMeshTest](tests/next/java/dev/vdfrunrender/render/ParametricBasicMeshTest.java), [verifier tests](tools/tests/test_basic_geometry_probe.py) |
+| Basic geometry bounds/culling and manager-to-emitter path | [RenderBounds](src/next/java/dev/vdfrunrender/render/RenderBounds.java), [RenderVisibility](src/next/java/dev/vdfrunrender/render/RenderVisibility.java), [RenderQuality](src/next/java/dev/vdfrunrender/render/RenderQuality.java), [VdfRuntimeManager](src/next/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java) | [BasicGeometryBoundsTest](tests/next/java/dev/vdfrunrender/render/BasicGeometryBoundsTest.java), [BasicGeometryPipelineTest](tests/next/java/dev/vdfrunrender/render/BasicGeometryPipelineTest.java), [RuntimeGeometrySupportTest](tests/next/java/dev/vdfrunrender/runtime/RuntimeGeometrySupportTest.java) |
+| Attachments/collision/placement | [VdfInstance](src/next/java/dev/vdfrunrender/runtime/VdfInstance.java), [AttachmentMotion](src/next/java/dev/vdfrunrender/runtime/AttachmentMotion.java), [MinecraftParticleCollisions](src/next/java/dev/vdfrunrender/client/MinecraftParticleCollisions.java) | [AttachmentMotionTest](tests/next/java/dev/vdfrunrender/runtime/AttachmentMotionTest.java), [CoreCollisionSamplingTest](tests/core/java/dev/archetype/vfx/core/CoreCollisionSamplingTest.java), [RigidAttachmentTest](tests/next/java/dev/vdfrunrender/runtime/RigidAttachmentTest.java) |
+| Server/wire/replay/controls | [ServerVfxPlayback](src/next/java/dev/vdfrunrender/api/ServerVfxPlayback.java), [VfxPayloads](src/next/java/dev/vdfrunrender/network/VfxPayloads.java), [SyncServerState](src/next/java/dev/vdfrunrender/network/SyncServerState.java), [SyncClientScene](src/next/java/dev/vdfrunrender/network/SyncClientScene.java) | [MultiplayerTest](tests/next/java/dev/vdfrunrender/network/MultiplayerTest.java), [MultiplayerControlTest](tests/next/java/dev/vdfrunrender/network/MultiplayerControlTest.java), [WakeServerRetentionContractTest](tests/next/java/dev/vdfrunrender/network/WakeServerRetentionContractTest.java) |
+| Wake / air tunnel / ground compression | [AirTunnelSpec](src/core/java/dev/archetype/vfx/core/AirTunnelSpec.java), [GroundCompressionSpec](src/core/java/dev/archetype/vfx/core/GroundCompressionSpec.java), [WakeSpawnCoordinator](src/core/java/dev/archetype/vfx/core/wake/WakeSpawnCoordinator.java), [WakeSequencePlayback](src/next/java/dev/vdfrunrender/runtime/WakeSequencePlayback.java), [GroundCompressionPlayback](src/next/java/dev/vdfrunrender/runtime/GroundCompressionPlayback.java), [AerodynamicVfxRenderer](src/next/java/dev/vdfrunrender/render/AerodynamicVfxRenderer.java) | [AirTunnelSpecTest](tests/core/java/dev/archetype/vfx/core/AirTunnelSpecTest.java), [GroundCompressionSpecTest](tests/core/java/dev/archetype/vfx/core/GroundCompressionSpecTest.java), [WakeSpawnCoordinatorTest](tests/core/java/dev/archetype/vfx/core/wake/WakeSpawnCoordinatorTest.java), [GroundCompressionPlaybackTest](tests/next/java/dev/vdfrunrender/runtime/GroundCompressionPlaybackTest.java), [WakeLingeringLifecycleTest](tests/next/java/dev/vdfrunrender/render/WakeLingeringLifecycleTest.java) |
+| UI/controller/markers | [VdfEffectBrowserScreen](src/next/java/dev/vdfrunrender/client/VdfEffectBrowserScreen.java), [VdfPlaybackBrowserController](src/next/java/dev/vdfrunrender/client/VdfPlaybackBrowserController.java), [VdfPlaybackInteraction](src/next/java/dev/vdfrunrender/client/VdfPlaybackInteraction.java), [VdfPlaybackMarkerOverlay](src/next/java/dev/vdfrunrender/client/VdfPlaybackMarkerOverlay.java) | [RuntimeBridgeTest](tests/next/java/dev/vdfrunrender/RuntimeBridgeTest.java) |
 
 UI behavior also requires panel/world interaction evidence; `RuntimeBridgeTest`
 is only a starting contract check. GPU test names do not prove physical GL dispatch.
@@ -112,7 +112,7 @@ before using them to support a solver/round-trip claim.
 Core: 222 Java files. Runtime: 98. Total: 320. Each block lists filenames directly inside its linked directory; append a name to that directory to resolve its path.
 This is the complete inventory of Java files under the two production src/main/java trees, including package descriptors; generated build/bin copies are excluded.
 
-### [core/src/main/java/dev/archetype/vfx/core/](core/src/main/java/dev/archetype/vfx/core/) — 116 files
+### [src/core/java/dev/archetype/vfx/core/](src/core/java/dev/archetype/vfx/core/) — 116 files
 
 Neutral model/math/solvers and compatibility gateways: expressions, curves/splines/SDF, particles, cloth/rod/fluid, collision, reusable frames, CLI and IR.
 
@@ -150,7 +150,7 @@ TriangleBvh.java  TriangleSurfaceSampler.java  VdfCurveMigration.java  VdfLoader
 VectorExpression.java  VectorProgram.java  XpbdClothSolver.java  XpbdRodSolver.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/authoring/](core/src/main/java/dev/archetype/vfx/core/authoring/) — 11 files
+### [src/core/java/dev/archetype/vfx/core/authoring/](src/core/java/dev/archetype/vfx/core/authoring/) — 11 files
 
 Pre-playback lowering of gameplay/Quick/recipe/pattern/control/random/waypoint input; no live simulation owner.
 
@@ -161,7 +161,7 @@ QuickVdfRecipeAuthoring.java  RandomPathAuthoring.java  SharedControlAuthoring.j
 WaypointPathAuthoring.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/compute/](core/src/main/java/dev/archetype/vfx/core/compute/) — 8 files
+### [src/core/java/dev/archetype/vfx/core/compute/](src/core/java/dev/archetype/vfx/core/compute/) — 8 files
 
 Platform-neutral backend contract, buffer layouts, CPU fallback and dispatch/commit registry.
 
@@ -171,7 +171,7 @@ CpuFallbackComputeBackend.java  FluidComputeLayout.java  FluidParticleForceGathe
 ParticleComputeLayout.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/definition/](core/src/main/java/dev/archetype/vfx/core/definition/) — 17 files
+### [src/core/java/dev/archetype/vfx/core/definition/](src/core/java/dev/archetype/vfx/core/definition/) — 17 files
 
 Typed definition decoding, parameter resolution/rebinding, authoring preparation and layout contracts. `ForceFieldDecoder` is the single typed force-field parser with named PARTICLE/MESH policies (radius default, seed domain, axis alias).
 `VdfParameterResolver` owns kind/field-specific runtime geometry expression roots;
@@ -187,7 +187,7 @@ VdfParameterBinding.java  VdfParameterResolver.java  VdfPathDecoder.java
 VdfPresentationDecoder.java  VdfSdfDecoder.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/expression/](core/src/main/java/dev/archetype/vfx/core/expression/) — 3 files
+### [src/core/java/dev/archetype/vfx/core/expression/](src/core/java/dev/archetype/vfx/core/expression/) — 3 files
 
 Compiled expression machine, compilation and batch evaluation.
 `ExpressionParityContractTest` pins 25 batch-compatible opcodes and four deliberate
@@ -197,7 +197,7 @@ scalar fallbacks (SMOOTHSTEP/POW/MOD/PROCEDURAL), including offset/tail/branch b
 ExpressionBatches.java  ExpressionCompilation.java  ExpressionMachine.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/geometry/](core/src/main/java/dev/archetype/vfx/core/geometry/) — 1 files
+### [src/core/java/dev/archetype/vfx/core/geometry/](src/core/java/dev/archetype/vfx/core/geometry/) — 1 files
 
 SDF typed-model support.
 
@@ -205,7 +205,7 @@ SDF typed-model support.
 SdfModelSupport.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/math/](core/src/main/java/dev/archetype/vfx/core/math/) — 1 files
+### [src/core/java/dev/archetype/vfx/core/math/](src/core/java/dev/archetype/vfx/core/math/) — 1 files
 
 Curve sampling helpers.
 
@@ -213,7 +213,7 @@ Curve sampling helpers.
 CurveSampling.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/playback/](core/src/main/java/dev/archetype/vfx/core/playback/) — 25 files
+### [src/core/java/dev/archetype/vfx/core/playback/](src/core/java/dev/archetype/vfx/core/playback/) — 25 files
 
 Single authoritative playback graph: clocks, phases, parameters, emission, particle/fluid state, events, presentation and checkpoint restore/codec. `CoreMeshPlayback` gates mesh components on current-phase membership and converts authored tear ratios to the V2 relative-strain form exactly once at this boundary.
 
@@ -228,7 +228,7 @@ FluidImpactSplash.java  package-info.java  ParticleEventQueue.java  PlaybackChec
 PlaybackEngine.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/v2/](core/src/main/java/dev/archetype/vfx/core/v2/) — 4 files
+### [src/core/java/dev/archetype/vfx/core/v2/](src/core/java/dev/archetype/vfx/core/v2/) — 4 files
 
 Core V2 cloth/rod/coupled/rift facades. Cloth and rod are called by `CoreMeshPlayback`; coupled/rift integration into the regular playback path is not established by this bridge.
 
@@ -250,7 +250,7 @@ Core V2 cloth/rod/coupled/rift facades. Cloth and rod are called by `CoreMeshPla
 V2ClothInstance.java  V2CoupledClothRodInstance.java  V2RodInstance.java  V2SpatialRiftInstance.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/v2/collision/](core/src/main/java/dev/archetype/vfx/core/v2/collision/) — 10 files
+### [src/core/java/dev/archetype/vfx/core/v2/collision/](src/core/java/dev/archetype/vfx/core/v2/collision/) — 10 files
 
 V2 continuous capsule queries/workspaces, projected bounds and cutters.
 
@@ -260,7 +260,7 @@ ContinuousCapsuleResult.java  ContinuousCapsuleWorkspace.java  ProjectedCapsuleB
 QueryStatus.java  SegmentTriangleDistance.java  SweptBladeCutter.java  V2ContinuousCollider.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/v2/fracture/](core/src/main/java/dev/archetype/vfx/core/v2/fracture/) — 1 files
+### [src/core/java/dev/archetype/vfx/core/v2/fracture/](src/core/java/dev/archetype/vfx/core/v2/fracture/) — 1 files
 
 Voronoi fracture implementation.
 
@@ -268,7 +268,7 @@ Voronoi fracture implementation.
 VoronoiFractureEngine.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/v2/physics/](core/src/main/java/dev/archetype/vfx/core/v2/physics/) — 7 files
+### [src/core/java/dev/archetype/vfx/core/v2/physics/](src/core/java/dev/archetype/vfx/core/v2/physics/) — 7 files
 
 V2 dynamic XPBD cloth/self-collision, branching rods, collision workspace and fluid/soft-body coupling. `DynamicXpbdCloth` separates structural (stretch) from quad-diagonal (shear) edges using the HalfEdgeMesh.edgeIsShear topology flag (set by buildGrid; persisted through snapshots and checkpoints); both direct V2 step() entry points fail fast beyond 4096 substeps.
 
@@ -278,7 +278,7 @@ DynamicClothSelfCollision.java  DynamicXpbdCloth.java  HalfEdgeFluidSurface.java
 V2SoftBodyCoupler.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/v2/render/](core/src/main/java/dev/archetype/vfx/core/v2/render/) — 3 files
+### [src/core/java/dev/archetype/vfx/core/v2/render/](src/core/java/dev/archetype/vfx/core/v2/render/) — 3 files
 
 Core V2 direct mesh/tube output buffers. `MeshFrameBuffer` and Runtime `DynamicMeshRenderer` form a separate cloth/rod playback bridge; this does not connect every V2 output buffer.
 
@@ -286,7 +286,7 @@ Core V2 direct mesh/tube output buffers. `MeshFrameBuffer` and Runtime `DynamicM
 ContinuousTubeBuilder.java  DynamicMeshRenderBuffer.java  DynamicTubeRenderBuffer.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/v2/topology/](core/src/main/java/dev/archetype/vfx/core/v2/topology/) — 1 files
+### [src/core/java/dev/archetype/vfx/core/v2/topology/](src/core/java/dev/archetype/vfx/core/v2/topology/) — 1 files
 
 Mutable half-edge mesh topology.
 
@@ -294,7 +294,7 @@ Mutable half-edge mesh topology.
 HalfEdgeMesh.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/validation/](core/src/main/java/dev/archetype/vfx/core/validation/) — 1 files
+### [src/core/java/dev/archetype/vfx/core/validation/](src/core/java/dev/archetype/vfx/core/validation/) — 1 files
 
 Strict JSON syntax/size/depth/finite-number checks and shared typed validation primitives.
 
@@ -302,7 +302,7 @@ Strict JSON syntax/size/depth/finite-number checks and shared typed validation p
 JsonValidation.java
 ```
 
-### [core/src/main/java/dev/archetype/vfx/core/wake/](core/src/main/java/dev/archetype/vfx/core/wake/) — 13 files
+### [src/core/java/dev/archetype/vfx/core/wake/](src/core/java/dev/archetype/vfx/core/wake/) — 13 files
 
 Neutral trajectory history/polyline, aerodynamic snapshots/mailbox/style, wake spawning, quadric/air/ground math.
 
@@ -313,7 +313,7 @@ LegacyAerodynamicsAdapter.java  QuadricDomeMeshBuffer.java  QuadricProfileMath.j
 ShockRegime.java  TrajectoryHistory.java  TrajectoryPolyline.java  WakeSpawnCoordinator.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/](runtime/src/main/java/dev/vdfrunrender/) — 1 files
+### [src/next/java/dev/vdfrunrender/](src/next/java/dev/vdfrunrender/) — 1 files
 
 Common mod entry; avoid physical-client class loading on the dedicated server.
 
@@ -321,7 +321,7 @@ Common mod entry; avoid physical-client class loading on the dedicated server.
 VdfRunRenderMod.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/api/](runtime/src/main/java/dev/vdfrunrender/api/) — 12 files
+### [src/next/java/dev/vdfrunrender/api/](src/next/java/dev/vdfrunrender/api/) — 12 files
 
 Typed game-facing requests, attachment contracts and client/server playback APIs.
 
@@ -331,7 +331,7 @@ EffectHandle.java  EffectRequest.java  FlightMotion.java  MovingEffectRequest.ja
 ParticleAttachmentMode.java  ProjectileRequest.java  ServerVfxPlayback.java  VfxPlayback.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/client/](runtime/src/main/java/dev/vdfrunrender/client/) — 15 files
+### [src/next/java/dev/vdfrunrender/client/](src/next/java/dev/vdfrunrender/client/) — 15 files
 
 Physical-client event wiring, browser, commands, pose/attachment/collision sampling, controls/gizmos/markers and GUI batching.
 
@@ -343,7 +343,7 @@ VdfPlaybackInteraction.java  VdfPlaybackMarkerOverlay.java  VdfPlaybackPanelLayo
 VdfPlaybackPlacement.java  VdfRunRenderClient.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/diagnostics/](runtime/src/main/java/dev/vdfrunrender/diagnostics/) — 1 files
+### [src/next/java/dev/vdfrunrender/diagnostics/](src/next/java/dev/vdfrunrender/diagnostics/) — 1 files
 
 Bounded CPU/frame/compute telemetry; diagnostic snapshots allocate on demand.
 
@@ -351,7 +351,7 @@ Bounded CPU/frame/compute telemetry; diagnostic snapshots allocate on demand.
 VfxProfiler.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/network/](runtime/src/main/java/dev/vdfrunrender/network/) — 9 files
+### [src/next/java/dev/vdfrunrender/network/](src/next/java/dev/vdfrunrender/network/) — 9 files
 
 Payload codecs, neutral scene/timeline bookkeeping, parameter catalogue, command/event server adapters.
 
@@ -360,7 +360,7 @@ EffectSpawn.java  NetworkParameters.java  SyncClientScene.java  SyncServerState.
 VfxNetwork.java  VfxPayloads.java  VfxServerCommand.java  VfxServerEvents.java  VfxTimeline.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/render/](runtime/src/main/java/dev/vdfrunrender/render/) — 31 files
+### [src/next/java/dev/vdfrunrender/render/](src/next/java/dev/vdfrunrender/render/) — 31 files
 
 Vanilla render types, backend, culling/budgets, textures/flipbooks, geometry submission and specialized presentation renderers.
 
@@ -377,7 +377,7 @@ RenderBounds.java  RenderQuality.java  RenderVisibility.java  RibbonMesh.java
 TexturedSphereMesh.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/render/compute/](runtime/src/main/java/dev/vdfrunrender/render/compute/) — 1 files
+### [src/next/java/dev/vdfrunrender/render/compute/](src/next/java/dev/vdfrunrender/render/compute/) — 1 files
 
 Optional GL 4.3 simulation compute; capability/fallback/staged commits/barriers/state restoration/cleanup.
 
@@ -385,7 +385,7 @@ Optional GL 4.3 simulation compute; capability/fallback/staged commits/barriers/
 Gl43ComputeBackend.java
 ```
 
-### [runtime/src/main/java/dev/vdfrunrender/runtime/](runtime/src/main/java/dev/vdfrunrender/runtime/) — 28 files
+### [src/next/java/dev/vdfrunrender/runtime/](src/next/java/dev/vdfrunrender/runtime/) — 28 files
 
 Definition/resource composition, instance/manager bridge, world attachments, particle features and specialized effect presentations.
 
@@ -403,17 +403,17 @@ VdfMeshDebugOverlay.java  VdfRuntimeManager.java  VisualTemplates.java  WakeSequ
 
 | Path | Use / caution |
 |---|---|
-| [runtime capabilities](runtime/src/main/resources/assets/vdfrunrender/capabilities.json) | Live runtime target; pair flags with `VdfDefinitionRegistry.validate` |
-| [VDF assets](runtime/src/main/resources/assets/vdfrunrender/vdf/) | Authored effect resources, including audit scenes |
-| [Shared visuals](runtime/src/main/resources/assets/vdfrunrender/vfx_templates/) | Resource composition inputs; changing shared visuals affects referencing effects |
-| [Textures](runtime/src/main/resources/assets/vdfrunrender/textures/) | PNG/flipbook assets; avoid binary-to-text context dumps |
-| [Translations](runtime/src/main/resources/assets/vdfrunrender/lang/) | English/Vietnamese UI text |
-| [Core examples](core/examples/), [targets](core/targets/) | Standalone examples and older target capability inputs; not automatically live runtime capabilities |
-| [Root fixtures](test-fixtures/), [Core test resources](core/src/test/resources/), [Runtime test resources](runtime/src/test/resources/) | Regression/compatibility data; root Gradle sets Core test working directory to `test-fixtures/core` |
+| [runtime capabilities](src/next/resources/assets/vdfrunrender/capabilities.json) | Live runtime target; pair flags with `VdfDefinitionRegistry.validate` |
+| [VDF assets](src/next/resources/assets/vdfrunrender/vdf/) | Authored effect resources, including audit scenes |
+| [Shared visuals](src/next/resources/assets/vdfrunrender/vfx_templates/) | Resource composition inputs; changing shared visuals affects referencing effects |
+| [Textures](src/next/resources/assets/vdfrunrender/textures/) | PNG/flipbook assets; avoid binary-to-text context dumps |
+| [Translations](src/next/resources/assets/vdfrunrender/lang/) | English/Vietnamese UI text |
+| [Core examples](tests/fixtures/core/examples/), [targets](core/targets/) | Standalone examples and older target capability inputs; not automatically live runtime capabilities |
+| [Root fixtures](tests/fixtures/), [Core test resources](tests/core/resources/), [Runtime test resources](tests/next/resources/) | Regression/compatibility data; root Gradle sets Core test working directory to `tests/fixtures/core` |
 | [Example resource pack](examples/particle-features/resourcepack/) | Source example resource-pack inputs |
-| [Core benchmarks](core/benchmarks/) | Comparison harnesses; inspect how selected build task invokes them |
+| [Core benchmarks](benchmarks/core/) | Comparison harnesses; inspect how selected build task invokes them |
 | [Tools](tools/) | `generate-*.py` writes resources; asset prompt JSON/text is preparation data |
-| [Probes](runtime/src/probe/) | Real-client subscribers plus some UI comparison helpers; not ordinary library source |
+| [Probes](tests/client/) | Real-client subscribers plus some UI comparison helpers; not ordinary library source |
 
 ## Commands and evidence
 
@@ -421,8 +421,8 @@ Run from project root. These commands were checked against definitions, not exec
 as passing application checks in this documentation task.
 
 ```powershell
-powershell.exe -File dev.ps1 test    # logic gate (excludes JUnit tag "gl")
-powershell.exe -File dev.ps1 testgl  # logic + hardware/GL gate (target GPU)
+powershell.exe -File dev.ps1 test    # logic gate (excludes JUnit tags "gl" and "benchmark")
+powershell.exe -File dev.ps1 testgl  # logic + GL correctness gate (target GPU; benchmarks separate)
 powershell.exe -File dev.ps1 build
 powershell.exe -File dev.ps1 run
 .\gradlew.bat :core:check --offline --no-daemon --console=plain --max-workers=1

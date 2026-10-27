@@ -57,7 +57,7 @@ parity và lợi ích đo được. Quy tắc áp dụng: [AGENTS.md](../../AGEN
 | Teleport reset | Cloth reset vị trí/vận tốc khi anchor dịch quá ngưỡng | Giữ mặc định, bổ sung test biên; chỉ thêm policy nếu caller thực sự cần |
 | Reuse | Có ứng viên file-ID, sphere; PNG/GUI/hand có khác biệt ownership/batching | Refactor riêng, chỉ giữ nếu parity/lợi ích đạt |
 
-Một chi tiết quan trọng: [CoreMeshPlayback](../../core/src/main/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java)
+Một chi tiết quan trọng: [CoreMeshPlayback](../../src/core/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java)
 tạo `V2ClothInstance` cho `ClothGeometry` kể cả `ClothSpec.v2=false`. Đường
 `RodGeometry` và ribbon rod có quy tắc riêng. Tên package/flag không đủ để suy
 ra solver được chạy. G0 phải lập bản đồ caller trước mọi thay đổi V1/V2.
@@ -112,12 +112,12 @@ chặn việc viết regression Core độc lập và không được tính là 
 
 ## 5. G1 — Chốt contract, normalization và tương thích
 
-**Scope file:** `core/src/main/java/dev/archetype/vfx/core/Model.java`, `VdfLoader.java`,
+**Scope file:** `src/core/java/dev/archetype/vfx/core/Model.java`, `VdfLoader.java`,
 `CoreCompiler.java`, `definition/DefinitionLoader.java`, `definition/VdfDefinitionDecoder.java`,
 `playback/CoreCheckpointCodec.java`, `playback/CoreCheckpointRestore.java` theo nơi
 contract thực sự được đọc/ghi. Phía Runtime: `network/VfxPayloads.java`,
 `network/VfxNetwork.java`, `client/ClientVfxNetwork.java`, `api/ServerVfxPlayback.java`
-dưới `runtime/src/main/java/dev/vdfrunrender/` nếu cần truyền/kiểm profile.
+dưới `src/next/java/dev/vdfrunrender/` nếu cần truyền/kiểm profile.
 Không sửa mọi file trong danh sách chỉ vì đã liệt kê; chốt dependency trước.
 
 ### 5.1 Phương án ưu tiên
@@ -166,7 +166,7 @@ ngưỡng kích hoạt. Cần test đơn vị và đầu-cuối cho cả hai tr�
    bộ khi đọc; không ghi lại thành canonical 101 qua schema cũ và không clamp
    thành 100. Migration sang canonical phải có range hợp lệ được thiết kế hoặc
    báo không thể chuyển tự động. Áp tương tự các giá trị biên sau conversion.
-4. [CoreCheckpointCodec](../../core/src/main/java/dev/archetype/vfx/core/playback/CoreCheckpointCodec.java)
+4. [CoreCheckpointCodec](../../src/core/java/dev/archetype/vfx/core/playback/CoreCheckpointCodec.java)
    hiện ghi schema 9 và đọc 1–9. Chỉ tăng schema nếu layout/representation cần
    đổi; thay công thức cần ruleset identity ngay cả khi layout không đổi. Mọi
    fixture cũ phải có kết quả rõ: restore hợp lệ, migration được hỗ trợ hoặc
@@ -176,7 +176,7 @@ ngưỡng kích hoạt. Cần test đơn vị và đầu-cuối cho cả hai tr�
    cũ không có revision: chỉ cho continuation nếu có mapping phiên bản nguồn
    đáng tin và đường tương thích đã test; không suy từ schema 9/fingerprint JSON
    rằng luật khớp. Nếu không xác định được, reject rõ và cho restart từ asset.
-5. [VfxNetwork](../../runtime/src/main/java/dev/vdfrunrender/network/VfxNetwork.java)
+5. [VfxNetwork](../../src/next/java/dev/vdfrunrender/network/VfxNetwork.java)
    hiện dùng registrar `"2"`. Thiết kế phát hiện client khác definition/ruleset
    trước replay chung; lựa chọn handshake/profile hoặc version bump theo thay
    đổi wire thực tế. Giữ payload và lịch server khi không cần đổi. Protocol 2
@@ -213,12 +213,12 @@ cụ thể để G2–G6 triển khai, không để quyết định nghĩa tham 
 
 ## 6. G2 — Kiểm chứng và sửa cầu nối Core → Next
 
-**File chính:** `core/src/main/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java`,
+**File chính:** `src/core/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java`,
 caller `PlaybackEngine`, `V2ClothInstance`, `V2RodInstance`, và
-`runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java` khi cần nối state.
-Test bảo vệ hiện có: [CoreMeshPlaybackTest](../../core/src/test/java/dev/archetype/vfx/core/playback/CoreMeshPlaybackTest.java),
-[CorePlaybackTimelineTest](../../core/src/test/java/dev/archetype/vfx/core/CorePlaybackTimelineTest.java),
-[DynamicMeshIntegrationTest](../../runtime/src/test/java/dev/vdfrunrender/render/DynamicMeshIntegrationTest.java).
+`src/next/java/dev/vdfrunrender/runtime/VdfInstance.java` khi cần nối state.
+Test bảo vệ hiện có: [CoreMeshPlaybackTest](../../tests/core/java/dev/archetype/vfx/core/playback/CoreMeshPlaybackTest.java),
+[CorePlaybackTimelineTest](../../tests/core/java/dev/archetype/vfx/core/CorePlaybackTimelineTest.java),
+[DynamicMeshIntegrationTest](../../tests/next/java/dev/vdfrunrender/render/DynamicMeshIntegrationTest.java).
 
 1. Viết fixture public API với activation lệch lưới, ví dụ 0.013 s; đúng/trước/
    sau lifetime; component không thuộc phase đang chạy; phase lặp lại; component
@@ -254,9 +254,9 @@ mô phỏng bị thiếu. Qua G2 khi Core regression và runtime geometry/lifecy
 
 ### G3a. Tear: cùng ngưỡng, cùng ý nghĩa
 
-**File:** [SoftBodySpec](../../core/src/main/java/dev/archetype/vfx/core/SoftBodySpec.java),
-[DynamicXpbdCloth](../../core/src/main/java/dev/archetype/vfx/core/v2/physics/DynamicXpbdCloth.java),
-[BranchingCosseratRod](../../core/src/main/java/dev/archetype/vfx/core/v2/physics/BranchingCosseratRod.java),
+**File:** [SoftBodySpec](../../src/core/java/dev/archetype/vfx/core/SoftBodySpec.java),
+[DynamicXpbdCloth](../../src/core/java/dev/archetype/vfx/core/v2/physics/DynamicXpbdCloth.java),
+[BranchingCosseratRod](../../src/core/java/dev/archetype/vfx/core/v2/physics/BranchingCosseratRod.java),
 adapter `CoreMeshPlayback`/`V2RodInstance`; đối chiếu `XpbdClothSolver`.
 
 - Tách hai tầng TDD: direct solver V2 relative dùng threshold 0.5 với stretch
@@ -280,15 +280,15 @@ adapter `CoreMeshPlayback`/`V2RodInstance`; đối chiếu `XpbdClothSolver`.
 đã kiểm chứng hoặc diagnostic; cloth/rod không còn âm thầm khác nghĩa tham số.
 
 Nếu sửa ảnh hưởng topology hiển thị, mở rộng fixture của
-`runtime/src/probe/java/dev/vdfrunrender/render/DynamicMeshRenderProbe.java` và
+`tests/client/java/dev/vdfrunrender/render/DynamicMeshRenderProbe.java` và
 `tools/run-dynamic-mesh-probe.py` để thực sự đi qua ngưỡng tear, capture trước/
 sau và kiểm revision/geometry/expiry. Scene fixed-grid hiện có không tự chứng
 minh visual tear đúng; giữ các count của scene không tear và thêm case riêng.
 
 ### G3b. Rod legacy: thống nhất mass xuyên constraint và coupling
 
-**File:** [XpbdRodSolver](../../core/src/main/java/dev/archetype/vfx/core/XpbdRodSolver.java),
-[FluidSolidCoupler](../../core/src/main/java/dev/archetype/vfx/core/FluidSolidCoupler.java),
+**File:** [XpbdRodSolver](../../src/core/java/dev/archetype/vfx/core/XpbdRodSolver.java),
+[FluidSolidCoupler](../../src/core/java/dev/archetype/vfx/core/FluidSolidCoupler.java),
 `RodSpec` và test rod/coupling hiện có. Không gộp thay đổi rod V2 nếu không có lỗi riêng.
 
 - Xác nhận invariant mass node neo/phần động theo đề xuất G1. Kiểm tra N=2/3/4, nhiều mass,
@@ -311,7 +311,7 @@ sai trước sửa; các route legacy đang có caller giữ behavior đúng sau
 ### G3c. Cloth shear: triển khai hoặc từ chối rõ trường chưa hỗ trợ
 
 **File:** `DynamicXpbdCloth`, `ClothSpec`, `CoreMeshPlayback`; test
-`core/src/test/java/dev/archetype/vfx/core/v2/DynamicXpbdClothTest.java` và các
+`tests/core/java/dev/archetype/vfx/core/v2/DynamicXpbdClothTest.java` và các
 regression topology/collision/cloth hiện có.
 
 1. Fixture patch 2×2/3×3, affine shear và stretch riêng; rest state không có
@@ -358,10 +358,10 @@ stretch/bend/topology; có phép đo workload đại diện trước/sau.
 
 ## 9. G5 — Một đường decode force field với policy tương thích
 
-**File:** `core/src/main/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java`,
+**File:** `src/core/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java`,
 `definition/ParticleGeometryParser.java`,
-[ClothSpec](../../core/src/main/java/dev/archetype/vfx/core/ClothSpec.java),
-[RodSpec](../../core/src/main/java/dev/archetype/vfx/core/RodSpec.java), `ParticleForceField`.
+[ClothSpec](../../src/core/java/dev/archetype/vfx/core/ClothSpec.java),
+[RodSpec](../../src/core/java/dev/archetype/vfx/core/RodSpec.java), `ParticleForceField`.
 Helper typed decoder dự kiến là file mới; tên/vị trí chốt theo dependency Core.
 
 - Trước refactor, test cùng fixtures qua đủ bốn entrypoint: mọi loại field,
@@ -384,8 +384,8 @@ là policy được đặt tên, có test và tài liệu, không phải số 8/
 ## 10. G6 — Determinism và checkpoint có phạm vi bảo đảm rõ
 
 **File:** `CoreParticlePlayback`, `CoreParticleMotion`,
-[ExpressionMachine](../../core/src/main/java/dev/archetype/vfx/core/expression/ExpressionMachine.java),
-[ExpressionCompiler](../../core/src/main/java/dev/archetype/vfx/core/ExpressionCompiler.java),
+[ExpressionMachine](../../src/core/java/dev/archetype/vfx/core/expression/ExpressionMachine.java),
+[ExpressionCompiler](../../src/core/java/dev/archetype/vfx/core/ExpressionCompiler.java),
 solver liên quan, codec/restore và Runtime network/API khi profile truyền qua biên.
 
 1. Công bố miền bảo đảm: cùng definition/ruleset, seed, input stream, timeline,
@@ -419,11 +419,11 @@ luật vật lý; chỉ tuyên bố portability cho matrix đã chạy. API sema
 
 | Ứng viên | File/scope | Hướng thực hiện và cổng giữ lại |
 |---|---|---|
-| File → resource ID | [VdfDefinitionRegistry](../../runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java), [FlightDocuments](../../runtime/src/main/java/dev/vdfrunrender/runtime/FlightDocuments.java) | Ưu tiên dùng `FileToIdConverter("vdf", ".vdf.json")`; test namespace, path lồng, extension, reload/error và last-valid retention/composition; chỉ thay mapping |
-| Sphere geometry chung | [BasicMeshes](../../runtime/src/main/java/dev/vdfrunrender/render/BasicMeshes.java), [TexturedSphereMesh](../../runtime/src/main/java/dev/vdfrunrender/render/TexturedSphereMesh.java) | Chia sẻ tính toán topology nếu giảm trùng thật; giữ UV seam/pole duplicates, winding, normal, cull, bounds, counts và cache riêng |
-| PNG inspection | [TextureResources](../../runtime/src/main/java/dev/vdfrunrender/runtime/TextureResources.java) | `ImageIO` hiện là API thư viện, không phải decoder tự viết; thử `NativeImage` chỉ khi lợi ích đủ bù native ownership/close/headless/error behavior |
-| GUI nine-slice | [VdfGuiSpriteBatch](../../runtime/src/main/java/dev/vdfrunrender/client/VdfGuiSpriteBatch.java) | Giữ batching; vanilla blit có thể submit từng quad. Chỉ thay nếu captures, kích thước nhỏ/border/tile và số submit/allocation đạt parity |
-| Hand pose | [PlayerHandPose](../../runtime/src/main/java/dev/vdfrunrender/client/PlayerHandPose.java) | Logic vanilla liên quan có phần private; chưa có public drop-in. Giữ isolation khỏi visible renderer và item extensions; không tự thêm mixin/access transformer chỉ để bớt code |
+| File → resource ID | [VdfDefinitionRegistry](../../src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java), [FlightDocuments](../../src/next/java/dev/vdfrunrender/runtime/FlightDocuments.java) | Ưu tiên dùng `FileToIdConverter("vdf", ".vdf.json")`; test namespace, path lồng, extension, reload/error và last-valid retention/composition; chỉ thay mapping |
+| Sphere geometry chung | [BasicMeshes](../../src/next/java/dev/vdfrunrender/render/BasicMeshes.java), [TexturedSphereMesh](../../src/next/java/dev/vdfrunrender/render/TexturedSphereMesh.java) | Chia sẻ tính toán topology nếu giảm trùng thật; giữ UV seam/pole duplicates, winding, normal, cull, bounds, counts và cache riêng |
+| PNG inspection | [TextureResources](../../src/next/java/dev/vdfrunrender/runtime/TextureResources.java) | `ImageIO` hiện là API thư viện, không phải decoder tự viết; thử `NativeImage` chỉ khi lợi ích đủ bù native ownership/close/headless/error behavior |
+| GUI nine-slice | [VdfGuiSpriteBatch](../../src/next/java/dev/vdfrunrender/client/VdfGuiSpriteBatch.java) | Giữ batching; vanilla blit có thể submit từng quad. Chỉ thay nếu captures, kích thước nhỏ/border/tile và số submit/allocation đạt parity |
+| Hand pose | [PlayerHandPose](../../src/next/java/dev/vdfrunrender/client/PlayerHandPose.java) | Logic vanilla liên quan có phần private; chưa có public drop-in. Giữ isolation khỏi visible renderer và item extensions; không tự thêm mixin/access transformer chỉ để bớt code |
 
 Mỗi thử nghiệm có baseline, expected parity, giới hạn
 thời gian/công sức và quyết định giữ/bỏ; không gộp trong diff vật lý.
@@ -597,8 +597,8 @@ review trước khi đưa vào đợt tích hợp.
    đè. Ghi manifest máy đọc được gồm hash source/assets/JAR/Core bundle, JDK
    vendor/build/flags, OS/CPU/GPU/driver, backend thực dùng và run ID.
 2. Dùng hai asset workload hiện hữu:
-   [mesh_cloth](../../runtime/src/main/resources/assets/vdfrunrender/vdf/test/mesh_cloth.vdf.json)
-   và [mesh_whip](../../runtime/src/main/resources/assets/vdfrunrender/vdf/test/mesh_whip.vdf.json).
+   [mesh_cloth](../../src/next/resources/assets/vdfrunrender/vdf/test/mesh_cloth.vdf.json)
+   và [mesh_whip](../../src/next/resources/assets/vdfrunrender/vdf/test/mesh_whip.vdf.json).
    Giữ 10 cloth 17×17 và 20 rod 24 node/radial 8, seed/order, iterations,
    compliance, collision, pin, lifecycle và số geometry. Không đổi LOD/culling
    hoặc dùng effect đã hết lifetime để làm benchmark nhẹ hơn.
@@ -620,10 +620,10 @@ backend, workload và máy cụ thể. Chưa có profile thì chưa chọn thủ
 ### 15.3 H1 — Chuẩn hóa harness và verifier trước khi tối ưu
 
 **File hiện có:**
-[DynamicMeshRenderProbe](../../runtime/src/probe/java/dev/vdfrunrender/render/DynamicMeshRenderProbe.java),
+[DynamicMeshRenderProbe](../../tests/client/java/dev/vdfrunrender/render/DynamicMeshRenderProbe.java),
 [run-dynamic-mesh-probe.py](../../tools/run-dynamic-mesh-probe.py),
-[SceneRenderProbe](../../runtime/src/probe/java/dev/vdfrunrender/render/SceneRenderProbe.java),
-[WakeClientRenderProbe](../../runtime/src/probe/java/dev/vdfrunrender/render/WakeClientRenderProbe.java).
+[SceneRenderProbe](../../tests/client/java/dev/vdfrunrender/render/SceneRenderProbe.java),
+[WakeClientRenderProbe](../../tests/client/java/dev/vdfrunrender/render/WakeClientRenderProbe.java).
 
 - Tách kết quả correctness, CPU performance, allocation và GPU measurement.
   `success` của cảnh render không được tự suy thành đạt solve budget.
@@ -697,11 +697,11 @@ giữ exact 0, không đổi sang epsilon hoặc ngân sách vài byte cho dễ 
 ### 15.5 K1 — Tối ưu đường chậm tới ngân sách 3 ms
 
 **File cần truy vết trước khi chọn sửa:**
-[CoreMeshPlayback](../../core/src/main/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java),
-[DynamicXpbdCloth](../../core/src/main/java/dev/archetype/vfx/core/v2/physics/DynamicXpbdCloth.java),
-[BranchingCosseratRod](../../core/src/main/java/dev/archetype/vfx/core/v2/physics/BranchingCosseratRod.java),
-[V2ClothInstance](../../core/src/main/java/dev/archetype/vfx/core/v2/V2ClothInstance.java),
-[V2RodInstance](../../core/src/main/java/dev/archetype/vfx/core/v2/V2RodInstance.java),
+[CoreMeshPlayback](../../src/core/java/dev/archetype/vfx/core/playback/CoreMeshPlayback.java),
+[DynamicXpbdCloth](../../src/core/java/dev/archetype/vfx/core/v2/physics/DynamicXpbdCloth.java),
+[BranchingCosseratRod](../../src/core/java/dev/archetype/vfx/core/v2/physics/BranchingCosseratRod.java),
+[V2ClothInstance](../../src/core/java/dev/archetype/vfx/core/v2/V2ClothInstance.java),
+[V2RodInstance](../../src/core/java/dev/archetype/vfx/core/v2/V2RodInstance.java),
 `PlaybackEngine` và caller trong Runtime khi profile chỉ vào đó.
 
 1. Thu CPU profile/JFR của đúng mixed workload; tách một run profile để tìm
@@ -742,7 +742,7 @@ fail được candidate vượt ngưỡng. Không cam kết mức tăng FPS từ
 ### 15.6 K2 — Fixture tear thực qua client và renderer
 
 **Scope:** mở rộng `DynamicMeshRenderProbe`/launcher hiện có, thêm asset probe
-tách biệt dưới `runtime/src/main/resources/assets/vdfrunrender/vdf/test/` và
+tách biệt dưới `src/next/resources/assets/vdfrunrender/vdf/test/` và
 regression Core/Runtime. Tên các asset/test mới là deliverable, chưa tồn tại.
 
 1. Thiết kế fixture cloth có pin/anchor motion hoặc force xác định tạo stretch

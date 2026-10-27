@@ -14,8 +14,8 @@ Use the existing JUnit Jupiter assertions and parameterized tests. The project u
 
 ## Choose the boundary
 
-- Put engine math, solvers, particle state, seeds, and replay tests in `core/src/test/java/dev/archetype/vfx/core/` or its matching subpackage. Keep these tests independent of Minecraft, NeoForge, LWJGL, JOML, and runtime classes.
-- Put platform adapters, render submissions, networking, and UI contract tests in `runtime/src/test/java/dev/vdfrunrender/`. Prefer existing fakes or recording consumers over introducing a mocking framework.
+- Put engine math, solvers, particle state, seeds, and replay tests in `tests/core/java/dev/archetype/vfx/core/` or its matching subpackage. Keep these tests independent of Minecraft, NeoForge, LWJGL, JOML, and runtime classes.
+- Put platform adapters, render submissions, networking, and UI contract tests in `tests/next/java/dev/vdfrunrender/`. Prefer existing fakes or recording consumers over introducing a mocking framework.
 - A unit test cannot establish real client visuals, shader compatibility, multiplayer parity, or end-to-end frame performance. Identify any integration evidence needed by the changed behavior.
 
 ## Test behavior

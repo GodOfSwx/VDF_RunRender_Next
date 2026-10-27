@@ -138,7 +138,7 @@ Viết test JSON ground qua VdfLoader hiện có; quan sát fail vì key ground 
 
 ### B — Core specialist
 
-- Mới: core/src/main/java/dev/archetype/vfx/core/GroundCompressionSpec.java.
+- Mới: src/core/java/dev/archetype/vfx/core/GroundCompressionSpec.java.
 - Sửa: AirTunnelSpec.java; definition/VdfComponentDecoder.java; wake/GroundCompressionMath.java.
 - Rà Model/LegacyAerodynamicsAdapter/bind/copy: chỉ sửa khi cần bảo toàn record; không refactor package/activation.
 - Test: GroundCompressionSpecTest mới; AirTunnelSpecTest; ComponentAerodynamicsBindingTest; wake/GroundCompressionMathTest. Giữ AirTunnelProfileTest và legacy tests.

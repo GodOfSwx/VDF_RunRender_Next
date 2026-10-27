@@ -1,6 +1,6 @@
 {
   "mode": "built-in image_gen",
-  "asset": "runtime/src/main/resources/assets/vdfrunrender/textures/vfx/orb_energy_core.png",
+  "asset": "src/next/resources/assets/vdfrunrender/textures/vfx/orb_energy_core.png",
   "prompt": "Use case: stylized-concept. Asset type: one NEW flat unwrapped UV material map for the inner core of a 3D energy orb. Rectangular 2:1 image, fill the entire frame. Monochrome white and neutral grey ONLY so runtime can tint it blue, red or purple. Soft thick folds of luminous vapor and curling fluid energy, like dense mist being stirred from within, with three or four broad rolling forms and darker gaps giving internal depth. High-quality smooth realtime fantasy VFX texture. Bright off-white hot folds, medium grey cloudy volume, some deep grey pockets. No orb or circle drawn into the image, no central disk, no halo or vignette, no scene or lighting direction. No blue, no colored pixels, no electric lightning, no rock, marble, water, cracks, fine branching filaments or sparks. No symbols/text/grid/UI. Calm low-contrast upper and lower edges. This is an entirely new texture, not a variation of a blue plasma image. Flat full-frame MATERIAL MAP, not a ball picture.",
   "note": "Only this new core map is used. Shell/rim/inflow particles use geometry and vertex colors, with no texture."
 }

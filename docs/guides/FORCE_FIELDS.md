@@ -168,6 +168,6 @@ It writes captures and telemetry under
 [quality skill](../../.agents/skills/runrender-quality/SKILL.md) for client prerequisites.
 
 Simulation and binding are implemented in
-[ForceFieldSampler](../../core/src/main/java/dev/archetype/vfx/core/ForceFieldSampler.java),
-[CoreParticleMotion](../../core/src/main/java/dev/archetype/vfx/core/playback/CoreParticleMotion.java),
-and [VdfComponentDecoder](../../core/src/main/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java).
+[ForceFieldSampler](../../src/core/java/dev/archetype/vfx/core/ForceFieldSampler.java),
+[CoreParticleMotion](../../src/core/java/dev/archetype/vfx/core/playback/CoreParticleMotion.java),
+and [VdfComponentDecoder](../../src/core/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java).

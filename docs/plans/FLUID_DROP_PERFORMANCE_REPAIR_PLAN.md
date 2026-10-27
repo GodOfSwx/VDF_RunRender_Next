@@ -119,14 +119,14 @@ phép chia hay công thức trong lượt thử tiếp theo.
 
 | Phần | File hiện có cần đọc/sửa theo bằng chứng | Trách nhiệm |
 |---|---|---|
-| CPU solver | `core/src/main/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java` | Core: pass cặp, scratch, selector, giữ WCSPH/PBF và legacy overload |
-| Tái sử dụng dữ liệu | `core/src/main/java/dev/archetype/vfx/core/SpatialHashGrid.java`, `SphFluidSolver.java`, `compute/FluidComputeLayout.java` | Core: reuse hoặc helper nhỏ nếu thật sự cần; không gộp hai solver trong một refactor lớn |
-| Clock/playback | `core/src/main/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java` | Core: kiểm dt/substep/history; chỉ sửa nếu có repro riêng |
-| Backend bridge | `core/src/main/java/dev/archetype/vfx/core/compute/ComputeRegistry.java` | Core: kiểm staging, fallback và authoritative commit; không sửa API nếu chưa cần |
-| Runtime | `runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java`, `render/BasicRenderBackend.java`, `diagnostics/VfxProfiler.java` | Runtime: đo tick/prepare/render; chỉ sửa hotspot đã xác minh |
-| GPU capability | `runtime/src/main/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java` | Runtime: giữ reject spec không hỗ trợ và state restoration |
-| Fixtures | `runtime/src/main/resources/assets/vdfrunrender/vdf/audit/fluid_drop.vdf.json`, `liquid_surface_mesh_water.vdf.json`, `liquid_water.vdf.json` | Giữ asset gốc làm workload; test variant phải đặt tên riêng |
-| Tests/probes | Các test fluid/compute hiện có; `runtime/src/probe/.../FluidTraitsRenderProbe.java`, `tools/run-fluid-traits-probe.py`, `tools/tests/` | QA/tools: mở rộng đúng scope; giữ các kiểm visual/lifecycle hiện hữu |
+| CPU solver | `src/core/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java` | Core: pass cặp, scratch, selector, giữ WCSPH/PBF và legacy overload |
+| Tái sử dụng dữ liệu | `src/core/java/dev/archetype/vfx/core/SpatialHashGrid.java`, `SphFluidSolver.java`, `compute/FluidComputeLayout.java` | Core: reuse hoặc helper nhỏ nếu thật sự cần; không gộp hai solver trong một refactor lớn |
+| Clock/playback | `src/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java` | Core: kiểm dt/substep/history; chỉ sửa nếu có repro riêng |
+| Backend bridge | `src/core/java/dev/archetype/vfx/core/compute/ComputeRegistry.java` | Core: kiểm staging, fallback và authoritative commit; không sửa API nếu chưa cần |
+| Runtime | `src/next/java/dev/vdfrunrender/runtime/VdfInstance.java`, `render/BasicRenderBackend.java`, `diagnostics/VfxProfiler.java` | Runtime: đo tick/prepare/render; chỉ sửa hotspot đã xác minh |
+| GPU capability | `src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java` | Runtime: giữ reject spec không hỗ trợ và state restoration |
+| Fixtures | `src/next/resources/assets/vdfrunrender/vdf/audit/fluid_drop.vdf.json`, `liquid_surface_mesh_water.vdf.json`, `liquid_water.vdf.json` | Giữ asset gốc làm workload; test variant phải đặt tên riêng |
+| Tests/probes | Các test fluid/compute hiện có; `tests/client/java/.../FluidTraitsRenderProbe.java`, `tools/run-fluid-traits-probe.py`, `tools/tests/` | QA/tools: mở rộng đúng scope; giữ các kiểm visual/lifecycle hiện hữu |
 
 Không chia hai người cùng sửa CPU backend. Thứ tự bàn giao: coordinator chốt
 harness/contract → Core triển khai từng candidate → Runtime tích hợp probe →
@@ -136,16 +136,16 @@ QA review thiết kế trước production và review lại code/bằng chứng 
 Artifact đã có trong triển khai; sự tồn tại của runner không đồng nghĩa các
 performance gate đã đạt:
 
-- `core/src/test/java/dev/archetype/vfx/core/FluidDropCpuBenchmark.java` và task
+- `benchmarks/core/java/dev/archetype/vfx/core/FluidDropCpuBenchmark.java` và task
   Gradle `:core:fluidDropBenchmark`: chạy whole playback asset, không chỉ kernel.
-- `core/src/main/java/dev/archetype/vfx/core/compute/FluidParticleForceGatherPool.java`
+- `src/core/java/dev/archetype/vfx/core/compute/FluidParticleForceGatherPool.java`
   cùng `FluidParticleForceGatherPoolTest`, `WcsphFastPathParityTest`,
   `FluidWcsphIntegrationAllocationTest` và `playback/FluidDropAssetReplayTest`:
   reference/parity, worker lifecycle, overflow, allocation và replay asset thật.
 - `tools/run-fluid-drop-cpu-benchmark.py` và
   `tools/tests/test_fluid_drop_cpu_benchmark.py`: chạy/kiểm ba tiến trình CPU,
   đối chiếu state hash, allocation, ngân sách và tốc độ tương đối.
-- `runtime/src/probe/java/dev/vdfrunrender/render/FluidDropPerformanceProbe.java`
+- `tests/client/java/dev/vdfrunrender/render/FluidDropPerformanceProbe.java`
   và `tools/run-fluid-drop-performance-probe.py`: world/frame timing riêng,
   dùng lại launch/render helpers hiện có thay vì copy toàn bộ launcher.
 - `tools/tests/test_fluid_drop_performance_probe.py`: kiểm verifier trước khi

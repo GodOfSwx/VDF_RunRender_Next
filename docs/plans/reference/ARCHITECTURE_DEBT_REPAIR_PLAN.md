@@ -42,15 +42,15 @@ khai P1/P2 ở §9; không dùng mô tả baseline này thay cho capability hi�
 
 D1 truy theo chuỗi:
 
-1. [capabilities.json](../../../runtime/src/main/resources/assets/vdfrunrender/capabilities.json)
+1. [capabilities.json](../../../src/next/resources/assets/vdfrunrender/capabilities.json)
    hiện chỉ có BILLBOARD, SPHERE, CUBE, DIRECTIONAL_HULL, RIBBON, CLOTH, ROD.
-2. [CoreCompiler.analyze](../../../core/src/main/java/dev/archetype/vfx/core/CoreCompiler.java)
+2. [CoreCompiler.analyze](../../../src/core/java/dev/archetype/vfx/core/CoreCompiler.java)
    từ chối kind ngoài geometryKinds và plane ngoài XY khi geometryPlane=false.
-3. [VdfDefinitionRegistry.validate](../../../runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java)
+3. [VdfDefinitionRegistry.validate](../../../src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java)
    từ chối các capability entry chưa SUPPORTED.
-4. [VdfRuntimeManager.createNode](../../../runtime/src/main/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java)
+4. [VdfRuntimeManager.createNode](../../../src/next/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java)
    bind rồi validate trước khi tạo instance.
-5. [BasicGeometryRenderProbe](../../../runtime/src/probe/java/dev/vdfrunrender/render/BasicGeometryRenderProbe.java)
+5. [BasicGeometryRenderProbe](../../../tests/client/java/dev/vdfrunrender/render/BasicGeometryRenderProbe.java)
    load trực tiếp bằng FlightDocuments rồi new VdfInstance, không đi qua bước 3–4.
 
 Đây là kết luận từ đường source, chưa phải regression mới đã chạy. P1 phải

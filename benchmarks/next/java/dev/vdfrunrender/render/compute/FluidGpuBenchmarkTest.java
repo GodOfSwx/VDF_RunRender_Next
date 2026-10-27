@@ -35,12 +35,12 @@ import static org.junit.jupiter.api.Assertions.*;
  *    - Mid-dispatch exception triggers immediate, clean fallback to CpuFallbackComputeBackend.stepFluid.
  *    - 0 dropped frames, valid committed physics state, accurate fallback counter.
  *
- * P3 gate split (ARCHITECTURE_DEBT_REPAIR_PLAN): this class needs an OpenGL
- * context and measures wall-clock dispatch — it is hardware/GPU timing, not
- * portable logic. Tagged "gl" so the logic gate excludes it; run the
- * dedicated :runtime:testGl task for the hardware gate on the target machine.
+ * Hardware/GPU timing lives in the benchmark source set, outside logic and
+ * GL correctness discovery. Run :runtime:benchmark explicitly on the target
+ * machine; CPU fallback does not establish physical GPU performance.
  */
 @Tag("gl")
+@Tag("benchmark")
 public class FluidGpuBenchmarkTest {
 
     private long window = 0;

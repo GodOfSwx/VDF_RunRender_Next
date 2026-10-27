@@ -30,12 +30,12 @@ khi sửa; không tạo lại một hệ lực hoặc một bộ schema song son
 
 | Phần | Nơi sở hữu | Hành vi hiện có |
 |---|---|---|
-| Asset gom/phóng | `runtime/src/main/resources/assets/vdfrunrender/vdf/audit/attraction_launch.vdf.json` | Hai phase `gather` → `launch`, chuyển ở 1.05 giây |
+| Asset gom/phóng | `src/next/resources/assets/vdfrunrender/vdf/audit/attraction_launch.vdf.json` | Hai phase `gather` → `launch`, chuyển ở 1.05 giây |
 | Gom | Component `gather_stream` | Burst 32 hạt LOCAL, spawn cầu bán kính 2.6, ATTRACT radius 4 / strength 12 |
 | Lõi | `charge_orb`, `charge_halo` | Mesh cầu và halo tại tâm, scale tăng trong lúc gom |
 | Phóng | `launch_head`, `launch_halo`, `launch_wake` | Đường LOCAL +Z, mặc định 14 block / 28 block/giây; wake chậm hơn đầu |
-| Test asset | `runtime/src/test/java/dev/vdfrunrender/runtime/AttractionLaunchAssetsTest.java` | Gom, lớn lõi, chuyển phase, hướng xoay, phóng chậm và hết vòng đời |
-| Probe client | `runtime/src/probe/java/dev/vdfrunrender/render/AttractionLaunchRenderProbe.java` | Chụp 5 giai đoạn, đo co cụm, vị trí đầu và trail riêng của wake |
+| Test asset | `tests/next/java/dev/vdfrunrender/runtime/AttractionLaunchAssetsTest.java` | Gom, lớn lõi, chuyển phase, hướng xoay, phóng chậm và hết vòng đời |
+| Probe client | `tests/client/java/dev/vdfrunrender/render/AttractionLaunchRenderProbe.java` | Chụp 5 giai đoạn, đo co cụm, vị trí đầu và trail riêng của wake |
 | Launcher/verifier | `tools/run-attraction-launch-probe.py`, `tools/tests/test_attraction_launch_probe.py` | Chạy client thật, kiểm tra telemetry và đọc PNG |
 | Hướng dẫn | `../../guides/FORCE_FIELDS.md` | Schema, tham số, tọa độ, API và giới hạn hiện tại |
 

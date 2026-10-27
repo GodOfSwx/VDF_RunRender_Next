@@ -27,16 +27,16 @@ Tạo ba effect nước loãng, dầu sệt và slime sệt: phun cụm giọt c
 
 | Phần | Đã có | Điểm cần xử lý |
 |---|---|---|
-| [SphFluidSpec](../../../core/src/main/java/dev/archetype/vfx/core/SphFluidSpec.java) | 13 trường, closed schema; viscosity, surface_tension, WCSPH/PBF | Tái sử dụng cấu hình, không tạo LiquidSpec hay hệ cohesion song song |
-| [VdfComponentDecoder](../../../core/src/main/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java) | Đọc `emission.particle_simulation.fluid` | Giữ đây là vị trí authoring chuẩn của V1 |
-| [CoreFluidSimulation](../../../core/src/main/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java) | Mỗi component có spec/layout riêng; Core tích phân và commit trạng thái | Không chuyển ownership sang Runtime; accessor fluid đầu tiên của VdfInstance chỉ là diagnostics |
-| [CPU backend](../../../core/src/main/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java) | WCSPH và PBF đều dùng viscosity và surface tension | Không viết lại solver để thêm những đặc tính đã hoạt động |
-| [GL backend](../../../runtime/src/main/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | Full-spec GL chỉ nhận WCSPH với viscosity=0 và surface_tension=0 | Ba mẫu có các lực này sẽ dùng CPU; không gọi đó là GPU fluid đã được kiểm chứng |
-| [BasicRenderBackend](../../../runtime/src/main/java/dev/vdfrunrender/render/BasicRenderBackend.java) | `renderParticles` đã có nhánh SphereGeometry | Validator chưa mở cho sphere fluid thông thường |
-| [VdfDefinitionRegistry](../../../runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | Particle hiện dùng static billboard, hoặc energy inflow sphere có điều kiện | Thêm điều kiện riêng, có giới hạn cho fluid sphere; giữ nguyên điều kiện energy |
-| [ParticleFeatures](../../../runtime/src/main/java/dev/vdfrunrender/runtime/ParticleFeatures.java) | Sweep, bounce/slide, sự kiện collision và child effect | Bán kính sweep hiện dùng size×.5; cần đúng bán kính sphere mới. Adapter hiện có allocation cần đo riêng |
-| [FluidSurfaceMesh](../../../core/src/main/java/dev/archetype/vfx/core/FluidSurfaceMesh.java) | Có thuật toán và unit test | Chưa nối vào production renderer; ngoài phạm vi đợt này |
-| [FluidSolidCoupler](../../../core/src/main/java/dev/archetype/vfx/core/FluidSolidCoupler.java) | Có thuật toán/test cloth/rod coupling | Chưa có production consumer; không mô tả thành tính năng đang chạy |
+| [SphFluidSpec](../../../src/core/java/dev/archetype/vfx/core/SphFluidSpec.java) | 13 trường, closed schema; viscosity, surface_tension, WCSPH/PBF | Tái sử dụng cấu hình, không tạo LiquidSpec hay hệ cohesion song song |
+| [VdfComponentDecoder](../../../src/core/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java) | Đọc `emission.particle_simulation.fluid` | Giữ đây là vị trí authoring chuẩn của V1 |
+| [CoreFluidSimulation](../../../src/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java) | Mỗi component có spec/layout riêng; Core tích phân và commit trạng thái | Không chuyển ownership sang Runtime; accessor fluid đầu tiên của VdfInstance chỉ là diagnostics |
+| [CPU backend](../../../src/core/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java) | WCSPH và PBF đều dùng viscosity và surface tension | Không viết lại solver để thêm những đặc tính đã hoạt động |
+| [GL backend](../../../src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | Full-spec GL chỉ nhận WCSPH với viscosity=0 và surface_tension=0 | Ba mẫu có các lực này sẽ dùng CPU; không gọi đó là GPU fluid đã được kiểm chứng |
+| [BasicRenderBackend](../../../src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java) | `renderParticles` đã có nhánh SphereGeometry | Validator chưa mở cho sphere fluid thông thường |
+| [VdfDefinitionRegistry](../../../src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | Particle hiện dùng static billboard, hoặc energy inflow sphere có điều kiện | Thêm điều kiện riêng, có giới hạn cho fluid sphere; giữ nguyên điều kiện energy |
+| [ParticleFeatures](../../../src/next/java/dev/vdfrunrender/runtime/ParticleFeatures.java) | Sweep, bounce/slide, sự kiện collision và child effect | Bán kính sweep hiện dùng size×.5; cần đúng bán kính sphere mới. Adapter hiện có allocation cần đo riêng |
+| [FluidSurfaceMesh](../../../src/core/java/dev/archetype/vfx/core/FluidSurfaceMesh.java) | Có thuật toán và unit test | Chưa nối vào production renderer; ngoài phạm vi đợt này |
+| [FluidSolidCoupler](../../../src/core/java/dev/archetype/vfx/core/FluidSolidCoupler.java) | Có thuật toán/test cloth/rod coupling | Chưa có production consumer; không mô tả thành tính năng đang chạy |
 
 `fluid_drop` đang đóng vai fixture lifecycle/multiplayer 512 billboard particles, rest_density=1000. Ví dụ geometry-level `fluid_droplet` dùng bộ số khác. **Giữ nguyên hai fixture đó**, tạo bộ mẫu mới có cùng nền số học để so sánh.
 
@@ -88,9 +88,9 @@ Nếu cần helper dùng chung giữa validator/renderer/contact, đặt trong R
 
 **Runtime/render integrator:**
 
-- Sửa [VdfDefinitionRegistry](../../../runtime/src/main/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) theo predicate trên.
-- Tái sử dụng sphere branch trong [BasicRenderBackend](../../../runtime/src/main/java/dev/vdfrunrender/render/BasicRenderBackend.java). Chỉ sửa renderer khi test chỉ ra chỗ thiếu; không thêm custom GLSL hoặc một renderer fluid thứ hai.
-- Rà [RenderQuality](../../../runtime/src/main/java/dev/vdfrunrender/render/RenderQuality.java), [RenderBounds](../../../runtime/src/main/java/dev/vdfrunrender/render/RenderBounds.java), material pass và wire mode: count theo geometry thật, bounds chứa toàn bộ vertex được submit, không giữ chi phí sau death/opacity=0.
+- Sửa [VdfDefinitionRegistry](../../../src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) theo predicate trên.
+- Tái sử dụng sphere branch trong [BasicRenderBackend](../../../src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java). Chỉ sửa renderer khi test chỉ ra chỗ thiếu; không thêm custom GLSL hoặc một renderer fluid thứ hai.
+- Rà [RenderQuality](../../../src/next/java/dev/vdfrunrender/render/RenderQuality.java), [RenderBounds](../../../src/next/java/dev/vdfrunrender/render/RenderBounds.java), material pass và wire mode: count theo geometry thật, bounds chứa toàn bộ vertex được submit, không giữ chi phí sau death/opacity=0.
 - Thêm `FluidDropletRenderTest`: sphere có extent trên cả XYZ, dùng đúng radius×size, alpha/color đúng, output nằm trong bounds, cost đủ cho output ở quality thực tế.
 - Test quality thay đổi không đổi Core hash, số giọt mô phỏng hoặc timeline; chỉ thay admission/facets của render.
 - Giữ các panel, slider hiện có, gizmo/marker, pause/step/scrub và render stages.
@@ -99,7 +99,7 @@ Nếu cần helper dùng chung giữa validator/renderer/contact, đặt trong R
 
 **Runtime/assets; sau bước 1:**
 
-Tạo dưới `runtime/src/main/resources/assets/vdfrunrender/vdf/audit/`:
+Tạo dưới `src/next/resources/assets/vdfrunrender/vdf/audit/`:
 
 - `liquid_water.vdf.json` — id `vdfrunrender:audit/liquid_water`.
 - `liquid_oil.vdf.json` — id `vdfrunrender:audit/liquid_oil`.
@@ -141,7 +141,7 @@ Hai chế độ so sánh:
 
 **QA/probe; sau assets và contact ổn định:**
 
-Tạo `runtime/src/probe/java/dev/vdfrunrender/render/FluidTraitsRenderProbe.java`, `tools/run-fluid-traits-probe.py` và `tools/tests/test_fluid_traits_probe.py`. Launcher theo chuẩn script hiện có: client thật chạy nền, đọc prerequisites trước chạy, kết thúc có timeout, output mới, không ghi đè baseline.
+Tạo `tests/client/java/dev/vdfrunrender/render/FluidTraitsRenderProbe.java`, `tools/run-fluid-traits-probe.py` và `tools/tests/test_fluid_traits_probe.py`. Launcher theo chuẩn script hiện có: client thật chạy nền, đọc prerequisites trước chạy, kết thúc có timeout, output mới, không ghi đè baseline.
 
 Probe phải có:
 

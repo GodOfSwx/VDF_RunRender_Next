@@ -55,7 +55,7 @@ Adapt this shape to the changed contract; do not add duplicate vector tests just
 
 ## Seeds and replay
 
-Existing examples of checkpoint and particle replay are in `core/src/test/java/dev/archetype/vfx/core/CheckpointDeltaTest.java`. Use a small fixture exercising the changed feature and follow this shape:
+Existing examples of checkpoint and particle replay are in `tests/core/java/dev/archetype/vfx/core/CheckpointDeltaTest.java`. Use a small fixture exercising the changed feature and follow this shape:
 
 1. Start independent instances from the same definition, parameters, origin, and seed. Set the seed before advancing; do not rely on a shared global RNG.
 2. Advance through the same explicit steps. Ensure the fixture actually emits particles or activates the solver; empty snapshots can make a replay test pass vacuously.

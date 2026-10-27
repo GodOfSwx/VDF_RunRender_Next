@@ -25,7 +25,7 @@ Generated reports can be stale. Record the timestamp, code/build identity when a
 
 ## Interpret correctly
 
-`runtime/src/main/java/dev/vdfrunrender/diagnostics/VfxProfiler.java` records client-thread CPU durations for `LOCAL_TICK`, `NETWORK_TICK`, `PREPARE`, `SUBMIT`, `FLUSH`, and `RENDER`. Its rolling window contains up to 240 samples. It also reports frame counters and compute dispatch/fallback counts.
+`src/next/java/dev/vdfrunrender/diagnostics/VfxProfiler.java` records client-thread CPU durations for `LOCAL_TICK`, `NETWORK_TICK`, `PREPARE`, `SUBMIT`, `FLUSH`, and `RENDER`. Its rolling window contains up to 240 samples. It also reports frame counters and compute dispatch/fallback counts.
 
 CPU submission/flush time is not GPU execution time. Flush count is not a count of every driver draw call; dispatch counts are not GPU timings. Check stage nesting before adding durations. Its `snapshot()`/`describe()` allocate on demand; account for diagnostic overhead when interpreting allocation samples.
 

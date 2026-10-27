@@ -32,7 +32,7 @@ Preserve `VdfEffectBrowserScreen`, panel layouts/surfaces, parameter sliders, pa
 
 ```powershell
 # Logic gate: dev.ps1 locates JDK 21, sets local temp paths, runs offline.
-# Excludes JUnit tag "gl" (hardware/GL/timing tests run only in the testgl gate).
+# Logic gate excludes JUnit tags "gl" and "benchmark"; testgl runs GL correctness tests, while timing benchmarks run separately.
 powershell.exe -File dev.ps1 test
 
 # Hardware/GL gate (target GPU): logic gate plus the GL-tagged tests.
@@ -49,7 +49,7 @@ powershell.exe -File dev.ps1 run
 .\gradlew.bat :runtime:runClient -PburstProbe --offline --no-daemon --console=plain --max-workers=1
 ```
 
-`run-world-probe`, `run-panel-probe`, and `run-burst-probe` are game directories selected by Gradle properties. Read the matching implementation under `runtime/src/probe/` and inspect its current output/termination conditions before claiming success.
+`run-world-probe`, `run-panel-probe`, and `run-burst-probe` are game directories selected by Gradle properties. Read the matching implementation under `tests/client/java/` and inspect its current output/termination conditions before claiming success.
 
 ## Two-client and wake probes
 

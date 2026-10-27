@@ -192,7 +192,7 @@ Sau khi sửa resource pack đang bật:
 2. Đợi reload hoàn tất và kiểm tra lỗi asset trong browser/log.
 3. Phát lại effect, ví dụ `/vdf preset sphere cross`.
 
-`/reload` là reload dữ liệu server, không thay cho reload tài nguyên client này. Nếu sửa file trong `runtime/src/main/resources` khi chạy development, chạy lại task `:runtime:processResources` để cập nhật resources đầu ra rồi reload client. Spec là cấu hình tĩnh theo lần phát; hướng dẫn này không thêm live slider hoặc expressions cho các trường trên.
+`/reload` là reload dữ liệu server, không thay cho reload tài nguyên client này. Nếu sửa file trong `src/next/resources` khi chạy development, chạy lại task `:runtime:processResources` để cập nhật resources đầu ra rồi reload client. Spec là cấu hình tĩnh theo lần phát; hướng dẫn này không thêm live slider hoặc expressions cho các trường trên.
 
 ## API mạng và TTL
 
@@ -216,4 +216,4 @@ API nhận 1..1200 ticks; nếu upper bound vượt giới hạn, giảm thời 
 - Visual passes dùng vanilla Minecraft shaders. Kiểm chứng một shader pack cụ thể cần chạy trong môi trường đó.
 - Yêu cầu allocation áp dụng cho steady-state tick/render; setup/capacity growth và xuất PNG/JSON là giai đoạn khác. Phép đo render/bounds/cost với consumer không cấp phát chỉ chứng minh các đường được đo, không chứng minh toàn engine hoặc GPU.
 
-Mã nguồn chính: [AirTunnelSpec](../../core/src/main/java/dev/archetype/vfx/core/AirTunnelSpec.java), [GroundCompressionSpec](../../core/src/main/java/dev/archetype/vfx/core/GroundCompressionSpec.java), [AirTunnelProfile](../../core/src/main/java/dev/archetype/vfx/core/wake/AirTunnelProfile.java), [GroundCompressionMath](../../core/src/main/java/dev/archetype/vfx/core/wake/GroundCompressionMath.java), [GroundCompressionPlayback](../../runtime/src/main/java/dev/vdfrunrender/runtime/GroundCompressionPlayback.java), [GroundCompressionRenderer](../../runtime/src/main/java/dev/vdfrunrender/render/GroundCompressionRenderer.java).
+Mã nguồn chính: [AirTunnelSpec](../../src/core/java/dev/archetype/vfx/core/AirTunnelSpec.java), [GroundCompressionSpec](../../src/core/java/dev/archetype/vfx/core/GroundCompressionSpec.java), [AirTunnelProfile](../../src/core/java/dev/archetype/vfx/core/wake/AirTunnelProfile.java), [GroundCompressionMath](../../src/core/java/dev/archetype/vfx/core/wake/GroundCompressionMath.java), [GroundCompressionPlayback](../../src/next/java/dev/vdfrunrender/runtime/GroundCompressionPlayback.java), [GroundCompressionRenderer](../../src/next/java/dev/vdfrunrender/render/GroundCompressionRenderer.java).

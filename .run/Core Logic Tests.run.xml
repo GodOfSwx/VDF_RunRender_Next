@@ -6,13 +6,13 @@
       <option name="externalSystemIdString" value="GRADLE" />
       <option name="scriptParameters" value="--offline --console=plain --max-workers=1" />
       <option name="taskDescriptions"><list /></option>
-      <option name="taskNames"><list><option value=":core:test" /></list></option>
+      <option name="taskNames"><list><option value=":core:check" /></list></option>
       <option name="vmOptions" value="-Djdk.net.unixdomain.tmpdir=$PROJECT_DIR$/.tmp -Djava.io.tmpdir=$PROJECT_DIR$/.tmp" />
     </ExternalSystemSettings>
     <ExternalSystemDebugServerProcess>true</ExternalSystemDebugServerProcess>
     <ExternalSystemReattachDebugProcess>true</ExternalSystemReattachDebugProcess>
     <DebugAllEnabled>false</DebugAllEnabled>
-    <RunAsTest>true</RunAsTest>
+    <RunAsTest>false</RunAsTest>
     <method v="2" />
   </configuration>
 </component>

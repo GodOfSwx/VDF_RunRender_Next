@@ -107,7 +107,7 @@ types. Đây là các khoảng hở cần sửa trước khi dùng report đóng
 
 ### C1c. Runner determinism hiện có
 
-Tái sử dụng `core/src/test/java/dev/archetype/vfx/core/DeterminismBundleMain.java`.
+Tái sử dụng `tests/core/java/dev/archetype/vfx/core/DeterminismBundleMain.java`.
 Không viết runner mới vì tưởng source chưa có. Hiện serialization giới hạn
 16 row/hạt và 24 vertex, mesh chủ yếu ghi Y; `verify` dựng lại stream vào thư
 mục tham chiếu và chỉ báo digest khác. Đây chưa phải full-state comparator.
@@ -306,8 +306,8 @@ Không tự mua cloud/đăng ký CI hoặc dùng CPU emulator làm bằng chứn
 1. Dùng gate logic cho thay đổi Java/runtime; đọc actual tasks/results, kể cả
    allocation task riêng. Chỉ chạy lại các focused tests/gate bị ảnh hưởng sau
    sửa, không chạy full suite sau từng comment hoặc Markdown edit.
-2. GL tests chỉ chạy targeted khi pass/state/shader đổi; không dùng full testgl
-   kéo benchmark không liên quan. Kiểm client hiện được bỏ qua; không tự mở
+2. Chạy GL correctness tests targeted khi pass/state/shader đổi; full testgl
+   gate loại timing benchmark riêng. Kiểm client hiện được bỏ qua; không tự mở
    Minecraft. Nếu sau này nhận kiểm client, dùng thư mục run/world/server sẵn,
    fixtures trong normal assets; không thêm game directories/run configs rải rác.
    C0 phải đối chiếu riêng các nghĩa vụ bằng chứng: plane/spline visual, OBJ/MTL
