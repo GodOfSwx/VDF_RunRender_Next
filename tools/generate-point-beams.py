@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,math
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'runtime/src/main/resources/assets/vdfrunrender/vdf/audit'
+OUT=ROOT/'src/next/resources/assets/vdfrunrender/vdf/audit'
 def driver(prop,keys):return dict(property=prop,clock='ELEMENT_AGE',interpolation='LINEAR',keys=[dict(time=t,value=v) for t,v in keys])
 def scene(name,moving):
     doc=dict(vdf_version=1,id='vdfrunrender:audit/'+name,metadata=dict(effect_kind='BEAM',procedural_profile='runrender:point_beam'),

@@ -88,25 +88,25 @@ class FluidSurfaceProbeTest(unittest.TestCase):
         self.assertTrue(128 <= surface["max_triangles"] <= 16384)
 
     def test_asset_rejects_support_radius_smaller_than_smoothing_radius(self):
-        asset_path = ROOT / "runtime/src/main/resources/assets/vdfrunrender/vdf/audit/liquid_surface_mesh_water.vdf.json"
+        asset_path = ROOT / "src/next/resources/assets/vdfrunrender/vdf/audit/liquid_surface_mesh_water.vdf.json"
         asset = json.loads(asset_path.read_text(encoding="utf-8"))
         asset["geometries"][0]["radius"] = 0.1
         with tempfile.TemporaryDirectory(dir=ROOT / ".tmp") as tmp:
             tmp_path = Path(tmp)
-            target = tmp_path / "runtime/src/main/resources/assets/vdfrunrender/vdf/audit"
+            target = tmp_path / "src/next/resources/assets/vdfrunrender/vdf/audit"
             target.mkdir(parents=True)
             (target / "liquid_surface_mesh_water.vdf.json").write_text(json.dumps(asset), encoding="utf-8")
             with self.assertRaises(AssertionError):
                 probe.verify_asset(tmp_path)
 
     def test_asset_accepts_low_density_surface_boundary(self):
-        asset_path = ROOT / "runtime/src/main/resources/assets/vdfrunrender/vdf/audit/liquid_surface_mesh_water.vdf.json"
+        asset_path = ROOT / "src/next/resources/assets/vdfrunrender/vdf/audit/liquid_surface_mesh_water.vdf.json"
         asset = json.loads(asset_path.read_text(encoding="utf-8"))
         surface = asset["components"][0]["emission"]["particle_simulation"]["fluid"]["surface"]
         surface["iso_level"] = 0.001
         with tempfile.TemporaryDirectory(dir=ROOT / ".tmp") as tmp:
             tmp_path = Path(tmp)
-            target = tmp_path / "runtime/src/main/resources/assets/vdfrunrender/vdf/audit"
+            target = tmp_path / "src/next/resources/assets/vdfrunrender/vdf/audit"
             target.mkdir(parents=True)
             target_file = target / "liquid_surface_mesh_water.vdf.json"
             target_file.write_text(json.dumps(asset), encoding="utf-8")

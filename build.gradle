@@ -5,5 +5,5 @@ allprojects {
     repositories { mavenCentral() }
 }
 project(':core') {
-    plugins.withId('java') { tasks.named('test') { workingDir rootProject.file('test-fixtures/core') } }
+    plugins.withId('java') { tasks.withType(Test).configureEach { workingDir = rootProject.file('tests/fixtures/core') } }
 }

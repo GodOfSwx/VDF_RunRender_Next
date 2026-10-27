@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'runtime/src/main/resources/assets/vdfrunrender/vdf/audit'
+OUT=ROOT/'src/next/resources/assets/vdfrunrender/vdf/audit'
 def curve(keys):return dict(interpolation='LINEAR',keys=[dict(time=t,value=v) for t,v in keys])
 def material(name,texture,blend='ALPHA',color=None):
     return dict(id=name,texture='vdfrunrender:textures/vfx/'+texture+'.png',color=color or [1,1,1,1],blend=blend,lighting='FULLBRIGHT')

@@ -5,7 +5,7 @@ from pathlib import Path
 import json, math, random, runpy
 
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'runtime/src/main/resources/assets/vdfrunrender/vdf/audit/lightning_strike.vdf.json'
+OUT=ROOT/'src/next/resources/assets/vdfrunrender/vdf/audit/lightning_strike.vdf.json'
 STRIKES=4
 PERIOD=1.8
 PULSE=[(0,0),(.04,1),(.12,.48),(.18,.95),(.26,.12),(.34,.78),(.43,.16),(.55,0),(PERIOD,0)]

@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,math
 ROOT=Path(__file__).resolve().parents[1]
-ASSETS=ROOT/'runtime/src/main/resources/assets/vdfrunrender/vdf/audit'
+ASSETS=ROOT/'src/next/resources/assets/vdfrunrender/vdf/audit'
 def curve(keys):return dict(interpolation='LINEAR',keys=[dict(time=t,value=v) for t,v in keys])
 def build(name,moving):
     doc=dict(vdf_version=1,id='vdfrunrender:audit/'+name,paths=[dict(id='origin',kind='LINEAR',space='LOCAL',start=[0,0,.08] if not moving else [0,0,0],end=[0,0,.08] if not moving else [0,0,0])])

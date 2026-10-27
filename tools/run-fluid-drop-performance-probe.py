@@ -23,7 +23,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_ROOT = ROOT / "runtime/build/reports/fluid-drop-performance"
 MODDEV = ROOT / "runtime/build/moddev"
-ASSET_REL = Path("runtime/src/main/resources/assets/vdfrunrender/vdf/audit/fluid_drop.vdf.json")
+ASSET_REL = Path("src/next/resources/assets/vdfrunrender/vdf/audit/fluid_drop.vdf.json")
 CPU_BACKEND_CLASS_REL = Path("dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.class")
 BANDS = ("early_0_25_to_2", "middle_2_to_6", "late_6_to_9_5")
 MIN_FRAMES = 1_000

@@ -1,6 +1,6 @@
 from pathlib import Path
 import math, struct, zlib
-ROOT=Path(__file__).resolve().parents[1]/'runtime/src/main/resources/assets/vdfrunrender/textures/vfx'
+ROOT=Path(__file__).resolve().parents[1]/'src/next/resources/assets/vdfrunrender/textures/vfx'
 def chunk(kind,data):return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data)&0xffffffff)
 def make(name,alpha,size=64):
     raw=bytearray()

@@ -83,7 +83,19 @@ sourceSets {
         java.srcDirs = [rootProject.file('src/core/java')]
         resources.srcDirs = []
     }
+    benchmark {
+        java.srcDirs = [rootProject.file('benchmarks/core/java')]
+        compileClasspath += sourceSets.main.output + configurations.compileClasspath
+        runtimeClasspath += sourceSets.main.output + configurations.runtimeClasspath
+    }
+    test {
+        java.srcDirs = [rootProject.file('tests/core/java')]
+        resources.srcDirs = [rootProject.file('tests/core/resources')]
+        compileClasspath += sourceSets.benchmark.output
+        runtimeClasspath += sourceSets.benchmark.output
+    }
 }
+tasks.named('compileTestJava') { dependsOn tasks.named('compileBenchmarkJava') }
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
@@ -123,7 +135,7 @@ tasks.register('acceptanceTest', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'dev.archetype.vfx.core.CoreAcceptanceTest'
-    workingDir = projectDir
+    workingDir = rootProject.file('tests/fixtures/core')
     if (providers.gradleProperty('parityFixture').isPresent()) {
         args providers.gradleProperty('parityFixture').get()
     }
@@ -132,22 +144,22 @@ tasks.register('simulateExample', JavaExec) {
     dependsOn classes
     classpath = sourceSets.main.runtimeClasspath
     mainClass = application.mainClass
-    workingDir = projectDir
-    args 'simulate', 'examples/golden_dome.vdf.json', 'build/golden-dome.snapshot.json', '1.7'
+    workingDir = rootProject.file('tests/fixtures/core')
+    args 'simulate', 'examples/golden_dome.vdf.json', rootProject.file('core/build/golden-dome.snapshot.json').absolutePath, '1.7'
 }
 
 tasks.register('allocationProbe', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'dev.archetype.vfx.core.AllocationProbe'
-    workingDir = projectDir
+    workingDir = rootProject.file('tests/fixtures/core')
 }
 
 tasks.register('upgradeAllocationProbe', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'dev.archetype.vfx.core.RuntimeUpgradeAllocationProbe'
-    workingDir = projectDir
+    workingDir = rootProject.file('tests/fixtures/core')
 }
 
 tasks.register('verifyCoreBoundary', VerifyCoreBoundaryTask) {
@@ -192,16 +204,16 @@ tasks.named('jacocoTestCoverageVerification') {
 }
 
 tasks.register('batchEvaluatorBenchmark', JavaExec) {
-    dependsOn testClasses
-    classpath = sourceSets.test.runtimeClasspath
+    dependsOn tasks.named('compileBenchmarkJava')
+    classpath = sourceSets.benchmark.runtimeClasspath
     mainClass = 'dev.archetype.vfx.core.BatchEvaluatorBenchmark'
-    workingDir = projectDir
+    workingDir = rootProject.file('tests/fixtures/core')
 }
 
 tasks.register('fluidDropBenchmark', JavaExec) {
     group = 'verification'
     description = 'Measures the authored fluid_drop playback workload in an independent JVM process.'
-    dependsOn testClasses
+    dependsOn tasks.named('compileBenchmarkJava')
     def modeProvider = providers.gradleProperty('fluidDropMode').orElse('candidate')
     def runIndexProvider = providers.gradleProperty('fluidDropRunIndex').orElse('1')
     def minSamplesProvider = providers.gradleProperty('fluidDropMinimumBandSamples').orElse('100')
@@ -212,9 +224,9 @@ tasks.register('fluidDropBenchmark', JavaExec) {
     def baselineClasses = providers.gradleProperty('fluidDropCoreClasses')
     def baselineDirectory = baselineClasses.isPresent() ? rootProject.file(baselineClasses.get()) : null
 
-    classpath = sourceSets.test.runtimeClasspath
+    classpath = sourceSets.benchmark.runtimeClasspath
     if (baselineClasses.isPresent()) {
-        classpath = files(baselineDirectory, sourceSets.test.runtimeClasspath)
+        classpath = files(baselineDirectory, sourceSets.benchmark.runtimeClasspath)
     }
     mainClass = 'dev.archetype.vfx.core.FluidDropCpuBenchmark'
     workingDir = rootProject.projectDir
@@ -225,8 +237,8 @@ tasks.register('fluidDropBenchmark', JavaExec) {
     if (baselineClasses.isPresent()) {
         systemProperty 'fluidDropCoreClasses', baselineDirectory.absolutePath
     }
-    inputs.file(rootProject.file('runtime/src/main/resources/assets/vdfrunrender/vdf/audit/fluid_drop.vdf.json'))
-    inputs.files(sourceSets.test.output.classesDirs)
+    inputs.file(rootProject.file('src/next/resources/assets/vdfrunrender/vdf/audit/fluid_drop.vdf.json'))
+    inputs.files(sourceSets.benchmark.output.classesDirs)
     inputs.files(sourceSets.main.output.classesDirs)
     outputs.file(configuredOutput.orElse(defaultOutput).get())
     outputs.upToDateWhen { false }

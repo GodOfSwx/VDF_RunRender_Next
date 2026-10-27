@@ -15,7 +15,8 @@ __pycache__/
 /run/
 /run-*/
 /.tmp/
-/logs/
+logs/
+*.log.gz
 *.log
 *.jfr
 *.hprof

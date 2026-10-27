@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 R=Path(__file__).resolve().parents[1]
 def write(p,s):p.write_text(s,encoding='utf-8',newline='\r\n')
-assets=R/'runtime/src/main/resources/assets/vdfrunrender/vdf/audit'
+assets=R/'src/next/resources/assets/vdfrunrender/vdf/audit'
 doc=json.loads((assets/'fire_plume.vdf.json').read_text());doc['id']='vdfrunrender:audit/fire_hand'
 for path in doc['paths']:
  for key in ['start','end']:path[key]=[round(v*.35,9) for v in [path[key][0],path[key][1]+1.3,path[key][2]+.45]]

@@ -2,7 +2,7 @@
 from pathlib import Path
 import json, math, runpy, struct, zlib, sys
 ROOT=Path(__file__).resolve().parents[1]
-ASSETS=ROOT/'runtime/src/main/resources/assets/vdfrunrender'
+ASSETS=ROOT/'src/next/resources/assets/vdfrunrender'
 
 def flame_pixel(x,y):
     t=(.92-y)/1.86

@@ -35,7 +35,7 @@ FLUID_TRAIT_PROBE_SPEC.loader.exec_module(FLUID_TRAIT_PROBE)
 
 
 def verify_asset(root: Path) -> dict:
-    asset_path = root / "runtime/src/main/resources/assets/vdfrunrender/vdf/audit/liquid_surface_mesh_water.vdf.json"
+    asset_path = root / "src/next/resources/assets/vdfrunrender/vdf/audit/liquid_surface_mesh_water.vdf.json"
     asset = json.loads(asset_path.read_text(encoding="utf-8"))
     assert asset.get("id") == "vdfrunrender:audit/liquid_surface_mesh_water"
     components = asset.get("components")

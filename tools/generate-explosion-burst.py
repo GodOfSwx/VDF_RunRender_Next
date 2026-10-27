@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,math
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'runtime/src/main/resources/assets/vdfrunrender/vdf/audit'
+OUT=ROOT/'src/next/resources/assets/vdfrunrender/vdf/audit'
 def curve(keys):return dict(interpolation='LINEAR',keys=[dict(time=t,value=v) for t,v in keys])
 def driver(prop,keys):return dict(property=prop,clock='ELEMENT_AGE',**curve(keys))
 def build():

@@ -8,6 +8,10 @@ sourceSets {
         java.srcDirs = [rootProject.file('src/next/java')]
         resources.srcDirs = [rootProject.file('src/next/resources')]
     }
+    test {
+        java.srcDirs = [rootProject.file('tests/next/java')]
+        resources.srcDirs = [rootProject.file('tests/next/resources')]
+    }
 }
 neoForge {
     version = project.neo_version
@@ -21,6 +25,7 @@ neoForge {
 // Manual browser samples use the normal client/game directory, without probe automation.
 if (providers.gradleProperty('distortionPreview').isPresent()) {
     def preview = sourceSets.create('distortionPreview')
+    preview.resources.srcDirs = [rootProject.file('tests/client/preview/resources')]
     neoForge.mods.vdfrunrender.sourceSet(preview)
     neoForge.runs.client.jvmArgument('-Dvdfrunrender.distortionPreview=true')
 }
@@ -64,6 +69,8 @@ tasks.withType(JavaCompile).configureEach { options.release=21; options.encoding
 tasks.withType(AbstractArchiveTask).configureEach { preserveFileTimestamps=false; reproducibleFileOrder=true }
 
 def probe = sourceSets.create('probe')
+probe.java.srcDirs = [rootProject.file('tests/client/java')]
+probe.resources.srcDirs = [rootProject.file('tests/client/resources')]
 probe.compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
 probe.runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
 sourceSets.test.compileClasspath += probe.output

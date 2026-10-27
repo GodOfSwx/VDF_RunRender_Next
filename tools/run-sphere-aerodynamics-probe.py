@@ -520,20 +520,20 @@ def main():
 
     # 3. Output manifest SHA-256 hashes
     manifest_sources = {
-        "Model.java": "core/src/main/java/dev/archetype/vfx/core/Model.java",
-        "VdfComponentDecoder.java": "core/src/main/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java",
-        "AirTunnelProfile.java": "core/src/main/java/dev/archetype/vfx/core/wake/AirTunnelProfile.java",
-        "AirTunnelPlayback.java": "runtime/src/main/java/dev/vdfrunrender/runtime/AirTunnelPlayback.java",
-        "GroundCompressionPlayback.java": "runtime/src/main/java/dev/vdfrunrender/runtime/GroundCompressionPlayback.java",
-        "VdfRuntimeManager.java": "runtime/src/main/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java",
-        "VdfInstance.java": "runtime/src/main/java/dev/vdfrunrender/runtime/VdfInstance.java",
-        "AirTunnelRenderer.java": "runtime/src/main/java/dev/vdfrunrender/render/AirTunnelRenderer.java",
-        "GroundCompressionRenderer.java": "runtime/src/main/java/dev/vdfrunrender/render/GroundCompressionRenderer.java",
-        "RenderQuality.java": "runtime/src/main/java/dev/vdfrunrender/render/RenderQuality.java",
-        "aero_sphere.vdf.json": "runtime/src/main/resources/assets/vdfrunrender/vdf/audit/aero_sphere.vdf.json",
-        "AirTunnelSpec.java": "core/src/main/java/dev/archetype/vfx/core/AirTunnelSpec.java",
-        "GroundCompressionSpec.java": "core/src/main/java/dev/archetype/vfx/core/GroundCompressionSpec.java",
-        "GroundCompressionMath.java": "core/src/main/java/dev/archetype/vfx/core/wake/GroundCompressionMath.java"
+        "Model.java": "src/core/java/dev/archetype/vfx/core/Model.java",
+        "VdfComponentDecoder.java": "src/core/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java",
+        "AirTunnelProfile.java": "src/core/java/dev/archetype/vfx/core/wake/AirTunnelProfile.java",
+        "AirTunnelPlayback.java": "src/next/java/dev/vdfrunrender/runtime/AirTunnelPlayback.java",
+        "GroundCompressionPlayback.java": "src/next/java/dev/vdfrunrender/runtime/GroundCompressionPlayback.java",
+        "VdfRuntimeManager.java": "src/next/java/dev/vdfrunrender/runtime/VdfRuntimeManager.java",
+        "VdfInstance.java": "src/next/java/dev/vdfrunrender/runtime/VdfInstance.java",
+        "AirTunnelRenderer.java": "src/next/java/dev/vdfrunrender/render/AirTunnelRenderer.java",
+        "GroundCompressionRenderer.java": "src/next/java/dev/vdfrunrender/render/GroundCompressionRenderer.java",
+        "RenderQuality.java": "src/next/java/dev/vdfrunrender/render/RenderQuality.java",
+        "aero_sphere.vdf.json": "src/next/resources/assets/vdfrunrender/vdf/audit/aero_sphere.vdf.json",
+        "AirTunnelSpec.java": "src/core/java/dev/archetype/vfx/core/AirTunnelSpec.java",
+        "GroundCompressionSpec.java": "src/core/java/dev/archetype/vfx/core/GroundCompressionSpec.java",
+        "GroundCompressionMath.java": "src/core/java/dev/archetype/vfx/core/wake/GroundCompressionMath.java"
     }
     manifest_classes = {
         "AirTunnelProfile.class": "core/build/classes/java/main/dev/archetype/vfx/core/wake/AirTunnelProfile.class",

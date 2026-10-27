@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'runtime/src/main/resources/assets/vdfrunrender/vdf/audit'
+OUT=ROOT/'src/next/resources/assets/vdfrunrender/vdf/audit'
 for name,kind in [('projectile_sparks','LINEAR'),('projectile_explosion','LINEAR'),('projectile_arc_sparks','ARC'),('projectile_arc_explosion','ARC'),('motion_spiral','SPIRAL'),('motion_helix','HELIX'),('motion_zigzag','ZIGZAG'),('motion_zigzag_smooth','ZIGZAG_SMOOTH')]:
     motion=dict(kind=kind,range=8,speed=8)
     if kind=='ARC':motion['height']=3
