@@ -3,6 +3,12 @@ version = '0.1.0'
 group = 'dev.vdfrunrender'
 base { archivesName = 'vdfrunrender-next' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+sourceSets {
+    main {
+        java.srcDirs = [rootProject.file('src/next/java')]
+        resources.srcDirs = [rootProject.file('src/next/resources')]
+    }
+}
 neoForge {
     version = project.neo_version
     parchment { minecraftVersion = project.parchment_minecraft_version; mappingsVersion = project.parchment_mappings_version }

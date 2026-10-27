@@ -78,6 +78,12 @@ java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }
     withSourcesJar()
 }
+sourceSets {
+    main {
+        java.srcDirs = [rootProject.file('src/core/java')]
+        resources.srcDirs = []
+    }
+}
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
