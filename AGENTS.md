@@ -5,12 +5,19 @@ RunRender uses Java 21 and Gradle, with a pure simulation module and a Minecraft
 ## Module boundaries
 
 ```text
-core/src/main/java/         Math, solvers, deterministic lifecycle, reusable snapshots
-core/src/test/java/         Platform-independent JUnit 5 regression tests
-runtime/src/main/java/      Minecraft adapters, rendering, UI, API and networking
-runtime/src/main/resources/ Effect assets, textures and translations
-runtime/src/probe/          Real client and multiplayer probe implementations
-tools/                     Asset generators and real-client probe launchers
+src/core/java/              Math, solvers, deterministic lifecycle, reusable snapshots
+src/next/java/              Minecraft adapters, rendering, UI, API and networking
+src/next/resources/         Effect assets, textures and translations
+tests/core/java/            Platform-independent JUnit 5 regression tests
+tests/core/resources/       Core test resources and fixtures
+tests/next/java/            Runtime unit tests (JVM/headless)
+tests/next/resources/       Runtime test resources and scenes
+tests/client/java/          Real client and multiplayer probe implementations
+tests/fixtures/core/        Core simulation test fixtures and targets
+benchmarks/core/            Core CPU and allocation benchmarks
+benchmarks/next/            Runtime performance benchmarks
+tools/                      Asset generators and real-client probe launchers
+docs/                       Architecture, plans, and guides
 ```
 
 - Core must not reference `net.minecraft`, `net.neoforged`, `net.minecraftforge`, `net.fabricmc`, `com.mojang`, `org.lwjgl`, `org.joml`, or runtime `dev.vdfrunrender` classes. `:core:verifyCoreBoundary` checks production source references and runtime dependency contents and is part of `:core:check`.
@@ -25,11 +32,11 @@ Read the existing implementation, clarify only consequential missing requirement
 
 ### Core engineer
 
-Own `core/`: vector/quaternion/spline math; cloth, collision, rods, fluid and other solvers; particle lifecycle; reusable SOA/double-buffered data. New formulas and solvers require deterministic JUnit 5 coverage. Keep platform/native dependencies outside Core.
+Own `src/core/java/` and `tests/core/`: vector/quaternion/spline math; cloth, collision, rods, fluid and other solvers; particle lifecycle; reusable SOA/double-buffered data. New formulas and solvers require deterministic JUnit 5 coverage. Keep platform/native dependencies outside Core.
 
 ### Runtime and render integrator
 
-Own `runtime/` integration, `BasicRenderBackend`, `PlaybackRenderTypes`, `CountingVertexConsumer`, texture/flipbook caches, interpolation, and authoring UI. Maintain the current `RenderLevelStageEvent.Stage.AFTER_LEVEL` and `RenderGuiEvent.Post` integration where applicable. Visual render passes use vanilla Minecraft shaders.
+Own `src/next/java/`, `src/next/resources/`, `tests/next/`, `BasicRenderBackend`, `PlaybackRenderTypes`, `CountingVertexConsumer`, texture/flipbook caches, interpolation, and authoring UI. Maintain the current `RenderLevelStageEvent.Stage.AFTER_LEVEL` and `RenderGuiEvent.Post` integration where applicable. Visual render passes use vanilla Minecraft shaders.
 
 ### Multiplayer and protocol specialist
 
@@ -56,6 +63,8 @@ Run from the project root. `dev.ps1` locates JDK 21, configures local temporary 
 | Area | Command | Evidence |
 |---|---|---|
 | Core suite/boundary/coverage | `.\gradlew.bat :core:check --offline --no-daemon --console=plain --max-workers=1` | Exit 0; inspect test and coverage results |
+| Core allocation gate | `.\gradlew.bat :core:allocationTest --offline --no-daemon --console=plain --max-workers=1` | Exit 0; exact-zero heap assertions |
+| Core benchmarks | `.\gradlew.bat :core:fluidDropBenchmark --offline --no-daemon --console=plain --max-workers=1` | Exit 0; independent JVM benchmark run |
 | Java/runtime logic gate (no GL/timing) | `powershell.exe -File dev.ps1 test` | Core check, runtime logic tests (excludes JUnit tag "gl") and runtime JAR succeed |
 | Hardware/GL gate (target GPU) | `powershell.exe -File dev.ps1 testgl` | Core check, runtime logic tests, GL-tagged tests and runtime JAR succeed |
 | Runtime JAR | `powershell.exe -File dev.ps1 build` | Exit 0 and produced JAR |
