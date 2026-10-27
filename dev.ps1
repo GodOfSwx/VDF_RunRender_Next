@@ -1,4 +1,4 @@
-param([ValidateSet('run','test','testgl','build')][string]$Action='run')
+param([ValidateSet('run','test','testgl','build','core','alloc')][string]$Action='run')
 $ErrorActionPreference='Stop'
 $javaPath=$env:JAVA_HOME
 if (-not $javaPath -or -not (Test-Path -LiteralPath "$javaPath\bin\java.exe")) {
@@ -22,10 +22,11 @@ if ($env:JAVA_TOOL_OPTIONS) {
     'run'    {@(':runtime:runClient')}
     'test'   {@(':core:check',':runtime:test',':runtime:jar')}
     'testgl' {@(':core:check',':runtime:test',':runtime:testGl',':runtime:jar')}
+    'core'   {@(':core:check')}
+    'alloc'  {@(':core:allocationTest')}
     'build'  {@(':runtime:jar')}}
 Push-Location -LiteralPath $PSScriptRoot
 try {
     & .\gradlew.bat @tasks --offline --no-daemon --console=plain --max-workers=1
     if ($LASTEXITCODE -ne 0) {throw "Gradle failed with exit code $LASTEXITCODE"}
 } finally {Pop-Location}
-
