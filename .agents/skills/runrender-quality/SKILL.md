@@ -12,6 +12,10 @@ Use `AGENTS.md` for team responsibilities and the current architecture. The proj
 - `core/` owns math, solvers, deterministic timelines, particle lifecycle, checkpoints, and reusable snapshots. It must not reference Minecraft, NeoForge/Forge/Fabric, Mojang, LWJGL, JOML, or `dev.vdfrunrender` runtime classes. `:core:verifyCoreBoundary` checks production sources and runtime dependencies.
 - `runtime/` adapts Minecraft state, attachments, collision sampling, network, audio, UI, interpolation, and vertex submission. Keep platform-independent math/state transitions in Core.
 - Follow current lifecycle ownership: Core integrates fluid per component; ordinary particles retain Core analytic/RK4 behavior. Do not introduce a blanket GPU integration bypass in `VdfInstance.tick`.
+- Distinguish a type's declaring module from the owner of its instances. A Core-defined buffer type can still be allocated, swapped, and prepared by Runtime; name both roles when a claim spans them.
+- Read call direction and the exact callee from real call sites, not from package layering or an API that merely exists. Confirm the production caller before asserting an edge.
+- Distinguish lifecycle triggers from each other and check which handler actually exists; do not merge world change, disconnect, and shutdown into one story.
+- Concrete project examples for these three rules: [ownership-and-call-evidence](references/ownership-and-call-evidence.md).
 - Preserve server timing/anchor authority in `ServerVfxPlayback`, `VfxPayloads.Start/Stop/Control`, and client seed/timeline replay. The server does not simulate particles.
 
 ## Rendering and existing compute backend

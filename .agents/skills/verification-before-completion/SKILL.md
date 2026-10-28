@@ -28,6 +28,8 @@ For documentation-only changes, do not launch Minecraft or add implementation-mi
 - Distinguish tests executed from Gradle `UP-TO-DATE`/`FROM-CACHE`; use `--rerun-tasks` when a fresh execution is needed for a regression or benchmark claim.
 - Inspect the final changed content. When Git is available, review its diff; otherwise compare the affected files with the planned scope and inspect actual files directly. Do not assume this workspace contains `.git`.
 - A green suite does not prove visual quality, zero allocation, shader-pack compatibility, physical GPU performance, or requirement completeness.
+- **A passing artifact gate does not validate the content it encodes.** Archify's `validate`/`deliver`/`check`/`browser-check` prove schema shape, routing, layout, and bytes; they cannot tell whether an arrow's direction, an ownership claim, or a method name matches the source. Re-derive each asserted fact from its call site or declaration after the gate passes, and say which facts were checked against source rather than against the gate.
+- When a document asserts a relationship between two named classes or methods, verify the declaration exists at the cited location and that a real call site has that direction. A plausible-sounding `ClassA.methodB` may be neither declared nor called.
 - Inspect GPU tests and probes for CPU fallback/skips before claiming hardware coverage. `VfxProfiler` exposes CPU stages and compute counters; it does not currently expose dedicated GPU upload/dispatch/readback timing stages.
 - `dev.ps1 run` launches the client; it is not an automated success gate. See [runrender-quality](../runrender-quality/SKILL.md) for explicit probe commands and prerequisites.
 

@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "RunRender Next — kiến trúc một lượt đọc",
+    "subtitle": "Core mô phỏng thuần Java (không Minecraft); Next là adapter/render/network. Server chỉ lập lịch và gửi lệnh — client mô phỏng lại. Compute tuỳ chọn, luôn có CPU fallback. Distortion/volume chỉ ở chế độ preview.",
+    "locale": "vi",
+    "output": "index.html",
+    "quality_profile": "showcase"
+  },
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Core · :core — pure Java, không Minecraft",
+      "wraps": ["cpu-fallback", "compute-registry", "core-instance", "core-types"],
+      "pad": 16
+    }
+  ],
+  "components": [
+    {
+      "id": "assets",
+      "type": "database",
+      "label": "1 Effect assets",
+      "sublabel": "vdf/**/*.vdf.json · caps",
+      "tag": "NEXT",
+      "pos": [380, 30],
+      "size": [190, 62]
+    },
+    {
+      "id": "registry",
+      "type": "backend",
+      "label": "2 VdfDefinitionRegistry",
+      "sublabel": "parse · analyze · retain",
+      "tag": "NEXT",
+      "pos": [380, 140],
+      "size": [190, 62]
+    },
+    {
+      "id": "manager",
+      "type": "backend",
+      "label": "3 VdfRuntimeManager",
+      "sublabel": "admit · budget 64",
+      "tag": "NEXT",
+      "pos": [380, 250],
+      "size": [190, 62]
+    },
+    {
+      "id": "instance",
+      "type": "backend",
+      "label": "4 VdfInstance",
+      "sublabel": "sở hữu prev/current",
+      "tag": "NEXT",
+      "pos": [380, 360],
+      "size": [190, 62]
+    },
+    {
+      "id": "snapshots",
+      "type": "database",
+      "label": "5 Snapshot buffers",
+      "sublabel": "kiểu Core · double buffer",
+      "tag": "NEXT",
+      "pos": [380, 470],
+      "size": [190, 62]
+    },
+    {
+      "id": "render-backend",
+      "type": "backend",
+      "label": "6 BasicRenderBackend",
+      "sublabel": "visibility · quality · 3 pass",
+      "tag": "NEXT",
+      "pos": [380, 580],
+      "size": [190, 62]
+    },
+    {
+      "id": "vanilla",
+      "type": "external",
+      "label": "Vanilla pipeline",
+      "sublabel": "AFTER_LEVEL · vanilla shader",
+      "tag": "ENGINE",
+      "icon": "cloud",
+      "pos": [380, 690],
+      "size": [190, 62]
+    },
+    {
+      "id": "preview",
+      "type": "security",
+      "label": "Preview-only flags",
+      "sublabel": "-Ddistortion / -Dvolume",
+      "tag": "NEXT",
+      "pos": [40, 140],
+      "size": [190, 62]
+    },
+    {
+      "id": "last-valid",
+      "type": "database",
+      "label": "Last-valid kept",
+      "sublabel": "reload lỗi → giữ bản cũ",
+      "tag": "NEXT",
+      "pos": [40, 250],
+      "size": [190, 62]
+    },
+    {
+      "id": "authoring-ui",
+      "type": "frontend",
+      "label": "Authoring UI",
+      "sublabel": "browser · panels · markers",
+      "tag": "NEXT",
+      "pos": [40, 360],
+      "size": [190, 62]
+    },
+    {
+      "id": "client-net",
+      "type": "backend",
+      "label": "ClientVfxNetwork",
+      "sublabel": "SyncClientScene · replay",
+      "tag": "NEXT",
+      "pos": [40, 470],
+      "size": [190, 62]
+    },
+    {
+      "id": "server-api",
+      "type": "backend",
+      "label": "ServerVfxPlayback",
+      "sublabel": "+2 tick · không mô phỏng",
+      "tag": "SERVER",
+      "pos": [40, 580],
+      "size": [190, 62]
+    },
+    {
+      "id": "cpu-fallback",
+      "type": "backend",
+      "label": "CpuFallbackCompute",
+      "sublabel": "đường lùi mặc định",
+      "tag": "CORE",
+      "pos": [720, 30],
+      "size": [190, 62]
+    },
+    {
+      "id": "compute-registry",
+      "type": "backend",
+      "label": "ComputeRegistry",
+      "sublabel": "dispatch · CPU fallback",
+      "tag": "CORE",
+      "pos": [720, 140],
+      "size": [190, 62]
+    },
+    {
+      "id": "core-instance",
+      "type": "backend",
+      "label": "CoreEffectInstance",
+      "sublabel": "advance · snapshotInto",
+      "tag": "CORE",
+      "pos": [720, 360],
+      "size": [190, 62]
+    },
+    {
+      "id": "core-types",
+      "type": "backend",
+      "label": "CoreFrameInterpolator",
+      "sublabel": "prepare · sampleInto",
+      "tag": "CORE",
+      "pos": [720, 470],
+      "size": [190, 62]
+    },
+    {
+      "id": "gl43",
+      "type": "cloud",
+      "label": "Gl43ComputeBackend",
+      "sublabel": "GL 4.3 · optional",
+      "tag": "NEXT",
+      "pos": [1000, 140],
+      "size": [190, 62]
+    }
+  ],
+  "connections": [
+    { "from": "assets", "to": "registry", "label": "nạp VDF" },
+    { "from": "registry", "to": "manager", "label": "validate · admit" },
+    { "from": "manager", "to": "instance", "label": "createNode" },
+    { "from": "instance", "to": "snapshots", "label": "① swap", "labelAt": [477, 446] },
+    { "from": "instance", "to": "core-instance", "label": "② advance(dt)" },
+    { "from": "core-instance", "to": "snapshots", "label": "③ snapshotInto(cur)" },
+    { "from": "snapshots", "to": "core-types", "label": "④ prepare(prev,cur)" },
+    { "from": "core-types", "to": "render-backend", "label": "sampleInto(fraction)" },
+    { "from": "render-backend", "to": "vanilla", "label": "vanilla shader", "variant": "emphasis" },
+    { "from": "preview", "to": "registry", "label": "cờ preview", "variant": "dashed" },
+    { "from": "registry", "to": "last-valid", "label": "reload lỗi → giữ", "variant": "dashed" },
+    { "from": "authoring-ui", "to": "manager", "label": "play · stop" },
+    { "from": "client-net", "to": "manager", "label": "replay" },
+    { "from": "server-api", "to": "client-net", "label": "Start/Stop/Control", "variant": "emphasis" },
+    { "from": "core-instance", "to": "compute-registry", "label": "qua playback/solvers" },
+    { "from": "compute-registry", "to": "cpu-fallback", "label": "không khả dụng / thất bại" },
+    { "from": "compute-registry", "to": "gl43", "label": "khả dụng · dispatch OK" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Bốn bước tick — rồi sample khi render",
+      "items": [
+        "① swap: VdfInstance hoán đổi previous/current trước khi mô phỏng.",
+        "② advance(dt): CoreEffectInstance tiến mô phỏng trong Core.",
+        "③ snapshotInto(current): ghi trạng thái Core vào buffer của Instance, kèm snapshot particle và mesh.",
+        "④ VdfInstance.prepare gọi interpolator.prepare(previous,current) để giữ cặp frame và chuẩn bị bảng ghép row; VdfInstance tăng revision của chính nó.",
+        "Khi render, BasicRenderBackend gọi VdfInstance.sampleComponent; phương thức này gọi interpolator.sampleInto(row,fraction,sample) để lấy trạng thái nội suy theo partial-tick. Cạnh sampleInto(fraction) biểu diễn dữ liệu qua adapter Instance, không phải backend gọi trực tiếp interpolator."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Kiểu do Core, vòng đời do Instance",
+      "items": [
+        "FrameBuffer là nested class trong CoreEffectInstance; MeshFrameBuffer và CoreFrameInterpolator là class riêng, đều thuộc Core.",
+        "VdfInstance tạo bằng newFrameBuffer, hoán đổi và chuẩn bị previous/current — không phải Core sở hữu buffer.",
+        "Nói “buffer của Core” là sai; đúng là “kiểu Core, instance Runtime sở hữu”."
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Compute: căn cứ chọn GPU hay CPU",
+      "items": [
+        "clientSetup gọi ComputeRegistry.register(COMPUTE_BACKEND) trước; e.enqueueWork mới kiểm checkGl43Supported() rồi init().",
+        "CoreEffectInstance.advance uỷ quyền cho PlaybackEngine; cạnh tới ComputeRegistry đi qua playback/solvers, không phải lời gọi trực tiếp từ façade.",
+        "Caller thật: CoreFluidSimulation.advance → ComputeRegistry.stepFluid; GpuParticleSimulator.stepForceCompute → ComputeRegistry.stepParticles. stepCloth khai báo nhưng chưa có caller production.",
+        "Backend đăng ký được dùng khi isAvailable() và dispatch trả thành công; kết quả staged được commit. Backend mặc định là CPU. Backend không khả dụng, trả thất bại, hoặc ném RuntimeException/LinkageError được bắt thì dùng CpuFallbackComputeBackend; các lần rơi từ backend khác về CPU được đếm.",
+        "Đổi world chỉ close backend; chỉ GameShuttingDownEvent mới gọi ComputeRegistry.resetToCpu()."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Reload: thành công và thất bại",
+      "items": [
+        "prepare() quét FlightDocuments.EFFECT_FILES; lỗi parse/compile ghi vào errors() chứ không xoá definition đang chạy.",
+        "retainTextureInfo giữ metadata texture hợp lệ cuối cùng khi lần nạp sau lỗi.",
+        "UI đọc registry.error(id) để hiện lỗi từng effect; danh sách vẫn liệt kê cả effect lỗi."
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "Server lập lịch, client mô phỏng lại",
+      "items": [
+        "ServerVfxPlayback đặt start = level.getGameTime() + 2, kiểm lifetime 1..1200, lọc người nhận theo channel và dimension.",
+        "Server chỉ gửi Start / Stop / Control qua PacketDistributor; không có vòng tick hạt nào ở phía server.",
+        "ClientVfxNetwork dựng instance qua VdfRuntimeManager và gắn external clock cho SyncClientScene, nên client tự mô phỏng lại.",
+        "UpdateParameters bị từ chối khi Core đã COMPLETED — lệnh đồng bộ không hồi sinh hiệu ứng đã xong."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ranh giới production và preview",
+      "items": [
+        "capabilities.json giữ volumeFieldV2 / hdrCompositor / bloomPyramid / distortionVectorBuffer = false.",
+        "DISTORTION_WAVE chỉ bật bằng -Dvdfrunrender.distortionPreview; VOLUME_FIELD chỉ bật bằng -Dvdfrunrender.volumePreview.",
+        "Nhánh preview không bật VOLUME_FIELD_V2 → distortion và volume nằm ngoài phạm vi production."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Giới hạn kiểm chứng",
+      "items": [
+        "Description mode: repo không có remote origin nên Archify không chạy được repository-evidence. Đối chiếu source thủ công, KHÔNG phải Git-verified.",
+        "Mốc đã đọc: HEAD a4feffb, branch main, working tree sạch.",
+        "Chưa chạy client, test, benchmark hay JFR; tương thích shader-pack và chi phí hiệu năng chưa đo.",
+        "Core dùng Math.* (không StrictMath) ở solver nên determinism cross-CPU chưa được chứng minh."
+      ]
+    }
+  ]
+}

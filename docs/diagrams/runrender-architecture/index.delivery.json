@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "67164ed7-9909-4223-a736-937071f86c9e",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\candidate.json",
+  "output": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.html",
+  "specification": {
+    "sha256": "a3a694076284a293a3c890de5b8ed0d5d45b8fcb1b6721b5a40a6cbd398fef38",
+    "bytes": 10782
+  },
+  "artifact": {
+    "sha256": "26d7409508f6aa638be707e889067f446876104a1b889f0751d13757aa0ce4e2",
+    "bytes": 852671
+  }
+}
