@@ -6,7 +6,7 @@
   "status": "pass",
   "visualReview": "not-requested",
   "provenance": "current",
-  "deliveryReceiptId": "67164ed7-9909-4223-a736-937071f86c9e",
+  "deliveryReceiptId": "b074f507-a45e-4b1f-bdf8-8c109721bce9",
   "artifact": {
     "path": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.html",
     "sha256": "26d7409508f6aa638be707e889067f446876104a1b889f0751d13757aa0ce4e2",
@@ -715,7 +715,6 @@
     "contactSheet": null
   },
   "sidecars": {
-    "directory": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1",
     "receipt": "index.browser-check.json",
     "files": []
   }

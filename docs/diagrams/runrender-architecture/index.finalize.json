@@ -5,7 +5,7 @@
   "status": "pass",
   "type": "architecture",
   "quality": "showcase",
-  "startedAt": "2026-10-27T18:41:37.711Z",
+  "startedAt": "2026-10-28T07:37:41.323Z",
   "specification": {
     "path": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\candidate.json",
     "sha256": "a3a694076284a293a3c890de5b8ed0d5d45b8fcb1b6721b5a40a6cbd398fef38",
@@ -54,7 +54,7 @@
     "deliver": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 1469,
+      "durationMs": 899,
       "command": [
         "F:\\DevTools\\NodeJS\\node.exe",
         "D:\\VFX-Test\\VDF_RunRender_Next\\.agents\\skills\\archify\\bin\\archify.mjs",
@@ -68,7 +68,7 @@
       ],
       "receipt": {
         "schemaVersion": 1,
-        "receiptId": "67164ed7-9909-4223-a736-937071f86c9e",
+        "receiptId": "b074f507-a45e-4b1f-bdf8-8c109721bce9",
         "ok": true,
         "command": "deliver",
         "type": "architecture",
@@ -133,7 +133,7 @@
     "check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 328,
+      "durationMs": 224,
       "command": [
         "F:\\DevTools\\NodeJS\\node.exe",
         "D:\\VFX-Test\\VDF_RunRender_Next\\.agents\\skills\\archify\\bin\\archify.mjs",
@@ -283,22 +283,20 @@
           "issues": []
         },
         "provenance": "current",
-        "deliveryReceiptId": "67164ed7-9909-4223-a736-937071f86c9e"
+        "deliveryReceiptId": "b074f507-a45e-4b1f-bdf8-8c109721bce9"
       }
     },
     "browser-check": {
       "status": "pass",
       "exitCode": 0,
-      "durationMs": 3385,
+      "durationMs": 3063,
       "command": [
         "F:\\DevTools\\NodeJS\\node.exe",
         "D:\\VFX-Test\\VDF_RunRender_Next\\.agents\\skills\\archify\\bin\\archify.mjs",
         "browser-check",
         "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.html",
         "--json",
-        "--require-provenance",
-        "--out-dir",
-        "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1"
+        "--require-provenance"
       ],
       "execution": "in-process",
       "receipt": {
@@ -309,7 +307,7 @@
         "status": "pass",
         "visualReview": "not-requested",
         "provenance": "current",
-        "deliveryReceiptId": "67164ed7-9909-4223-a736-937071f86c9e",
+        "deliveryReceiptId": "b074f507-a45e-4b1f-bdf8-8c109721bce9",
         "artifact": {
           "path": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.html",
           "sha256": "26d7409508f6aa638be707e889067f446876104a1b889f0751d13757aa0ce4e2",
@@ -1018,7 +1016,6 @@
           "contactSheet": null
         },
         "sidecars": {
-          "directory": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1",
           "receipt": "index.browser-check.json",
           "files": []
         }
@@ -1056,13 +1053,13 @@
     }
   ],
   "evidence": {
-    "receipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1\\index.finalize.json",
-    "summaryReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1\\index.finalize-summary.json",
-    "browserCheckReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1\\index.browser-check.json"
+    "receipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.finalize.json",
+    "summaryReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.finalize-summary.json",
+    "browserCheckReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.browser-check.json"
   },
   "visualReview": "not-requested",
-  "finishedAt": "2026-10-27T18:41:43.631Z",
-  "durationMs": 5920,
+  "finishedAt": "2026-10-28T07:37:46.031Z",
+  "durationMs": 4707,
   "update": {
     "status": "current",
     "installedVersion": "3.2.0",

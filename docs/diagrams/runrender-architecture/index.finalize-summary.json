@@ -53,9 +53,9 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1\\index.finalize.json",
-    "summaryReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1\\index.finalize-summary.json",
-    "browserCheckReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\review-coordinator-1\\index.browser-check.json"
+    "receipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.finalize.json",
+    "summaryReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.finalize-summary.json",
+    "browserCheckReceipt": "D:\\VFX-Test\\VDF_RunRender_Next\\docs\\diagrams\\runrender-architecture\\index.browser-check.json"
   },
   "update": {
     "status": "current",
@@ -68,7 +68,7 @@
     "noticeText": null
   },
   "visualReview": "not-requested",
-  "durationMs": 5920,
+  "durationMs": 4707,
   "browserCheck": {
     "requested": true,
     "ran": true
