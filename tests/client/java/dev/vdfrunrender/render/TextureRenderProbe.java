@@ -61,7 +61,9 @@ public final class TextureRenderProbe {
                 }
                 REPORT.put("cases",cases);
                 haloType=PlaybackRenderTypes.material(Blend.ADDITIVE,RING);
-                REPORT.put("renderTypeReused",haloType==PlaybackRenderTypes.material(Blend.ADDITIVE,RING));
+                boolean renderTypeReused=haloType==PlaybackRenderTypes.material(Blend.ADDITIVE,RING);
+                REPORT.put("renderTypeReused",renderTypeReused);
+                if(!renderTypeReused)throw new IllegalStateException("PlaybackRenderTypes.material must reuse one RenderType per (blend,texture) until the cache is cleared");
                 var pack=Path.of("resourcepacks/texture-probe-reload");Files.createDirectories(pack.resolve("assets/vdfrunrender/textures/vfx"));
                 Files.writeString(pack.resolve("pack.mcmeta"),"{\"pack\":{\"pack_format\":34,\"description\":\"Private texture reload probe\"}}");
                 try(var input=Files.newInputStream(Path.of("../runtime/build/resources/main/assets/vdfrunrender/textures/vfx/ring_soft.png"));var image=com.mojang.blaze3d.platform.NativeImage.read(input)) {
@@ -80,7 +82,9 @@ public final class TextureRenderProbe {
                 var snapshot=VdfDefinitionRegistry.INSTANCE.snapshot();
                 if(changed<100||snapshot.revision()<=revision||!snapshot.errors().isEmpty())throw new IllegalStateException("Reload did not update PNG/definitions");
                 REPORT.put("reloadChangedPixels",changed);REPORT.put("revisionBefore",revision);REPORT.put("revisionAfter",snapshot.revision());
-                REPORT.put("renderTypeInvalidated",haloType!=PlaybackRenderTypes.material(Blend.ADDITIVE,RING));
+                boolean renderTypeInvalidated=haloType!=PlaybackRenderTypes.material(Blend.ADDITIVE,RING);
+                REPORT.put("renderTypeInvalidated",renderTypeInvalidated);
+                if(!renderTypeInvalidated)throw new IllegalStateException("clearTextureCache must drop cached textured RenderTypes after a resource reload; the pre-reload RenderType was still returned");
                 REPORT.put("errorsAfterReload",snapshot.errors());REPORT.put("success",true);finish(mc);
             }
         } catch(Throwable failure) {

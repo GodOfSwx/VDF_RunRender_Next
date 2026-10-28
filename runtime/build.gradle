@@ -1,4 +1,4 @@
-plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.146' }
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.146'; id 'jacoco' }
 version = '0.1.0'
 group = 'dev.vdfrunrender'
 base { archivesName = 'vdfrunrender-next' }
@@ -55,6 +55,18 @@ sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 tasks.named('test') { useJUnitPlatform(); systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
     // Portable logic never selects GL contexts or performance measurements.
     useJUnitPlatform { excludeTags 'gl', 'benchmark' } }
+// Coverage reporting only: no verification task, no minimum thresholds, and the logic gate
+// does not depend on these reports. Core enforces thresholds; Runtime does not yet.
+jacoco { toolVersion = '0.8.13' }
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports { xml.required = true; html.required = true; csv.required = false }
+}
+// The unpacked Core classes reach Runtime through sourceSets.main.output.dirs, not through
+// classesDirs, so the default report scope would mix bundled Core into the Runtime figures.
+tasks.named('jacocoTestReport') {
+    classDirectories.setFrom(sourceSets.main.output.classesDirs)
+}
 // GL correctness only; timing measurements have their own explicit task.
 tasks.register('testGl', Test) {
     useJUnitPlatform { includeTags 'gl'; excludeTags 'benchmark' }
@@ -84,6 +96,8 @@ tasks.register('benchmark', Test) {
     testClassesDirs = sourceSets.benchmark.output.classesDirs
     classpath = sourceSets.benchmark.runtimeClasspath
     shouldRunAfter tasks.named('testGl')
+    // Instrumentation would change timings in a task whose only purpose is measuring them.
+    jacoco.enabled = false
 }
 tasks.withType(JavaCompile).configureEach { options.release=21; options.encoding='UTF-8' }
 tasks.withType(AbstractArchiveTask).configureEach { preserveFileTimestamps=false; reproducibleFileOrder=true }

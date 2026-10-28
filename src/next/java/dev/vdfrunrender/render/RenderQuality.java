@@ -205,6 +205,9 @@ public final class RenderQuality {
                         rings=Math.max(2,(int)Math.round(authoredRings*((double)facets/authored)));
                         cost=ShockwaveDome.domeVertices(rings,facets,wire);
                     }
+                    // The backend renders the dome from the detail reported back by facets(...)
+                    // (BasicRenderBackend line 274), so the reserved sector count must be stored.
+                    plan.facets[row]=facets;
                 }else{
                     if(shape instanceof dev.archetype.vfx.core.Model.CustomMeshGeometry){
                         // G6-A: count cố định theo payload pin (không LOD-reduce);

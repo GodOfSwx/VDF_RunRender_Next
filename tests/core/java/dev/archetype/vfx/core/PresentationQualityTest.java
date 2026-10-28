@@ -69,6 +69,25 @@ class PresentationQualityTest {
         long bytes=bean.getThreadAllocatedBytes(thread)-before;
         assertEquals(0,bytes,"Render sampling must not allocate or replay simulation");
     }
+    /**
+     * Measures CoreFrameInterpolator.prepare() only.
+     * Excludes the Runtime wrapper's particle-index rebuilds and revision update.
+     * Reuses an existing frame pair after warmup.
+     */
+    @Test void framePairPreparationAllocatesNothingInSteadyState() {
+        var instance=CoreEffectInstance.start(definition());
+        var p=new CoreEffectInstance.FrameBuffer(1);var c=new CoreEffectInstance.FrameBuffer(1);
+        instance.advance(.1);instance.snapshotInto(p);instance.advance(.05);instance.snapshotInto(c);
+        var interp=new CoreFrameInterpolator(1);
+        var bean=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported());
+        bean.setThreadAllocatedMemoryEnabled(true);
+        for(int i=0;i<20000;i++) interp.prepare(p,c);
+        long thread=Thread.currentThread().threadId(),before=bean.getThreadAllocatedBytes(thread);
+        for(int i=0;i<10000;i++) interp.prepare(p,c);
+        long bytes=bean.getThreadAllocatedBytes(thread)-before;
+        assertEquals(0,bytes,"Re-preparing the same frame pair must reuse its row index instead of allocating");
+    }
     @Test void interpolatedBasisStaysOrthonormalWhenAxesTurn() {
         var p=new CoreEffectInstance.FrameBuffer(1);var c=new CoreEffectInstance.FrameBuffer(1);
         p.count=c.count=1;p.ids[0]=c.ids[0]="c";p.states[0]=c.states[0]=ComponentStatus.ACTIVE;
