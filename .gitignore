@@ -23,6 +23,11 @@ logs/
 *.exec
 /jacocoagent.jar
 
+# Agent scratch space: per-role briefings, handoffs and progress notes from a
+# multi-agent run. Local coordination artifacts, not project deliverables.
+# Scoped to this directory only — .agents/skills/ IS versioned on purpose.
+/.agents/teamwork/
+
 # Local credentials (example environment files may be versioned)
 .env
 .env.*
