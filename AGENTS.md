@@ -88,6 +88,12 @@ Probe launchers run real rendering clients in the background. They discover JDK 
 
 Do not claim a fixed suite duration without measuring it. This workspace has a `.git` directory; prefer fresh commands over snapshot assumptions. Keep temporary execution artifacts out of maintained documentation, and create no historical/status documents unless the user requests them.
 
+### What CI covers, and what it cannot
+
+`.github/workflows/build.yml` runs two jobs. `rules` runs `:core:check` and `:gameplay:check` — pure JVM work needing only Maven Central. `runtime` runs `:runtime:test` and `:runtime:jar`, which need `net.neoforged.moddev` to download Minecraft and NeoForge on first run.
+
+CI does **not** run the GL-tagged tests, the benchmarks, or any client probe: those need a GPU and a prepared probe world, and a green check from them would mean nothing. Rendering, shader-pack compatibility, multiplayer parity and visual behaviour still require the local probe commands in the table above. A green CI run is evidence about compilation, unit behaviour, boundary rules and packaging — not about what the player sees.
+
 ## Reporting
 
 The one thing a report must not hide is what was not checked. There is no required format and no enforcement; a short note is enough.
