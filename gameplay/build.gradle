@@ -29,14 +29,31 @@ abstract class VerifyGameplayBoundaryTask extends DefaultTask {
             // :core and the runtime adapters; the module's own package is allowed below.
             'dev/archetype/', 'dev/vdfrunrender/'
     ]
-    /** Own package allowed; any other dev.vdfrunrender.* package is a violation. */
+    /**
+     * Own package allowed; any other dev.vdfrunrender.* package is a violation.
+     *
+     * <p>Two earlier forms were wrong, both in the same direction — they let the Minecraft-side
+     * adapter through. {@code (?!gameplay\b)} matched the allowed prefix and then permitted
+     * {@code dev.vdfrunrender.gameplay.runtime}. Adding {@code \.} to the lookahead made it worse:
+     * {@code gameplay.r} satisfied it, so the violation looked allowed. What the lookahead has to
+     * express is "the token after {@code gameplay} is legal here", which is either a dot followed by
+     * a capital (a direct class in the own package) or nothing at all. A lowercase member after a
+     * dot means a sub-package, and every sub-package belongs to the runtime layer.
+     */
     private static final java.util.regex.Pattern FORBIDDEN_PACKAGE_REFERENCE = java.util.regex.Pattern.compile(
             '\\b(?:net\\.minecraft|net\\.neoforged|net\\.minecraftforge|net\\.fabricmc|org\\.lwjgl|org\\.joml|com\\.mojang)\\.'
                     + '|\\bdev\\.archetype\\.'
-                    + '|\\bdev\\.vdfrunrender\\.(?!gameplay\\b)')
+                    + '|\\bdev\\.vdfrunrender\\.(?!gameplay(?:\\.(?=[A-Z])|(?![\\w.])))')
 
-    /** Classpath entries under dev/vdfrunrender/ that are this module's own output. */
-    private static final java.util.regex.Pattern OWN_OUTPUT = java.util.regex.Pattern.compile('dev/vdfrunrender/gameplay/.*')
+    /**
+     * Classpath entries belonging to this module's own output.
+     *
+     * <p>{@code dev/vdfrunrender/gameplay/.*} also matched {@code .../gameplay/runtime/...}, so
+     * packaged adapter classes were treated as own output and skipped entirely. Only direct members
+     * of the package are own output; a {@code runtime} sub-directory is not.
+     */
+    private static final java.util.regex.Pattern OWN_OUTPUT =
+            java.util.regex.Pattern.compile('dev/vdfrunrender/gameplay/[^/]+(?:\\.class)?$')
 
     @InputFiles
     @PathSensitive(PathSensitivity.RELATIVE)
