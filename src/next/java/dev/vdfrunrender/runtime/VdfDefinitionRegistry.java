@@ -8,7 +8,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.*;
-public final class VdfDefinitionRegistry extends SimplePreparableReloadListener<VdfDefinitionRegistry.Snapshot> {
+public final class VdfDefinitionRegistry extends SimplePreparableReloadListener<VdfDefinitionRegistry.Snapshot> implements AutoCloseable {
     public static final VdfDefinitionRegistry INSTANCE=new VdfDefinitionRegistry();
     /** G6-A (bản 5): nguồn bake CUSTOM_MESH — production là ObjLoader thật
      *  (clear chủ động + loadModel + bake trong apply()); JUnit dùng fixture
@@ -43,6 +43,10 @@ public final class VdfDefinitionRegistry extends SimplePreparableReloadListener<
     }
     private final ProceduralMeshCache proceduralMeshCache=new ProceduralMeshCache(32L * 1024 * 1024, 64, 0L);
     public ProceduralMeshCache proceduralMeshCache(){return proceduralMeshCache;}
+    /** Owner shutdown: releases the registry-owned procedural cache, its bounded workers/queue
+     *  and retained payloads. Idempotent because the cache tracks its own closed state.
+     *  Deliberately NOT called on world change — the registry and its cache survive worlds. */
+    @Override public void close(){proceduralMeshCache.close();}
     private final Object reloadLock=new Object();
     private long currentReloadEpoch=0L;
     private volatile Snapshot state=new Snapshot(Map.of(),Map.of(),0);
@@ -117,10 +121,10 @@ public final class VdfDefinitionRegistry extends SimplePreparableReloadListener<
             throw new IllegalArgumentException("Axial beam preset requires metadata.effect_kind BEAM");
         for(var c:d.components().values()){
             var geometry=d.geometries().get(c.geometry()).spec();
-            if(d.materials().get(c.material()).spec().texture()!=null&&!(geometry instanceof BillboardGeometry)&&!(geometry instanceof RibbonGeometry)&&!(geometry instanceof SphereGeometry)&&!(geometry instanceof ClothGeometry)&&!(geometry instanceof RodGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.GpuParticleGeometry))
-                throw new IllegalArgumentException("PNG textures currently require BILLBOARD, SPHERE, camera RIBBON, CLOTH, ROD or GPU_PARTICLE geometry: "+c.id());
-            if(d.materials().get(c.material()).spec().texture()!=null&&d.materials().get(c.material()).spec().blend()==Blend.OPAQUE&&!(geometry instanceof SphereGeometry)&&!(geometry instanceof ClothGeometry)&&!(geometry instanceof RodGeometry))
-                throw new IllegalArgumentException("PNG sprites require ALPHA or ADDITIVE blending; OPAQUE PNG requires a non-particle SPHERE or dynamic mesh: "+c.id());
+            if(d.materials().get(c.material()).spec().texture()!=null&&!(geometry instanceof BillboardGeometry)&&!(geometry instanceof RibbonGeometry)&&!(geometry instanceof SphereGeometry)&&!(geometry instanceof CubeGeometry)&&!(geometry instanceof DirectionalHullGeometry)&&!(geometry instanceof ConeGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.PyramidGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.AnnulusGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.ArcBladeGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.RingShellGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.SplineMeshGeometry)&&!(geometry instanceof ClothGeometry)&&!(geometry instanceof RodGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.GpuParticleGeometry))
+                throw new IllegalArgumentException("PNG textures currently require BILLBOARD, SPHERE, CUBE, CONE, PYRAMID, ANNULUS, ARC_BLADE, RING_SHELL, SPLINE_MESH, DIRECTIONAL_HULL, camera RIBBON, CLOTH, ROD or GPU_PARTICLE geometry: "+c.id());
+            if(d.materials().get(c.material()).spec().texture()!=null&&d.materials().get(c.material()).spec().blend()==Blend.OPAQUE&&!(geometry instanceof SphereGeometry)&&!(geometry instanceof CubeGeometry)&&!(geometry instanceof DirectionalHullGeometry)&&!(geometry instanceof ConeGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.PyramidGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.AnnulusGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.ArcBladeGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.RingShellGeometry)&&!(geometry instanceof dev.archetype.vfx.core.Model.SplineMeshGeometry)&&!(geometry instanceof ClothGeometry)&&!(geometry instanceof RodGeometry))
+                throw new IllegalArgumentException("PNG sprites require ALPHA or ADDITIVE blending; OPAQUE PNG requires a non-particle SPHERE, CUBE, CONE, PYRAMID, ANNULUS, ARC_BLADE, RING_SHELL, SPLINE_MESH, DIRECTIONAL_HULL or dynamic mesh: "+c.id());
             if((geometry instanceof ClothGeometry || geometry instanceof RodGeometry) && d.materials().get(c.material()).spec().blend() == Blend.ALPHA)
                 throw new IllegalArgumentException("Dynamic mesh components do not support ALPHA blending: " + c.id());
             if(geometry instanceof dev.archetype.vfx.core.Model.ParticleFieldGeometry && d.materials().get(c.material()).spec().blend() == Blend.OPAQUE)

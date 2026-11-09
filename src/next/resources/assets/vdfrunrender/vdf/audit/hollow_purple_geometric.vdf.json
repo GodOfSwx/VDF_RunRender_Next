@@ -1,0 +1,649 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:audit/hollow_purple_geometric",
+  "metadata": {
+    "effect_kind": "PROJECTILE"
+  },
+  "parameters": {
+    "range": {
+      "default": 24,
+      "min": 4,
+      "max": 128,
+      "mutability": "RUNTIME"
+    },
+    "power": {
+      "default": 1.0,
+      "min": 0.5,
+      "max": 2.5,
+      "mutability": "RUNTIME"
+    }
+  },
+  "quick": {
+    "paths": {
+      "blue_charge": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [-1.6, 0.35, -2.2],
+        "end": [-0.18, 0.05, 0]
+      },
+      "red_charge": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [1.6, -0.35, -2.2],
+        "end": [0.18, -0.05, 0]
+      },
+      "core": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [0, 0, 0],
+        "end": [0, 0, 0]
+      },
+      "flight": {
+        "kind": "LINEAR",
+        "space": "LOCAL",
+        "start": [0, 0, 0],
+        "end": [0, 0, {"parameter": "range"}]
+      },
+      "impact_site": {
+        "kind": "LINEAR",
+        "space": "WORLD",
+        "start": [0, 0, 0],
+        "end": [0, 0, 0]
+      }
+    },
+    "geometries": {
+      "blue_orb": {
+        "kind": "SPHERE",
+        "radius": 0.24,
+        "facets": 40
+      },
+      "red_orb": {
+        "kind": "SPHERE",
+        "radius": 0.24,
+        "facets": 40
+      },
+      "black_orb": {
+        "kind": "SPHERE",
+        "radius": 0.19,
+        "facets": 32
+      },
+      "blue_filament": {
+        "kind": "ELECTRIC_ARC_FIELD",
+        "distribution": "SPHERE",
+        "min_radius": 0.26,
+        "max_radius": 0.62,
+        "surface_follow": true,
+        "surface_span": 1.35
+      },
+      "red_filament": {
+        "kind": "ELECTRIC_ARC_FIELD",
+        "distribution": "SPHERE",
+        "min_radius": 0.26,
+        "max_radius": 0.62,
+        "surface_follow": true,
+        "surface_span": 1.35
+      },
+      "purple_filament": {
+        "kind": "ELECTRIC_ARC_FIELD",
+        "distribution": "SPHERE",
+        "min_radius": 0.3,
+        "max_radius": 0.95,
+        "surface_follow": false,
+        "surface_span": 2.4
+      },
+      "clash_annulus": {
+        "kind": "ANNULUS",
+        "inner_radius": 0.55,
+        "outer_radius": 1.15,
+        "plane": "XY"
+      },
+      "shock_annulus": {
+        "kind": "ANNULUS",
+        "inner_radius": 0.82,
+        "outer_radius": 1.02,
+        "plane": "XY"
+      },
+      "launch_crown": {
+        "kind": "RING_SHELL",
+        "centerline_radius": 0.9,
+        "width": 0.34,
+        "height": 0.22,
+        "topology": "TORUS",
+        "closed_bottom": false,
+        "ring_segments": 40,
+        "profile_segments": 8,
+        "plane": "XY"
+      },
+      "impact_crown": {
+        "kind": "RING_SHELL",
+        "centerline_radius": 2.4,
+        "width": 0.85,
+        "height": 0.5,
+        "topology": "TORUS",
+        "closed_bottom": false,
+        "ring_segments": 48,
+        "profile_segments": 10,
+        "plane": "XY"
+      },
+      "beam_trail": {
+        "kind": "SPLINE_MESH",
+        "control_points": [[0, 0, 0], [0, 0.85, 0], [0, -0.7, 0], [0, 0.4, 0]],
+        "section": "CIRCLE",
+        "section_sides": 6,
+        "width": 0.5,
+        "depth": 0.5,
+        "subdivisions": 14,
+        "capped": false
+      },
+      "spark_field": {
+        "kind": "PARTICLE_FIELD",
+        "num_particles": 220,
+        "min_radius": 0.2,
+        "max_radius": 1.4,
+        "min_height": -1.1,
+        "max_height": 1.1,
+        "speed_min": 0.1,
+        "speed_max": 0.55,
+        "tiers": [
+          {"ratio": 0.6, "base_size": 0.1, "size_variance": 0.05,
+           "opacity": 1, "twinkle_speed": 2.4, "color_r": 0.92, "color_g": 0.55, "color_b": 1},
+          {"ratio": 0.4, "base_size": 0.055, "size_variance": 0.03,
+           "opacity": 0.8, "twinkle_speed": 4.2, "color_r": 0.6, "color_g": 0.3, "color_b": 1}
+        ]
+      },
+      "impact_field": {
+        "kind": "PARTICLE_FIELD",
+        "num_particles": 180,
+        "min_radius": 0.4,
+        "max_radius": 3.6,
+        "min_height": 0,
+        "max_height": 2.2,
+        "speed_min": 0.4,
+        "speed_max": 1.6,
+        "tiers": [
+          {"ratio": 0.5, "base_size": 0.16, "size_variance": 0.09,
+           "opacity": 1, "twinkle_speed": 1.4, "color_r": 0.85, "color_g": 0.45, "color_b": 1},
+          {"ratio": 0.5, "base_size": 0.09, "size_variance": 0.05,
+           "opacity": 0.7, "twinkle_speed": 2.8, "color_r": 0.5, "color_g": 0.22, "color_b": 0.95}
+        ]
+      }
+    },
+    "materials": {
+      "blue_energy": {
+        "texture": "vdfrunrender:textures/vfx/hollow_blue_core.png",
+        "color": [0.42, 0.78, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "red_energy": {
+        "texture": "vdfrunrender:textures/vfx/hollow_red_core.png",
+        "color": [1, 0.36, 0.3, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "void_black": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_core.png",
+        "color": [0.04, 0.01, 0.08, 1],
+        "blend": "OPAQUE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_energy": {
+        "texture": "vdfrunrender:textures/vfx/hollow_purple_core.png",
+        "color": [0.88, 0.42, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_arc": {
+        "color": [0.95, 0.6, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_ring": {
+        "color": [0.9, 0.45, 1, 1],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "purple_soft": {
+        "color": [0.88, 0.45, 1, 0.9],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      },
+      "trail_plasma": {
+        "color": [0.8, 0.35, 1, 0.85],
+        "blend": "ADDITIVE",
+        "lighting": "FULLBRIGHT"
+      }
+    },
+    "defaults": {
+      "role": "SECONDARY"
+    },
+    "initial_phase": "charge",
+    "phases": [
+      {
+        "id": "charge",
+        "layers": [
+          {
+            "id": "blue_core",
+            "role": "CORE",
+            "path": "blue_charge",
+            "geometry": "blue_orb",
+            "material": "blue_energy",
+            "life": 0.9,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.7, "value": [0.92, 0.92, 0.92]},
+                  {"time": 0.9, "value": [1.05, 1.05, 1.05]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 0.9, "value": [0.6, 3.1, 0.4]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "blue_filaments",
+            "path": "blue_charge",
+            "geometry": "blue_filament",
+            "material": "purple_arc",
+            "life": 0.9,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 0.9, "value": [1.2, -2.4, 0.8]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "red_core",
+            "role": "CORE",
+            "path": "red_charge",
+            "geometry": "red_orb",
+            "material": "red_energy",
+            "life": 0.9,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.1, 0.1, 0.1]},
+                  {"time": 0.7, "value": [0.92, 0.92, 0.92]},
+                  {"time": 0.9, "value": [1.05, 1.05, 1.05]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 0.9, "value": [-0.6, -3.1, -0.4]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "red_filaments",
+            "path": "red_charge",
+            "geometry": "red_filament",
+            "material": "purple_arc",
+            "life": 0.9,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 0.9, "value": [-1.2, 2.4, -0.8]}
+                ]
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      },
+      {
+        "id": "clash",
+        "layers": [
+          {
+            "id": "black_core",
+            "role": "CORE",
+            "path": "core",
+            "geometry": "black_orb",
+            "material": "void_black",
+            "life": 1.5,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_IN",
+                "keys": [
+                  {"time": 0, "value": [0.2, 0.2, 0.2]},
+                  {"time": 0.55, "value": [1.35, 1.35, 1.35]},
+                  {"time": 1.5, "value": [1.6, 1.6, 1.6]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.5, "value": [2.2, 4.4, 1.1]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "clash_halo",
+            "path": "core",
+            "geometry": "clash_annulus",
+            "material": "purple_ring",
+            "life": 1.5,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.3, 0.3, 1]},
+                  {"time": 0.4, "value": [1.8, 1.8, 1]},
+                  {"time": 1.5, "value": [2.6, 2.6, 1]}
+                ]
+              },
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.5, "value": [0, 0, 7.2]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": 0.1},
+                  {"time": 0.25, "value": 1},
+                  {"time": 1.5, "value": 0}
+                ]
+              }
+            }
+          },
+          {
+            "id": "clash_filaments",
+            "path": "core",
+            "geometry": "purple_filament",
+            "material": "purple_arc",
+            "life": 1.5,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 1.5, "value": [3.4, -5.1, 2.2]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": 0},
+                  {"time": 0.2, "value": 1},
+                  {"time": 1.5, "value": 0.15}
+                ]
+              }
+            }
+          },
+          {
+            "id": "clash_sparks",
+            "path": "core",
+            "geometry": "spark_field",
+            "material": "purple_soft",
+            "life": 1.5,
+            "animate": {
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "SMOOTH_STEP",
+                "keys": [
+                  {"time": 0, "value": 0},
+                  {"time": 0.3, "value": 1},
+                  {"time": 1.5, "value": 0}
+                ]
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      },
+      {
+        "id": "flight",
+        "layers": [
+          {
+            "id": "flight_core",
+            "role": "CORE",
+            "path": "flight",
+            "geometry": "black_orb",
+            "material": "void_black",
+            "life": 2.4,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [1.6, 1.6, 1.6]},
+                  {"time": 2.4, "value": [1.2, 1.2, 1.2]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_trail",
+            "path": "flight",
+            "geometry": "beam_trail",
+            "material": "trail_plasma",
+            "life": 2.4,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 2.4, "value": [0, 0, 18.8]}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_launch_ring",
+            "path": "core",
+            "geometry": "launch_crown",
+            "material": "purple_soft",
+            "life": 0.55,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.4, 0.4, 0.4]},
+                  {"time": 0.55, "value": [3.2, 3.2, 3.2]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": 1},
+                  {"time": 0.55, "value": 0}
+                ]
+              }
+            }
+          },
+          {
+            "id": "flight_filaments",
+            "path": "flight",
+            "geometry": "purple_filament",
+            "material": "purple_arc",
+            "life": 2.4,
+            "animate": {
+              "transform.rotation": {
+                "clock": "ELEMENT_AGE",
+                "ease": "LINEAR",
+                "keys": [
+                  {"time": 0, "value": [0, 0, 0]},
+                  {"time": 2.4, "value": [-4.4, 6.8, 1.9]}
+                ]
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      },
+      {
+        "id": "impact",
+        "layers": [
+          {
+            "id": "impact_core",
+            "role": "CORE",
+            "path": "impact_site",
+            "geometry": "black_orb",
+            "material": "void_black",
+            "life": 1.6,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [1.2, 1.2, 1.2]},
+                  {"time": 0.5, "value": [3.4, 3.4, 3.4]},
+                  {"time": 1.6, "value": [4.1, 4.1, 4.1]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "SMOOTH_STEP",
+                "keys": [
+                  {"time": 0, "value": 1},
+                  {"time": 1.6, "value": 0}
+                ]
+              }
+            }
+          },
+          {
+            "id": "impact_shock",
+            "path": "impact_site",
+            "geometry": "shock_annulus",
+            "material": "purple_ring",
+            "life": 1.6,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.6, 0.6, 1]},
+                  {"time": 0.45, "value": [7.5, 7.5, 1]},
+                  {"time": 1.6, "value": [12, 12, 1]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": 1},
+                  {"time": 1.6, "value": 0}
+                ]
+              }
+            }
+          },
+          {
+            "id": "impact_crown",
+            "path": "impact_site",
+            "geometry": "impact_crown",
+            "material": "purple_soft",
+            "life": 1.6,
+            "animate": {
+              "transform.scale": {
+                "clock": "ELEMENT_AGE",
+                "ease": "EASE_OUT",
+                "keys": [
+                  {"time": 0, "value": [0.25, 0.25, 0.25]},
+                  {"time": 0.5, "value": [1.6, 1.6, 1.6]},
+                  {"time": 1.6, "value": [2.1, 2.1, 2.1]}
+                ]
+              },
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "SMOOTH_STEP",
+                "keys": [
+                  {"time": 0, "value": 1},
+                  {"time": 1.6, "value": 0}
+                ]
+              }
+            }
+          },
+          {
+            "id": "impact_debris",
+            "path": "impact_site",
+            "geometry": "impact_field",
+            "material": "purple_soft",
+            "life": 1.6,
+            "animate": {
+              "material.opacity": {
+                "clock": "ELEMENT_AGE",
+                "ease": "SMOOTH_STEP",
+                "keys": [
+                  {"time": 0, "value": 1},
+                  {"time": 1.6, "value": 0}
+                ]
+              }
+            }
+          }
+        ],
+        "completion": {
+          "kind": "ALL_COMPONENTS"
+        }
+      }
+    ],
+    "transitions": [
+      {
+        "id": "fire",
+        "from": "charge",
+        "to": "clash",
+        "trigger": {"kind": "PHASE_COMPLETE"}
+      },
+      {
+        "id": "launch",
+        "from": "clash",
+        "to": "flight",
+        "trigger": {"kind": "PHASE_COMPLETE"}
+      },
+      {
+        "id": "hit",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {"kind": "PHASE_COMPLETE"}
+      },
+      {
+        "id": "detonate",
+        "from": "flight",
+        "to": "impact",
+        "trigger": {"kind": "SIGNAL", "signal": "impact"}
+      }
+    ]
+  }
+}

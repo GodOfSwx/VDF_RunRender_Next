@@ -17,6 +17,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
     private final VolumeSliceInput.CameraSnapshot camera = new VolumeSliceInput.CameraSnapshot();
     private final double[] basis = new double[9];
     private int visibleRows;
+    private int omittedRows;
     private int lastIssuedVertices;
     private long lastPreparedIssuedVertices;
     private String lastDiagnostic = "";
@@ -29,6 +30,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
         clearCapturedInputs();
         framePrepared = false;
         visibleRows = 0;
+        omittedRows = 0;
         lastIssuedVertices = 0;
         lastPreparedIssuedVertices = 0L;
         lastDiagnostic = "";
@@ -50,6 +52,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
         if (closed) throw new IllegalStateException("Volume render pipeline is closed");
         if (visibleEffects == null) return invalidate(VolumeSlicePayload.Diagnostic.INVALID_INPUT,
                 "Visible effect list is required");
+        omittedRows = 0;
         if (!hasVolumeCandidate(visibleEffects)) {
             invalidatePreviousPayload();
             return null;
@@ -80,27 +83,46 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
 
                 VolumeSliceBatch.Visibility visibility = batch.classify(classifierInput, camera);
                 if (visibility == VolumeSliceBatch.Visibility.INVALID) {
+                    if (count == VolumeSliceBatch.MAX_ROWS) {
+                        omittedRows++;
+                        clearCapturedInput(classifierInput);
+                        continue;
+                    }
                     return invalidate(batch.classificationDiagnosticCode(), batch.classificationDiagnostic());
                 }
                 if (visibility == VolumeSliceBatch.Visibility.OUTSIDE_VIEW) {
                     clearCapturedInput(classifierInput);
                     continue;
                 }
+                int slot = count;
                 if (count == VolumeSliceBatch.MAX_ROWS) {
-                    return invalidate(VolumeSlicePayload.Diagnostic.INVALID_INPUT,
-                            "Visible VOLUME_FIELD row count exceeds the hard limit of " + VolumeSliceBatch.MAX_ROWS);
+                    omittedRows++;
+                    slot = 0;
+                    for (int i = 1; i < count; i++) if (compare(rows[i], rows[slot]) > 0) slot = i;
+                    if (compare(classifierInput, rows[slot]) >= 0) {
+                        clearCapturedInput(classifierInput);
+                        continue;
+                    }
+                } else {
+                    count++;
                 }
-                capture(rows[count++], effect, componentId, geometry, sample, basis);
+                capture(rows[slot], effect, componentId, geometry, sample, basis);
                 clearCapturedInput(classifierInput);
             }
         }
         visibleRows = count;
-        VolumeSlicePayload payload = batch.prepare(rows, count, camera);
+        VolumeSlicePayload payload = batch.prepareAdaptive(rows, count, camera);
         clearCapturedInputs();
         framePrepared = true;
         lastPreparedIssuedVertices = payload.valid() ? payload.actualIssuedVertices() : 0L;
-        lastDiagnostic = payload.valid() ? "" : payload.diagnostic();
+        lastDiagnostic = !payload.valid() ? payload.diagnostic() : omittedRows == 0 ? ""
+                : "Volume row capacity reached; additional rows omitted";
         return payload;
+    }
+
+    private static int compare(VolumeSliceInput a, VolumeSliceInput b) {
+        int sequence = Long.compare(a.instanceSequence(), b.instanceSequence());
+        return sequence == 0 ? a.componentId().compareTo(b.componentId()) : sequence;
     }
 
     private static void capture(
@@ -156,6 +178,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
         batch.payload().invalidate(code, detail);
         clearCapturedInputs();
         visibleRows = 0;
+        omittedRows = 0;
         framePrepared = true;
         lastPreparedIssuedVertices = 0L;
         lastDiagnostic = detail;
@@ -165,6 +188,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
     private void invalidatePreviousPayload() {
         clearCapturedInputs();
         visibleRows = 0;
+        omittedRows = 0;
         framePrepared = false;
         lastPreparedIssuedVertices = 0L;
         lastDiagnostic = "";
@@ -187,6 +211,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
     public long actualDensityEvaluations() { return batch == null ? 0L : batch.actualDensityEvaluations(); }
     public long plannedDensityEvaluations() { return batch == null ? 0L : batch.plannedDensityEvaluations(); }
     public int visibleRowCount() { return visibleRows; }
+    public int omittedRowCount() { return omittedRows; }
     public int lastIssuedVertices() { return lastIssuedVertices; }
     public String lastDiagnostic() { return lastDiagnostic; }
     public boolean hasCpuBatch() { return batch != null; }
@@ -210,7 +235,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
             return glPass.render(target, batch.payload());
         } finally {
             lastIssuedVertices = glPass.lastIssuedVertices();
-            lastDiagnostic = glPass.lastDiagnostic();
+            if (!glPass.lastDiagnostic().isEmpty()) lastDiagnostic = glPass.lastDiagnostic();
         }
     }
 
@@ -238,6 +263,7 @@ public final class VolumeRenderPipeline implements RenderQuality.VolumeBatchProv
         batch = null;
         framePrepared = false;
         visibleRows = 0;
+        omittedRows = 0;
         lastPreparedIssuedVertices = 0L;
         lastIssuedVertices = 0;
         closed = true;

@@ -32,13 +32,18 @@ public final class VdfRunRenderClient {
             });
         }
         @SubscribeEvent public static void layers(EntityRenderersEvent.AddLayers e){PlayerHandPose.initialize(e.getContext());}
-        @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(TEST_PANEL_KEY);ClientVfxNetwork.initialize();}
+        @SubscribeEvent public static void keys(RegisterKeyMappingsEvent e){e.register(TEST_PANEL_KEY);SweepClientInput.registerKey(e);e.register(SkillRadialInput.CYCLE_KEY);SkillActivationInput.register(e);ProjectileClientInput.registerKey(e);LaserClientInput.registerKey(e);ChargedOrbClientInput.registerKey(e);ClientVfxNetwork.initialize();}
         @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent e){e.registerReloadListener(VdfDefinitionRegistry.INSTANCE);}
     }
     @EventBusSubscriber(modid=VdfRunRenderMod.MOD_ID,value=Dist.CLIENT)
     public static final class GameEvents {
         @SubscribeEvent public static void tick(ClientTickEvent.Post event){
-            var mc=Minecraft.getInstance();if(world!=mc.level){VdfRuntimeManager.INSTANCE.stopAll();VdfRuntimeManager.INSTANCE.setParticleCollisionQuery(mc.level==null?ParticleCollisionQuery.NONE:new MinecraftParticleCollisions(mc.level));VdfPlaybackBrowserController.INSTANCE.onWorldUnload();VdfPlaybackMarkerOverlay.clear();world=mc.level;ClientVfxNetwork.worldChanged(mc.level);PROFILER.reset();RENDERER.resetWorld();COMPUTE_BACKEND.close();}
+            var mc=Minecraft.getInstance();if(world!=mc.level){VdfRuntimeManager.INSTANCE.stopAll();VdfRuntimeManager.INSTANCE.setParticleCollisionQuery(mc.level==null?ParticleCollisionQuery.NONE:new MinecraftParticleCollisions(mc.level));VdfPlaybackBrowserController.INSTANCE.onWorldUnload();VdfPlaybackMarkerOverlay.clear();ChargedOrbClientInput.clearLocal();world=mc.level;ClientVfxNetwork.worldChanged(mc.level);PROFILER.reset();RENDERER.resetWorld();COMPUTE_BACKEND.close();}
+            // The server clears a held charge on death; drop the local bar on the same transition even
+            // if that final status packet never arrives.
+            if(mc.player!=null&&!mc.player.isAlive())ChargedOrbClientInput.clearLocal();
+if(mc.player!=null&&!mc.player.isAlive())GravityOrbClientInput.clearLocal();
+GravityOrbClientInput.tick();
             if(mc.level!=null&&!mc.isPaused()){
                 long start=PROFILER.start();try{ClientVfxNetwork.tick();}finally{PROFILER.end(dev.vdfrunrender.diagnostics.VfxProfiler.Stage.NETWORK_TICK,start);}
                 start=PROFILER.start();try{VdfRuntimeManager.INSTANCE.tick(.05);}finally{PROFILER.end(dev.vdfrunrender.diagnostics.VfxProfiler.Stage.LOCAL_TICK,start);}
@@ -49,19 +54,35 @@ public final class VdfRunRenderClient {
         @SubscribeEvent public static void render(RenderLevelStageEvent event){
             if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_LEVEL||Minecraft.getInstance().level==null)return;
             float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);VdfPlaybackMarkerOverlay.capture(event.getCamera().getPosition(),event.getModelViewMatrix(),event.getProjectionMatrix(),partial,Minecraft.getInstance().level);
-            try{RENDERER.render(VdfRuntimeManager.INSTANCE.active(),event.getCamera(),partial,Minecraft.getInstance().renderBuffers().bufferSource(),event.getModelViewMatrix(),event.getFrustum(),event.getProjectionMatrix(),Minecraft.getInstance().getWindow().getHeight());}catch(RuntimeException error){VdfRunRenderMod.LOGGER.error("VFX render failed",error);}
+            try{RENDERER.render(VdfRuntimeManager.INSTANCE.active(),event.getCamera(),partial,RENDERER.ownedBuffers(),event.getModelViewMatrix(),event.getFrustum(),event.getProjectionMatrix(),Minecraft.getInstance().getWindow().getHeight());}catch(RuntimeException error){VdfRunRenderMod.LOGGER.error("VFX render failed",error);}
         }
         @SubscribeEvent public static void shutdown(net.neoforged.neoforge.event.GameShuttingDownEvent event){
-            RENDERER.close();
-            COMPUTE_BACKEND.close();
-            dev.archetype.vfx.core.compute.ComputeRegistry.resetToCpu();
-            Object cpuBackend = dev.archetype.vfx.core.compute.CpuFallbackComputeBackend.INSTANCE;
-            if (cpuBackend instanceof AutoCloseable resource) {
-                try { resource.close(); }
-                catch (Exception error) { VdfRunRenderMod.LOGGER.error("CPU compute cleanup failed", error); }
+            shutdown(event, VdfDefinitionRegistry.INSTANCE);
+        }
+        /** Shared terminal cleanup body. The registry owner is injectable ONLY so lifecycle
+         *  unit tests can exercise this real cleanup without closing the process-wide
+         *  singleton that later tests in the same JVM still need; production always passes
+         *  {@link VdfDefinitionRegistry#INSTANCE}. Cleanup is never skipped. */
+        public static void shutdown(net.neoforged.neoforge.event.GameShuttingDownEvent event,
+                                    VdfDefinitionRegistry registryOwner){
+            java.util.Objects.requireNonNull(registryOwner, "registryOwner");
+            try{
+                RENDERER.close();
+                COMPUTE_BACKEND.close();
+                dev.archetype.vfx.core.compute.ComputeRegistry.resetToCpu();
+                Object cpuBackend = dev.archetype.vfx.core.compute.CpuFallbackComputeBackend.INSTANCE;
+                if (cpuBackend instanceof AutoCloseable resource) {
+                    try { resource.close(); }
+                    catch (Exception error) { VdfRunRenderMod.LOGGER.error("CPU compute cleanup failed", error); }
+                }
+            } finally {
+                // The registry owns the procedural mesh cache and must release its bounded
+                // workers, queue and payloads even when an earlier cleanup step throws.
+                // World changes do NOT close it; it survives level transitions.
+                registryOwner.close();
             }
         }
-        @SubscribeEvent public static void gui(RenderGuiEvent.Post e){VdfPlaybackMarkerOverlay.renderHud(e.getGuiGraphics());}
+        @SubscribeEvent public static void gui(RenderGuiEvent.Post e){VdfPlaybackMarkerOverlay.renderHud(e.getGuiGraphics());ChargedOrbHudOverlay.render(e.getGuiGraphics());SkillHubHud.render(e.getGuiGraphics());GravityOrbHudOverlay.render(e.getGuiGraphics());SkillRadialMenu.render(e.getGuiGraphics());}
         @SubscribeEvent public static void commands(RegisterClientCommandsEvent e){VdfCommand.register(e.getDispatcher());}
     }
 }

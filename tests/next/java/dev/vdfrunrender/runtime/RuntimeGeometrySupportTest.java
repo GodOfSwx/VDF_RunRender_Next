@@ -229,7 +229,7 @@ class RuntimeGeometrySupportTest {
     }
 
     @Test
-    void pngTextureIsRejectedOnAllFiveNewGeometries() {
+    void plainPngAdmitsPyramidConeAnnulusArcAndRingShell() {
         String[] kinds = {
                 "PYRAMID|\"base_size\":1.2,\"height\":1.5",
                 "CONE|\"radius\":0.8,\"height\":1.4,\"facets\":12",
@@ -241,9 +241,8 @@ class RuntimeGeometrySupportTest {
         for (var entry : kinds) {
             var parts = entry.split("\\|", 2);
             var json = vdf(parts[0], parts[1])
-                    .replace("\"color\":[0.8,0.7,0.5,1]", "\"color\":[0.8,0.7,0.5,1],\"texture\":\"textures/particle.png\"");
-            assertThrows(IllegalArgumentException.class, () -> validateAccepts(json),
-                    parts[0] + " với PNG phải bị chặn");
+                    .replace("\"color\":[0.8,0.7,0.5,1]", "\"color\":[0.8,0.7,0.5,1],\"texture\":\"vdfrunrender:textures/vfx/orb_surface.png\"");
+            assertDoesNotThrow(() -> validateAccepts(json), parts[0] + " with an ordinary PNG must be admitted");
         }
     }
 
@@ -295,15 +294,10 @@ class RuntimeGeometrySupportTest {
     // ================= Negative guards phải giữ =================
 
     @Test
-    void pngTextureOnNewGeometryIsRejected() {
-        var json = vdf("CONE", "\"radius\":0.8,\"height\":1.4,\"facets\":12")
-                .replace("\"color\":[0.8,0.7,0.5,1]", "\"color\":[0.8,0.7,0.5,1],\"texture\":\"textures/particle.png\"");
-        var error = assertThrows(IllegalArgumentException.class, () -> validateAccepts(json),
-                "PNG trên CONE phải bị chặn (chưa có UV)");
-        // Trước P1: chặn vì capability UNSUPPORTED. Sau P1: chặn vì PNG guard.
-        assertTrue(error.getMessage().contains("UNSUPPORTED")
-                        || error.getMessage().contains("PNG") || error.getMessage().contains("texture"),
-                "diagnostic phải nêu đúng nguyên nhân (capability hoặc texture): " + error.getMessage());
+    void pngTextureOnPyramidIsAdmitted() {
+        var json = vdf("PYRAMID", "\"base_size\":0.8,\"height\":1.4")
+                .replace("\"color\":[0.8,0.7,0.5,1]", "\"color\":[0.8,0.7,0.5,1],\"texture\":\"vdfrunrender:textures/vfx/orb_surface.png\"");
+        assertDoesNotThrow(() -> validateAccepts(json));
     }
 
     @Test

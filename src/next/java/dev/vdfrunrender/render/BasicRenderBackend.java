@@ -25,10 +25,82 @@ public final class BasicRenderBackend implements RenderBackend {
     private final GpuFrameTimer gpuTimer=new GpuFrameTimer();
     public RenderQuality quality(){return quality;}
     public GpuFrameTimer gpuTimer(){return gpuTimer;}
-    public void resetWorld(){quality.reset();volumePipeline.reset();gpuTimer.resetSession();fluidSurfaces.clear();basicGeometry.clear();splineRenderer.clear();distortionPipeline.clear();visibility.attachSplineRenderer(splineRenderer);visibility.attachDistortionBoundsProvider((b, wave, s, basis, e, row) -> distortionPipeline.boundsInto(b, wave, s, basis, e, row));}
-    public void close(){volumePipeline.close();gpuTimer.close();fluidSurfaces.clear();basicGeometry.clear();splineRenderer.clear();distortionPipeline.clear();quality.bindSplineCountProvider(null);quality.bindDistortionPipeline(null);quality.bindVolumeBatch(null);visibility.attachSplineRenderer(null);visibility.attachDistortionBoundsProvider(null);}
-    public BasicRenderBackend(){this(new VfxProfiler());}
-    public BasicRenderBackend(VfxProfiler profiler){this.profiler=Objects.requireNonNull(profiler);visibility.attachSplineRenderer(splineRenderer);visibility.attachDistortionBoundsProvider((b, wave, s, basis, e, row) -> distortionPipeline.boundsInto(b, wave, s, basis, e, row));quality.bindSplineCountProvider(splineRenderer.countProvider());quality.bindDistortionPipeline((e, row) -> distortionPipeline.preparedSubmittedVertices(e, row));quality.bindVolumeBatch(volumePipeline);}
+    /**
+     * The initial native capacity of this backend's privately owned VFX buffer source, matching
+     * vanilla {@code RenderType.SMALL_BUFFER_SIZE} and the existing fault-probe convention.
+     */
+    static final int OWNED_BUFFER_CAPACITY=786432;
+    /**
+     * This backend's privately owned VFX buffer source, created lazily on first request.
+     *
+     * <p>The backend owns it: {@link #resetWorld()} and {@link #close()} release it, and a later
+     * {@link #ownedBuffers()} call after a world reset creates a NEW source. A terminal
+     * {@link #close()} never resurrects it. Passing this handle into a {@code render} overload is
+     * the only intended production use; the backend never substitutes it for a caller-supplied
+     * source and never closes a caller-supplied source.
+     */
+    private VfxBufferSource ownedBuffers;
+    /** Set by {@link #close()}; deliberately NOT cleared by {@link #resetWorld()}. */
+    private boolean closed;
+    /**
+     * Returns this backend's owned VFX buffer source, creating it lazily. The instance is stable
+     * across frames until {@link #resetWorld()} or {@link #close()}; callers may pass it back into
+     * any {@code render} overload. The backend retains ownership — callers must not close it.
+     *
+     * @throws IllegalStateException if this backend was terminally closed
+     */
+    public VfxBufferSource ownedBuffers(){
+        if(closed)throw new IllegalStateException("BasicRenderBackend has been closed");
+        if(ownedBuffers==null)ownedBuffers=new VfxBufferSource(OWNED_BUFFER_CAPACITY);
+        return ownedBuffers;
+    }
+    /** Releases the private owned source if present; never touches a caller-supplied source. */
+    private void releaseOwnedBuffers(){
+        var owned=ownedBuffers;
+        ownedBuffers=null;
+        if(owned!=null)owned.close();
+    }
+    public void resetWorld(){try{quality.reset();volumePipeline.reset();gpuTimer.resetSession();fluidSurfaces.clear();basicGeometry.clear();splineRenderer.clear();distortionPipeline.clear();visibility.attachSplineRenderer(splineRenderer);visibility.attachDistortionBoundsProvider((b, wave, s, basis, e, row) -> distortionPipeline.boundsInto(b, wave, s, basis, e, row));}finally{releaseOwnedBuffers();}}
+    public void close(){try{volumePipeline.close();gpuTimer.close();fluidSurfaces.clear();basicGeometry.clear();splineRenderer.clear();distortionPipeline.clear();quality.bindSplineCountProvider(null);quality.bindDistortionPipeline(null);quality.bindVolumeBatch(null);visibility.attachSplineRenderer(null);visibility.attachDistortionBoundsProvider(null);}finally{closed=true;releaseOwnedBuffers();}}
+    public BasicRenderBackend(){this(new VfxProfiler(),null);}
+    public BasicRenderBackend(VfxProfiler profiler){this(profiler,null);}
+    /**
+     * Optional observation seam: {@code cleanupObserver} is called AFTER each real cleanup action
+     * of the fixed sequence completed. Production passes {@code null}, which costs no allocation
+     * and changes nothing. A non-null observer is test-owned instrumentation used to inject a
+     * fault at a real operation boundary; it never replaces a cleanup action.
+     */
+    BasicRenderBackend(VfxProfiler profiler,RenderCleanupRunner.Observer cleanupObserver){
+        this.profiler=Objects.requireNonNull(profiler);
+        this.cleanupObserver=cleanupObserver;
+        visibility.attachSplineRenderer(splineRenderer);
+        visibility.attachDistortionBoundsProvider((b, wave, s, basis, e, row) -> distortionPipeline.boundsInto(b, wave, s, basis, e, row));
+        quality.bindSplineCountProvider(splineRenderer.countProvider());
+        quality.bindDistortionPipeline((e, row) -> distortionPipeline.preparedSubmittedVertices(e, row));
+        quality.bindVolumeBatch(volumePipeline);
+    }
+    private final RenderCleanupRunner.Observer cleanupObserver;
+    /**
+     * The fixed cleanup sequence, in its production order. Index order is the contract exercised
+     * by the runner tests; do not reorder without updating them.
+     */
+    private final RenderCleanupRunner.Step cleanupStep=this::runCleanupStep;
+    private void runCleanupStep(int index,long start,boolean renderFailed){
+        switch(index){
+            case 0->clearPassTypes();
+            case 1->activeBuffers=null;
+            case 2->frameVolumeVertices=Math.max(frameVolumeVertices,volumePipeline.lastIssuedVertices());
+            case 3->gpuTimer.endFrame();
+            case 4->profiler.finishFrame(countedVertices.vertices()+frameVolumeVertices,renderFailed);
+            case 5->profiler.end(Stage.RENDER,start);
+            case 6->countedVertices.release();
+            case 7->visibility.release();
+            case 8->quality.release();
+            case 9->volumePipeline.finishFrame();
+            case 10->profiling=false;
+            default->throw new IllegalStateException("Unknown cleanup step "+index);
+        }
+    }
     public VfxProfiler profiler(){return profiler;}
     private final DistortionRenderPipeline distortionPipeline=new DistortionRenderPipeline();
     public DistortionRenderPipeline distortionPipeline(){return distortionPipeline;}
@@ -37,7 +109,12 @@ public final class BasicRenderBackend implements RenderBackend {
     private final double[] matrix=new double[9],cameraBasis=new double[9];private final Vector3f axis=new Vector3f();
     private final Map<VdfInstance,EffectMaterials> materials=new WeakHashMap<>();
     private final Map<VdfInstance,FluidSurfaceSet> fluidSurfaces=new WeakHashMap<>();
-    private final Set<RenderType> passTypes=new LinkedHashSet<>();private RenderType lastType;
+    // Pass-dedup: fastutil open-addressed membership (O(1), no per-node/iterator allocation) plus
+    // a reusable insertion-ordered list that is actually flushed. Both are cleared at the same
+    // pass/frame lifecycle points as the previous LinkedHashSet.
+    private final it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<RenderType> passTypeSet=new it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<>();
+    private final ArrayList<RenderType> passTypes=new ArrayList<>();
+    private RenderType lastType;
     private long resourceRevision=-1;
     private final Map<net.minecraft.resources.ResourceLocation,TextureResources.ImageInfo> textureInfo=new HashMap<>();
     private final FlameBillboard flames=new FlameBillboard();
@@ -69,7 +146,7 @@ public final class BasicRenderBackend implements RenderBackend {
     private final double[] particlePosition=new double[3];
     private final double[] beamPosition=new double[3];
     private final FlipbookFrames.Frame flipbookFrame=new FlipbookFrames.Frame();
-    private record MaterialDraw(RenderType type,RenderType sphereType,boolean textured,FlipbookFrames atlas,int width,int height){}
+    private record MaterialDraw(RenderType type,RenderType surfaceType,boolean textured,FlipbookFrames atlas,int width,int height){}
     private record EffectMaterials(Map<String,MaterialDraw> draws,ParticleMaterialFrames particles){}
     private static final class FluidSurfaceSet {
         final String[] componentIds;
@@ -98,25 +175,33 @@ public final class BasicRenderBackend implements RenderBackend {
     }
     private EffectMaterials materials(VdfInstance effect) {
         return materials.computeIfAbsent(effect,e->{var result=new HashMap<String,MaterialDraw>();
-            var sphereMaterials=new HashSet<String>();
-            for(var component:e.definition().components().values())if(e.definition().geometries().get(component.geometry()).spec() instanceof SphereGeometry)sphereMaterials.add(component.material());
+            var surfaceMaterials=new HashSet<String>();
+            var texturedSolids=new HashSet<String>();
+            for(var component:e.definition().components().values()){
+                var geometry=e.definition().geometries().get(component.geometry()).spec();
+                if(geometry instanceof SphereGeometry||geometry instanceof CubeGeometry||geometry instanceof DirectionalHullGeometry||geometry instanceof ConeGeometry||geometry instanceof dev.archetype.vfx.core.Model.PyramidGeometry)surfaceMaterials.add(component.material());
+                // Flat ANNULUS/ARC_BLADE/RING_SHELL read real image dimensions for planar UVs but keep NO_CULL draw.type(), never the sphere CULL surface type.
+                if(geometry instanceof SphereGeometry||geometry instanceof CubeGeometry||geometry instanceof DirectionalHullGeometry||geometry instanceof ConeGeometry||geometry instanceof dev.archetype.vfx.core.Model.PyramidGeometry||geometry instanceof AnnulusGeometry||geometry instanceof ArcBladeGeometry||geometry instanceof RingShellGeometry||geometry instanceof SplineMeshGeometry)texturedSolids.add(component.material());
+            }
             boolean energy=OrbEnergy.enabled(e.definition());
             for(var material:e.definition().materials().values()) {
                 var texture=TextureResources.location(material.spec().texture());
                 var surface=material.spec().surface();FlipbookFrames atlas=null;int width=1,height=1;
-                if(texture!=null&&sphereMaterials.contains(material.id())){var image=TextureResources.cachedInfo(textureInfo,net.minecraft.client.Minecraft.getInstance().getResourceManager(),texture);if(image.problem().isPresent())throw new IllegalStateException(image.problem().get());width=image.width();height=image.height();}
+                if(texture!=null&&texturedSolids.contains(material.id())){var image=TextureResources.cachedInfo(textureInfo,net.minecraft.client.Minecraft.getInstance().getResourceManager(),texture);if(image.problem().isPresent())throw new IllegalStateException(image.problem().get());width=image.width();height=image.height();}
                 if(surface!=null&&surface.flipbook()!=null){
                     var image=TextureResources.cachedInfo(textureInfo,net.minecraft.client.Minecraft.getInstance().getResourceManager(),texture);
                     if(image.problem().isPresent())throw new IllegalStateException(image.problem().get());
                     atlas=new FlipbookFrames(surface.flipbook(),image.width(),image.height());
                 }
-                result.put(material.id(),new MaterialDraw(PlaybackRenderTypes.material(material.spec().blend(),texture),sphereMaterials.contains(material.id())?(energy&&texture==null?PlaybackRenderTypes.energyColor(material.spec().blend()):PlaybackRenderTypes.sphereMaterial(material.spec().blend(),texture)):null,texture!=null,atlas,width,height));
+                result.put(material.id(),new MaterialDraw(PlaybackRenderTypes.material(material.spec().blend(),texture),surfaceMaterials.contains(material.id())?(energy&&texture==null?PlaybackRenderTypes.energyColor(material.spec().blend()):PlaybackRenderTypes.sphereMaterial(material.spec().blend(),texture)):null,texture!=null,atlas,width,height));
             }
             return new EffectMaterials(result,new ParticleMaterialFrames(e));
         });
     }
+    /** Drops preserved pass state at the same lifecycle points as before; order list keeps capacity. */
+    private void clearPassTypes(){passTypeSet.clear();passTypes.clear();lastType=null;}
     private VertexConsumer buffer(MultiBufferSource.BufferSource buffers,RenderType type) {
-        if(lastType!=type){passTypes.add(type);lastType=type;}var out=buffers.getBuffer(type);return profiling?countedVertices.bind(out):out;
+        if(lastType!=type){if(passTypeSet.add(type))passTypes.add(type);lastType=type;}var out=buffers.getBuffer(type);return profiling?countedVertices.bind(out):out;
     }
     /** G6-A vòng 3 (lỗi 1): cấu trúc nhánh chọn đường render của geometry —
      *  tách để oracle headless kiểm CUSTOM_MESH KHÔNG rơi Unsupported.
@@ -149,22 +234,46 @@ public final class BasicRenderBackend implements RenderBackend {
     }
     private void render(List<VdfInstance> effects,Camera camera,float partial,MultiBufferSource.BufferSource buffers,Matrix4f view,net.minecraft.client.renderer.culling.Frustum frustum,boolean select,Matrix4f projection,int height){
         profiling=profiler.enabled();long start=profiler.start();boolean failed=true;frameVolumeVertices=0;
+        Throwable inFlight=null;
         profiler.beginFrame(effects.size());if(profiling)countedVertices.reset();
         try{renderPrepared(effects,camera,partial,buffers,view,frustum,select,projection,height);failed=false;}
-        finally{frameVolumeVertices=Math.max(frameVolumeVertices,volumePipeline.lastIssuedVertices());gpuTimer.endFrame();profiler.finishFrame(countedVertices.vertices()+frameVolumeVertices,failed);profiler.end(Stage.RENDER,start);countedVertices.release();visibility.release();quality.release();volumePipeline.finishFrame();profiling=false;}
+        catch(RuntimeException|Error failure){
+            // Latch the in-flight render failure BEFORE the pass drain, so it is available to the
+            // cleanup sequence even if the drain body itself throws.
+            inFlight=failure;
+            // A failed pass may already have queued COMPLETE geometry into the caller's vanilla
+            // BufferSource. Flush only the types this pass touched, in order, so that geometry is
+            // drawn where it belongs instead of leaking into the next frame as stale overdraw.
+            // Prior stages already flushed and cannot be rolled back — this is NOT atomic rollback.
+            for(int i=0,count=passTypes.size();i<count;i++){
+                try{buffers.endBatch(passTypes.get(i));profiler.flush();}
+                catch(RuntimeException|Error secondary){
+                    // Never mask the original render failure; cleanup errors are attached and the
+                    // remaining tracked types are still attempted.
+                    if(secondary!=failure)failure.addSuppressed(secondary);
+                }
+            }
+            // AFTER every tracked-type drain attempt, drop the remaining raw bytes ONLY when the
+            // caller supplied OUR OWN VFX source. A borrowed/vanilla source is never cleared: its
+            // owner decides what happens to its data.
+            VfxBufferSource.discardAfterFailure(buffers,failure);
+            throw failure;
+        }
+        finally{RenderCleanupRunner.run(cleanupStep,cleanupObserver,start,failed,inFlight);}
     }
     private void renderPrepared(List<VdfInstance> effects,Camera camera,float partial,MultiBufferSource.BufferSource buffers,Matrix4f view,net.minecraft.client.renderer.culling.Frustum frustum,boolean select,Matrix4f projection,int height){
         volumePipeline.beginFrame();
         this.activeBuffers=buffers;
         long prepareStart=profiler.start();
-        if(profiling)for(var e:effects){long points=e.trails.pointCount;if(e.ribbons!=null)for(var channel:e.ribbons.channels())points+=channel.storedPoints();profiler.population(e.currentParticles.count,points);}
+        if(profiling)for(int i=0,count=effects.size();i<count;i++){var e=effects.get(i);long points=e.trails.pointCount;if(e.ribbons!=null)for(var channel:e.ribbons.channels())points+=channel.storedPoints();profiler.population(e.currentParticles.count,points);}
         long revision=VdfDefinitionRegistry.INSTANCE.snapshot().revision();
         if(resourceRevision!=revision){materials.clear();fluidSurfaces.clear();basicGeometry.clear();splineRenderer.clear();textureInfo.clear();textureInfo.putAll(VdfDefinitionRegistry.INSTANCE.snapshot().textures());PlaybackRenderTypes.clearTextureCache();resourceRevision=revision;standaloneDome.reset();wakeDome.reset();}
-        for(var effect:effects){effect.prepareRender(partial);if(effect.pointBeam!=null)PointBeam.sample(effect,effect.renderFraction(partial),effect.pointBeam);}
+        for(int i=0,count=effects.size();i<count;i++){var effect=effects.get(i);effect.prepareRender(partial);if(effect.pointBeam!=null)PointBeam.sample(effect,effect.renderFraction(partial),effect.pointBeam);}
         // G4: prepare spline and distortion rows ONCE per frame before visibility/quality/bounds
         // read the deformed state (design v3 prepare order).
         distortionPipeline.beginFrame();
-        for(var effect:effects){
+        for(int ei=0,effectCount=effects.size();ei<effectCount;ei++){
+            var effect=effects.get(ei);
             if(!effect.isPresentationReady())continue;
             float fraction=effect.renderFraction(partial);
             for(int row=0;row<effect.current.count;row++){
@@ -184,10 +293,10 @@ public final class BasicRenderBackend implements RenderBackend {
         }
         if(select)effects=visibility.select(effects,camera.getPosition(),partial,frustum);
         if(profiling){
-            if(select){var stats=visibility.stats();profiler.selection(stats.drawn(),stats.distance(),stats.frustum(),stats.empty(),stats.pending());}
+            if(select){visibility.feedSelection(profiler);}
             else{int ready=0;for(var e:effects)if(e.isPresentationReady())ready++;profiler.selection(ready,0,0,0,effects.size()-ready);}
         }
-        for(var e:effects)if(e.isPresentationReady())materials(e);
+        for(int i=0,count=effects.size();i<count;i++){var e=effects.get(i);if(e.isPresentationReady())materials(e);}
         var cameraPosition=camera.getPosition();
         var mainTarget=net.minecraft.client.Minecraft.getInstance().getMainRenderTarget();
         prepareVolumeRows(effects,partial,view,projection,cameraPosition.x,cameraPosition.y,cameraPosition.z,
@@ -198,7 +307,7 @@ public final class BasicRenderBackend implements RenderBackend {
         axis.set(0,0,1).rotate(rotation);cameraBasis[6]=axis.x;cameraBasis[7]=axis.y;cameraBasis[8]=axis.z;
         profiler.end(Stage.PREPARE,prepareStart);long submissionNanos=0,flushNanos=0;
         if(!effects.isEmpty()&&(quality.enabled()||profiling))gpuTimer.beginFrame();
-        for(int stage=0;stage<3;stage++){long submitStart=profiler.start();passTypes.clear();lastType=null;int pass=stage==0?Blend.OPAQUE.ordinal():stage==1?Blend.ALPHA.ordinal():Blend.ADDITIVE.ordinal();for(int effect=0;effect<effects.size();effect++){
+        for(int stage=0;stage<3;stage++){long submitStart=profiler.start();clearPassTypes();int pass=stage==0?Blend.OPAQUE.ordinal():stage==1?Blend.ALPHA.ordinal():Blend.ADDITIVE.ordinal();for(int effect=0;effect<effects.size();effect++){
             var e=effects.get(effect);if(!e.isPresentationReady())continue;float fraction=e.renderFraction(partial);var d=e.definition();var cached=materials(e);var draws=cached.draws();
             for(int row=0;row<e.current.count;row++){
                 var component=d.components().get(e.current.ids[row]);if(d.geometries().get(component.geometry()).spec() instanceof RibbonGeometry||d.geometries().get(component.geometry()).spec() instanceof GpuParticleGeometry||d.geometries().get(component.geometry()).spec() instanceof ClothGeometry||d.geometries().get(component.geometry()).spec() instanceof RodGeometry||d.geometries().get(component.geometry()).spec() instanceof DistortionWaveGeometry||d.geometries().get(component.geometry()).spec() instanceof VolumeFieldGeometry||component.emission().particleSimulation()!=null||e.current.states[row]!=ComponentStatus.ACTIVE||e.current.emitted[row]==0)continue;
@@ -247,7 +356,14 @@ public final class BasicRenderBackend implements RenderBackend {
                         case PARAMETRIC, SPLINE, CUSTOM, PARTICLE_FIELD, ELECTRIC_ARC, PROCEDURAL -> mesh=null;
                     }}
                 boolean wire=VdfMeshDebugOverlay.getGlobalMode()!=0;
-                var draw=draws.get(component.material());var vertices=buffer(buffers,wire?PlaybackRenderTypes.WIRE:geometry instanceof SphereGeometry?draw.sphereType():draw.type());
+                var draw=draws.get(component.material());boolean texturedCube=draw.textured()&&geometry instanceof CubeGeometry;
+                boolean texturedHull=draw.textured()&&geometry instanceof DirectionalHullGeometry;
+                boolean texturedCone=draw.textured()&&geometry instanceof ConeGeometry;
+                boolean texturedPyramid=draw.textured()&&geometry instanceof dev.archetype.vfx.core.Model.PyramidGeometry;
+                boolean texturedAnnulus=draw.textured()&&geometry instanceof AnnulusGeometry;
+                boolean texturedArc=draw.textured()&&geometry instanceof ArcBladeGeometry;
+                boolean texturedShell=draw.textured()&&geometry instanceof RingShellGeometry;
+                var vertices=buffer(buffers,wire?PlaybackRenderTypes.WIRE:geometry instanceof SphereGeometry||texturedCube||texturedHull||texturedCone||texturedPyramid?draw.surfaceType():draw.type());
                 long beforeVertices=profiling?countedVertices.vertices():0;
                 int energyRole=OrbEnergy.enabled(d)?OrbEnergy.surface(component.id()):0;
                 if(energyRole!=0&&geometry instanceof SphereGeometry sphere&&!wire){
@@ -256,6 +372,35 @@ public final class BasicRenderBackend implements RenderBackend {
                 }
                 else if(draw.textured()&&geometry instanceof SphereGeometry sphere&&!wire){
                     TexturedSphereMesh.submit(vertices,TexturedSphereMesh.mesh(quality.facets(e,row,sphere.facets())),matrix,x,y,z,drawX,drawY,drawZ,(float)s.colorR,(float)s.colorG,(float)s.colorB,(float)s.opacity,camera.getPosition(),view,draw.width(),draw.height());
+                }
+                else if(texturedCube){
+                    TexturedCubeMesh.submit(vertices,s,matrix,camera.getPosition(),view,draw.width(),draw.height(),wire);
+                }
+                else if(texturedHull){
+                    var hull=(DirectionalHullGeometry)geometry;
+                    TexturedDirectionalHullMesh.submit(vertices,hull,quality.facets(e,row,hull.facets()),s,matrix,camera.getPosition(),view,draw.width(),draw.height(),wire);
+                }
+                else if(texturedCone){
+                    var cone=(ConeGeometry)geometry;
+                    TexturedConeMesh.submit(vertices,quality.facets(e,row,cone.facets()),s,matrix,camera.getPosition(),view,draw.width(),draw.height(),wire);
+                }
+                else if(texturedPyramid){
+                    TexturedPyramidMesh.submit(vertices,s,matrix,camera.getPosition(),view,draw.width(),draw.height(),wire);
+                }
+                else if(texturedAnnulus){
+                    // Flat two-sided annulus: NO_CULL material via draw.type(); wire keeps the color path.
+                    basicGeometry.submitTextured(vertices,(AnnulusGeometry)geometry,quality.facets(e,row,32),s,matrix,
+                            camera.getPosition(),view,draw.width(),draw.height(),wire);
+                }
+                else if(texturedArc){
+                    // Authored 2D topology is fixed: detail 0, NO_CULL material for flat AND thick variants.
+                    basicGeometry.submitTextured(vertices,(ArcBladeGeometry)geometry,0,s,matrix,
+                            camera.getPosition(),view,draw.width(),draw.height(),wire);
+                }
+                else if(texturedShell){
+                    // Fixed authored DOME/TORUS topology: detail 0, NO_CULL draw.type(), hollow center kept.
+                    basicGeometry.submitTextured(vertices,(RingShellGeometry)geometry,0,s,matrix,
+                            camera.getPosition(),view,draw.width(),draw.height(),wire);
                 }
                 else if(draw.textured()&&FlameBillboard.enabled(d)) {
                     double time=e.previous.effectTime+(e.current.effectTime-e.previous.effectTime)*fraction;
@@ -281,12 +426,14 @@ public final class BasicRenderBackend implements RenderBackend {
                     standaloneDome.generateIfChanged(rc,eps,len,rimW,rings,sectors,cr,cg,cb,bodyA,rimA);
                     domeRenderer.renderDome(domeVertices,standaloneDome.buffer(),drawX,drawY,drawZ,matrix[6],matrix[7],matrix[8],s.scaleX,s.scaleZ,camera.getPosition(),view,(float)s.opacity,wire);
                 }
+                else if(draw.textured()&&geometry instanceof SplineMeshGeometry&&!wire){
+                    // Normalized PNG spline: same prepared renderer, actual image dimensions, NO_CULL material.
+                    splineRenderer.submitTextured(vertices,e,row,s,matrix,camera.getPosition(),view,draw.width(),draw.height(),false);
+                }
                 else if(draw.textured()&&!wire){
                     // Preserve the existing non-sphere textured billboard fallback.
                     // Parametric color meshes below use the evaluated dimensions directly.
-                    double billboardWidth=x,billboardHeight=y;
-                    if(geometry instanceof AnnulusGeometry){billboardWidth*=s.geomParam1;billboardHeight*=s.geomParam1;}
-                    submitTexturedBillboard(vertices,matrix,billboardWidth,billboardHeight,drawX,drawY,drawZ,(float)s.colorR,(float)s.colorG,(float)s.colorB,(float)s.opacity,camera.getPosition(),view);
+                    submitTexturedBillboard(vertices,matrix,x,y,drawX,drawY,drawZ,(float)s.colorR,(float)s.colorG,(float)s.colorB,(float)s.opacity,camera.getPosition(),view);
                 }
                 else if(geometry instanceof SplineMeshGeometry){
                     // G4: dispatch to the prepared spline render state (prepare
@@ -407,9 +554,12 @@ public final class BasicRenderBackend implements RenderBackend {
                 aerodynamicRenderer.renderSnapshot(e.aerodynamicMailbox.getReaderBuffer(),aeroVertices,camera.getPosition(),look.x(),look.y(),look.z(),view,1.0f,wire,subtickX,subtickY,subtickZ,allowShock,allowSheath,allowPulses,shockSectors,shockRings,sheathFacets,pulseSectors,pulseRings);
                 if(profiling&&countedVertices.vertices()>beforeAero)profiler.component();
             }
-        }submissionNanos+=profiler.elapsed(submitStart);long flushStart=profiler.start();for(var type:passTypes){buffers.endBatch(type);profiler.flush();}flushNanos+=profiler.elapsed(flushStart);}
+        }submissionNanos+=profiler.elapsed(submitStart);long flushStart=profiler.start();
+        // Indexed flush: same order and same endBatch/profiler.flush calls, no iterator allocation.
+        for(int i=0,count=passTypes.size();i<count;i++){buffers.endBatch(passTypes.get(i));profiler.flush();}
+        flushNanos+=profiler.elapsed(flushStart);}
         profiler.record(Stage.SUBMIT,submissionNanos);profiler.record(Stage.FLUSH,flushNanos);
-        passTypes.clear();lastType=null;
+        clearPassTypes();
         if(quality.volumeBatchAdmitted()&&volumePipeline.preparedIssuedVertices()>0L){
             long volumeStart=profiler.start();
             try{

@@ -36,10 +36,9 @@ public final class VolumeSliceGlPass implements AutoCloseable {
     private ShaderInstance activeShader;
     private final Supplier<ShaderInstance> activeShaderSupplier = () -> activeShader;
 
-    // One pass's interleaved Position + float Color data. The cap is derived
-    // from the payload's 12 issued vertices per retained cell and is bounded.
+    // Both optical passes share one bounded upload; layer draws only change offsets.
     private FloatBuffer vertexData = ByteBuffer.allocateDirect(
-                    MAX_VERTICES_PER_PASS * FLOATS_PER_VERTEX * Float.BYTES)
+                    MAX_ISSUED_VERTICES * FLOATS_PER_VERTEX * Float.BYTES)
             .order(ByteOrder.nativeOrder()).asFloatBuffer();
 
     private int vertexArray;
@@ -49,6 +48,7 @@ public final class VolumeSliceGlPass implements AutoCloseable {
     private int savedBlendEquationAlpha;
     private int lastIssuedVertices;
     private int lastDrawCalls;
+    private int lastBufferUploads;
     private int lastLayers;
     private String lastDiagnostic = "";
     private boolean savedCull;
@@ -140,6 +140,7 @@ public final class VolumeSliceGlPass implements AutoCloseable {
             // The shader is applied once and remains bound while blend factors
             // change between attenuation and emission for each far-to-near layer.
             shader.apply();
+            uploadVertices(payload);
             for (int layer = layerCount - 1; layer >= 0; layer--) {
                 int count = payload.layerVertexCount(layer);
                 if (count == 0) continue;
@@ -148,18 +149,16 @@ public final class VolumeSliceGlPass implements AutoCloseable {
                 GlStateManager._blendFuncSeparate(
                         GL11C.GL_ZERO, GL11C.GL_ONE_MINUS_SRC_ALPHA,
                         GL11C.GL_ZERO, GL11C.GL_ONE);
-                uploadVertices(payload, start, count, false);
                 GL30C.glBindVertexArray(vertexArray);
-                GL11C.glDrawArrays(GL11C.GL_TRIANGLES, 0, count);
+                GL11C.glDrawArrays(GL11C.GL_TRIANGLES, start, count);
                 lastIssuedVertices += count;
                 lastDrawCalls++;
 
                 GlStateManager._blendFuncSeparate(
                         GL11C.GL_ONE, GL11C.GL_ONE,
                         GL11C.GL_ZERO, GL11C.GL_ONE);
-                uploadVertices(payload, start, count, true);
                 GL30C.glBindVertexArray(vertexArray);
-                GL11C.glDrawArrays(GL11C.GL_TRIANGLES, 0, count);
+                GL11C.glDrawArrays(GL11C.GL_TRIANGLES, payload.vertexCount() + start, count);
                 lastIssuedVertices += count;
                 lastDrawCalls++;
                 lastLayers++;
@@ -232,29 +231,32 @@ public final class VolumeSliceGlPass implements AutoCloseable {
         configuredShaderId = shader.getId();
     }
 
-    private void uploadVertices(VolumeSlicePayload payload, int start, int count, boolean emission) {
-        if (count > MAX_VERTICES_PER_PASS) {
-            throw new IllegalArgumentException("Prepared volume layer exceeds the GL staging cap");
+    private void uploadVertices(VolumeSlicePayload payload) {
+        if (payload.vertexCount() > MAX_VERTICES_PER_PASS) {
+            throw new IllegalArgumentException("Prepared volume batch exceeds the GL staging cap");
         }
         vertexData.clear();
-        for (int vertex = start, end = start + count; vertex < end; vertex++) {
-            vertexData.put((float) payload.vertexX(vertex));
-            vertexData.put((float) payload.vertexY(vertex));
-            vertexData.put((float) payload.vertexZ(vertex));
-            if (emission) {
-                vertexData.put(packLdr(payload.emissionR(vertex)));
-                vertexData.put(packLdr(payload.emissionG(vertex)));
-                vertexData.put(packLdr(payload.emissionB(vertex)));
-                vertexData.put(1.0f);
-            } else {
-                vertexData.put(0.0f).put(0.0f).put(0.0f);
-                vertexData.put((float) (1.0 - payload.transmittance(vertex)));
+        for (int pass = 0; pass < 2; pass++) {
+            for (int vertex = 0; vertex < payload.vertexCount(); vertex++) {
+                vertexData.put((float) payload.vertexX(vertex));
+                vertexData.put((float) payload.vertexY(vertex));
+                vertexData.put((float) payload.vertexZ(vertex));
+                if (pass == 1) {
+                    vertexData.put(packLdr(payload.emissionR(vertex)));
+                    vertexData.put(packLdr(payload.emissionG(vertex)));
+                    vertexData.put(packLdr(payload.emissionB(vertex)));
+                    vertexData.put(1.0f);
+                } else {
+                    vertexData.put(0.0f).put(0.0f).put(0.0f);
+                    vertexData.put((float) (1.0 - payload.transmittance(vertex)));
+                }
             }
         }
         vertexData.flip();
         GL30C.glBindVertexArray(vertexArray);
         GL15C.glBindBuffer(GL15C.GL_ARRAY_BUFFER, vertexBuffer);
         GL15C.glBufferData(GL15C.GL_ARRAY_BUFFER, vertexData, GL15C.GL_DYNAMIC_DRAW);
+        lastBufferUploads++;
     }
 
     private static float packLdr(double value) {
@@ -284,6 +286,7 @@ public final class VolumeSliceGlPass implements AutoCloseable {
     private void resetCounts() {
         lastIssuedVertices = 0;
         lastDrawCalls = 0;
+        lastBufferUploads = 0;
         lastLayers = 0;
         lastDiagnostic = "";
     }
@@ -312,6 +315,7 @@ public final class VolumeSliceGlPass implements AutoCloseable {
 
     public int lastIssuedVertices() { return lastIssuedVertices; }
     public int lastDrawCalls() { return lastDrawCalls; }
+    public int lastBufferUploads() { return lastBufferUploads; }
     public int lastLayers() { return lastLayers; }
     public String lastDiagnostic() { return lastDiagnostic; }
 

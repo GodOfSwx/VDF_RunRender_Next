@@ -194,8 +194,6 @@ public final class RenderBounds implements WakeSequencePlayback.BoundsConsumer {
                     double radial=0,axial=0,pivot=hull.pivot()==GeometryPivot.CENTER?.5:0;
                     for(var key:hull.profile()){radial=Math.max(radial,Math.abs(key.value()));axial=Math.max(axial,Math.abs(key.time()-pivot));}
                     box(s.x,s.y,s.z,x*s.geomParam1*radial,y*s.geomParam1*radial,z*s.geomParam0*axial);
-                    // Textured hulls currently use the backend's flat XY fallback.
-                    if(d.materials().get(component.material()).spec().texture()!=null)box(s.x,s.y,s.z,x*s.geomParam1*.5,y*s.geomParam1*.5,0);
                 }
                 else if(geometry instanceof SplineMeshGeometry spline){
                     // G4 design v3: world bounds use the SAME transform as

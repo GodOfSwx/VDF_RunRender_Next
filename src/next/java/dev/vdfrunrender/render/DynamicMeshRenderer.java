@@ -24,7 +24,9 @@ public final class DynamicMeshRenderer {
     private static final int FLOATS_PER_VERTEX = 8; // cx, cy, cz, nx, ny, nz, u, v
 
     private static final class ComponentCache {
+        long ownerId = Long.MIN_VALUE;
         String componentId = "";
+        long cachedPhaseVisit = Long.MIN_VALUE;
         long cachedPoseRevision = -1;
         float cachedFraction = -1.0f;
         double cachedCamX = Double.NaN, cachedCamY = Double.NaN, cachedCamZ = Double.NaN;
@@ -156,14 +158,18 @@ public final class DynamicMeshRenderer {
                 : null;
 
         ComponentCache cache = caches[meshIndex];
-        if (!componentId.equals(cache.componentId)
+        if (cache.ownerId != instance.renderOwnerId()
+                || !componentId.equals(cache.componentId)
+                || cache.cachedPhaseVisit != curr.phaseVisit()
                 || cache.cachedPoseRevision != curr.poseRevision()
                 || cache.cachedFraction != fraction
                 || cache.cachedCamX != camera.x || cache.cachedCamY != camera.y || cache.cachedCamZ != camera.z
                 || cache.cachedOriginX != origin.x || cache.cachedOriginY != origin.y || cache.cachedOriginZ != origin.z) {
 
             interpolateAndTransform(curr, prev, fraction, origin, camera, cache);
+            cache.ownerId = instance.renderOwnerId();
             cache.componentId = componentId;
+            cache.cachedPhaseVisit = curr.phaseVisit();
             cache.cachedPoseRevision = curr.poseRevision();
             cache.cachedFraction = fraction;
             cache.cachedCamX = camera.x; cache.cachedCamY = camera.y; cache.cachedCamZ = camera.z;
@@ -181,7 +187,12 @@ public final class DynamicMeshRenderer {
         float[] out = cache.vertices;
 
         boolean canInterpolate = (prev != null && prev.activeVertexCount() == vCount
-                && prev.topologyRevision() == curr.topologyRevision());
+                && prev.topologyRevision() == curr.topologyRevision()
+                // Vertex counts and local topology numbers can repeat across a phase
+                // re-entry (self-looping phases reinitialize the body), so the visit
+                // identity is part of the compatibility contract: interpolating a
+                // previous-visit pose into the new visit would blend two bodies.
+                && prev.phaseVisit() == curr.phaseVisit());
 
         double f = (double) fraction;
         double oneMinusF = 1.0 - f;

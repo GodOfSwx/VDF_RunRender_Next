@@ -1,0 +1,62 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:gameplay/laser_beam",
+  "metadata": {"effect_kind": "BEAM"},
+  "parameters": {
+    "reach": {"default": 16.0, "min": 0.0, "max": 4096.0, "mutability": "RUNTIME"}
+  },
+  "paths": [
+    {"id": "beam", "kind": "LINEAR", "space": "LOCAL", "start": [0, 0, 0], "end": [0, 0, {"parameter": "reach"}]}
+  ],
+  "geometries": [
+    {
+      "id": "glow",
+      "kind": "DIRECTIONAL_HULL",
+      "pivot": "START",
+      "length": {"parameter": "reach"},
+      "radial_scale": 0.13,
+      "facets": 12,
+      "profile": [{"time": 0, "value": 1.0}, {"time": 1, "value": 1.0}]
+    },
+    {
+      "id": "core",
+      "kind": "DIRECTIONAL_HULL",
+      "pivot": "START",
+      "length": {"parameter": "reach"},
+      "radial_scale": 0.055,
+      "facets": 12,
+      "profile": [{"time": 0, "value": 1.0}, {"time": 1, "value": 1.0}]
+    }
+  ],
+  "materials": [
+    {"id": "glow_mat", "texture": "vdfrunrender:textures/vfx/beam_soft.png", "color": [0.18, 0.72, 1.0, 0.55], "blend": "ADDITIVE", "lighting": "FULLBRIGHT"},
+    {"id": "core_mat", "texture": "vdfrunrender:textures/vfx/beam_soft.png", "color": [0.82, 0.98, 1.0, 1.0], "blend": "ADDITIVE", "lighting": "FULLBRIGHT"}
+  ],
+  "components": [
+    {
+      "id": "glow",
+      "role": "DECORATIVE",
+      "geometry": "glow",
+      "material": "glow_mat",
+      "path": "beam",
+      "emission": {"burst_count": 1, "rate_per_second": 0, "element_lifetime_seconds": 1.8},
+      "drivers": []
+    },
+    {
+      "id": "core",
+      "role": "CORE",
+      "geometry": "core",
+      "material": "core_mat",
+      "path": "beam",
+      "emission": {"burst_count": 1, "rate_per_second": 0, "element_lifetime_seconds": 1.8},
+      "drivers": []
+    }
+  ],
+  "composition": {
+    "initial_phase": "beam_phase",
+    "phases": [
+      {"id": "beam_phase", "components": ["glow", "core"], "completion": {"kind": "ALL_COMPONENTS"}}
+    ],
+    "transitions": []
+  }
+}

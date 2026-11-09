@@ -1,0 +1,11 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/cone_texture",
+  "parameters": {},
+  "paths": [],
+  "geometries": [{"id":"cone","kind":"CONE","radius":0.5,"height":2,"facets":16}],
+  "materials": [{"id":"surface","texture":"vdfrunrender:textures/vfx/orb_surface.png","color":[1,1,1,1],"blend":"OPAQUE","lighting":"FULLBRIGHT"}],
+  "components": [{"id":"body","role":"CORE","geometry":"cone","material":"surface",
+    "emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":20},"drivers":[]}],
+  "composition": {"initial_phase":"show","phases":[{"id":"show","components":["body"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}

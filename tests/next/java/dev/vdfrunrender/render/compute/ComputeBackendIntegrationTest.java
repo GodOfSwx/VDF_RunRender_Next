@@ -4,6 +4,7 @@ import dev.archetype.vfx.core.compute.ComputeBackend;
 import dev.archetype.vfx.core.compute.ComputeRegistry;
 import dev.archetype.vfx.core.compute.CpuFallbackComputeBackend;
 import dev.vdfrunrender.client.VdfRunRenderClient;
+import dev.vdfrunrender.runtime.VdfDefinitionRegistry;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,8 +65,9 @@ class ComputeBackendIntegrationTest {
         ComputeRegistry.register(backend);
         assertSame(backend, ComputeRegistry.activeBackend());
 
-        // Simulate GameShuttingDownEvent
-        VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent());
+        // Simulate GameShuttingDownEvent with an isolated owner: the real cleanup body runs,
+        // without closing the process-wide registry that later tests still use.
+        VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent(), new VdfDefinitionRegistry());
 
         // ComputeRegistry must be reset to CPU
         assertSame(CpuFallbackComputeBackend.INSTANCE, ComputeRegistry.activeBackend(),
@@ -97,8 +99,8 @@ class ComputeBackendIntegrationTest {
         ComputeRegistry.register(backend);
         assertSame(backend, ComputeRegistry.activeBackend());
 
-        // Trigger shutdown
-        VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent());
+        // Trigger shutdown with an isolated owner (see testClientShutdownLifecycle)
+        VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent(), new VdfDefinitionRegistry());
         assertSame(CpuFallbackComputeBackend.INSTANCE, ComputeRegistry.activeBackend());
 
         // Re-register

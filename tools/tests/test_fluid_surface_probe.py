@@ -79,6 +79,16 @@ def write_fake_png(path: Path, marker: int, visible: bool = True):
 
 
 class FluidSurfaceProbeTest(unittest.TestCase):
+    def test_success_does_not_evaluate_failure_message(self):
+        class Data(dict):
+            def get(self, key, *args):
+                if key == "failure":
+                    raise RuntimeError("failure message evaluated on success")
+                return super().get(key, *args)
+
+        with self.assertRaisesRegex(AssertionError, "deterministic CPU backend"):
+            probe.verify_result(Path("unused"), Data(success=True, backend="GL"))
+
     def test_mesh_asset_uses_bounded_canonical_fluid_surface(self):
         asset = probe.verify_asset(ROOT)
         simulation = asset["components"][0]["emission"]["particle_simulation"]

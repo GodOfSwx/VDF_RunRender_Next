@@ -34,7 +34,8 @@ def paths_refer_to_same_location(left: Path, right: Path):
 
 def parse_png(path):
     data = path.read_bytes()
-    assert data[:8] == b'\x89PNG\r\n\x1a\n', f"Invalid PNG signature in {path}"
+    if not (data[:8] == b'\x89PNG\r\n\x1a\n'):
+        raise AssertionError(f"Invalid PNG signature in {path}")
     pos = 8
     idat = bytearray()
     w = h = ct = None
@@ -101,7 +102,8 @@ def write_png_rgba(path, width, height, pixels):
 def save_image_diff(base_path, cur_path, diff_path):
     w1, h1, px1 = parse_png(base_path)
     w2, h2, px2 = parse_png(cur_path)
-    assert (w1, h1) == (w2, h2), f"Dimensions mismatch for {base_path} and {cur_path}: {(w1, h1)} vs {(w2, h2)}"
+    if not ((w1, h1) == (w2, h2)):
+        raise AssertionError(f"Dimensions mismatch for {base_path} and {cur_path}: {(w1, h1)} vs {(w2, h2)}")
     diff_pixels = bytearray(w1 * h1 * 4)
     changed = 0
     for i in range(0, len(px1), 4):
@@ -125,25 +127,27 @@ def save_image_diff(base_path, cur_path, diff_path):
 
 def assert_numeric_equal(val1, val2, path=""):
     if isinstance(val1, bool) or isinstance(val2, bool):
-        assert type(val1) is bool and type(val2) is bool and val1 == val2, (
-            f"Type/value mismatch at {path}: {type(val1).__name__} {val1!r} vs "
-            f"{type(val2).__name__} {val2!r}"
-        )
+        if not (type(val1) is bool and type(val2) is bool and val1 == val2):
+            raise AssertionError(f"Type/value mismatch at {path}: {type(val1).__name__} {val1!r} vs "
+            f"{type(val2).__name__} {val2!r}")
     elif isinstance(val1, dict) and isinstance(val2, dict):
-        assert set(val1.keys()) == set(val2.keys()), f"Key mismatch at {path}: {val1.keys()} vs {val2.keys()}"
+        if not (set(val1.keys()) == set(val2.keys())):
+            raise AssertionError(f"Key mismatch at {path}: {val1.keys()} vs {val2.keys()}")
         for k in val1:
             assert_numeric_equal(val1[k], val2[k], f"{path}.{k}")
     elif isinstance(val1, list) and isinstance(val2, list):
-        assert len(val1) == len(val2), f"Length mismatch at {path}: {len(val1)} vs {len(val2)}"
+        if not (len(val1) == len(val2)):
+            raise AssertionError(f"Length mismatch at {path}: {len(val1)} vs {len(val2)}")
         for i, (item1, item2) in enumerate(zip(val1, val2)):
             assert_numeric_equal(item1, item2, f"{path}[{i}]")
     elif isinstance(val1, (int, float)) and isinstance(val2, (int, float)):
-        assert abs(float(val1) - float(val2)) <= 1e-12, f"Float mismatch at {path}: {val1} vs {val2}"
+        if not (abs(float(val1) - float(val2)) <= 1e-12):
+            raise AssertionError(f"Float mismatch at {path}: {val1} vs {val2}")
     else:
-        assert type(val1) is type(val2), (
-            f"Type mismatch at {path}: {type(val1).__name__} vs {type(val2).__name__}"
-        )
-        assert val1 == val2, f"Value mismatch at {path}: {val1} vs {val2}"
+        if not (type(val1) is type(val2)):
+            raise AssertionError(f"Type mismatch at {path}: {type(val1).__name__} vs {type(val2).__name__}")
+        if not (val1 == val2):
+            raise AssertionError(f"Value mismatch at {path}: {val1} vs {val2}")
 
 WAKE_CONFIG_CASES = {
     "default": (2.0, 2.6, .02, .42, .19, .53),
@@ -159,25 +163,31 @@ def verify_wake_config_artifacts(out_dir, result):
     for name in ("compact", "wide", "lingering"):
         for view in ("side", "tunnel"):
             path = out_dir / f"variant-{name}-{view}.png"
-            assert path.is_file(), f"Missing showcase image: {path.name}"
+            if not (path.is_file()):
+                raise AssertionError(f"Missing showcase image: {path.name}")
             width, height, pixels = parse_png(path)
             background = pixels[:3]
             visible = sum(sum(abs(pixels[i+c] - background[c]) for c in range(3)) > 12
                           for i in range(0, width * height * 4, 4))
-            assert visible > 0, f"Empty showcase image: {path.name}"
+            if not (visible > 0):
+                raise AssertionError(f"Empty showcase image: {path.name}")
             views = result.get("variants", {}).get(name, {}).get("views", {})
-            assert type(views.get(view)) is int and views[view] > 0, f"Missing visible {name}.{view} capture"
+            if not (type(views.get(view)) is int and views[view] > 0):
+                raise AssertionError(f"Missing visible {name}.{view} capture")
 
     # These two radius variants must visibly differ at the shared .30s capture.
     # Lingering intentionally matches default geometry/alpha until its later fade.
     base_tunnel = parse_png(out_dir / "tunnel.png")
     for name in ("compact", "wide"):
         variant = parse_png(out_dir / f"variant-{name}-tunnel.png")
-        assert variant[:2] == base_tunnel[:2], f"{name} capture dimensions differ"
-        assert variant[2] != base_tunnel[2], f"{name} tunnel image unchanged from default"
+        if not (variant[:2] == base_tunnel[:2]):
+            raise AssertionError(f"{name} capture dimensions differ")
+        if not (variant[2] != base_tunnel[2]):
+            raise AssertionError(f"{name} tunnel image unchanged from default")
 
     telemetry_file = out_dir / "wake-config-telemetry.json"
-    assert telemetry_file.is_file(), "Missing wake-config-telemetry.json"
+    if not (telemetry_file.is_file()):
+        raise AssertionError("Missing wake-config-telemetry.json")
     data = json.loads(telemetry_file.read_text(encoding="utf-8"))
 
     def smooth(lo, hi, value):
@@ -185,7 +195,8 @@ def verify_wake_config_artifacts(out_dir, result):
         return t * t * (3.0 - 2.0 * t)
 
     for name, values in WAKE_CONFIG_CASES.items():
-        assert name in data, f"Missing case {name} in telemetry"
+        if not (name in data):
+            raise AssertionError(f"Missing case {name} in telemetry")
         case = data[name]
         radius_start, radius_end, expansion_start, expansion_end, fade_start, fade_end = values
         expected_spec = dict(zip(("wakeRadiusStartRatio", "wakeRadiusEndRatio",
@@ -198,14 +209,16 @@ def verify_wake_config_artifacts(out_dir, result):
             wakeFadeEndTime=.16+fade_end, sheathEndTime=.17, endTime=.16+fade_end),
             case["deadlines"], f"{name}.deadlines")
         expected_ages = (.12, .30, .52, .80, .16 + fade_end + .05)
-        assert len(case["samples"]) == len(expected_ages), f"{name}: missing sample ages"
+        if not (len(case["samples"]) == len(expected_ages)):
+            raise AssertionError(f"{name}: missing sample ages")
         for sample, age in zip(case["samples"], expected_ages):
             prefix = f"{name}.samples[{age}]"
             assert_numeric_equal(age, sample["age"], prefix+".age")
             fade = 1.0 - smooth(.16+fade_start, .16+fade_end, age)
             assert_numeric_equal(fade, sample["wakeFade"], prefix+".wakeFade")
             assert_numeric_equal(age <= .17, sample["sheathActive"], prefix+".sheathActive")
-            assert len(sample["wakes"]) == 8, f"{prefix}: wrong wake count"
+            if not (len(sample["wakes"]) == 8):
+                raise AssertionError(f"{prefix}: wrong wake count")
             visible_caps = 0
             for i, wake in enumerate(sample["wakes"]):
                 birth = .16 * i / 7
@@ -227,8 +240,10 @@ def verify_wake_config_artifacts(out_dir, result):
             if cost:
                 for axis in "XYZ":
                     low, high = bounds["min"+axis], bounds["max"+axis]
-                    assert type(low) in (int, float) and type(high) in (int, float), prefix+".bounds"
-                    assert math.isfinite(low) and math.isfinite(high) and low <= high, prefix+".bounds"
+                    if not (type(low) in (int, float) and type(high) in (int, float)):
+                        raise AssertionError(prefix+".bounds")
+                    if not (math.isfinite(low) and math.isfinite(high) and low <= high):
+                        raise AssertionError(prefix+".bounds")
     print("[VERIFY] Required showcase captures, 11-field specs, deadlines, geometry, alpha, costs and bounds verified.", flush=True)
 
 
@@ -263,7 +278,8 @@ def _visible_pixels(width, height, pixels):
 def _different_pixels(left, right):
     lw, lh, lp = left
     rw, rh, rp = right
-    assert (lw, lh) == (rw, rh), "Ground comparison image dimensions differ"
+    if not ((lw, lh) == (rw, rh)):
+        raise AssertionError("Ground comparison image dimensions differ")
     return sum(
         sum(abs(lp[i + c] - rp[i + c]) for c in range(3)) > 12
         for i in range(0, lw * lh * 4, 4)
@@ -271,79 +287,97 @@ def _different_pixels(left, right):
 
 
 def _finite_number(value, label):
-    assert type(value) in (int, float) and math.isfinite(value), f"{label} must be finite numeric"
+    if not (type(value) in (int, float) and math.isfinite(value)):
+        raise AssertionError(f"{label} must be finite numeric")
     return float(value)
 
 
 def verify_ground_config_artifacts(out_dir, result):
     ground_views = result.get("groundVariants")
-    assert isinstance(ground_views, dict), "Missing groundVariants image metadata"
+    if not (isinstance(ground_views, dict)):
+        raise AssertionError("Missing groundVariants image metadata")
     decoded = {}
     for case_name, (image_name, age, reference_name, reference_age) in GROUND_IMAGE_CASES.items():
         path = out_dir / image_name
-        assert path.is_file(), f"Missing ground showcase image: {image_name}"
+        if not (path.is_file()):
+            raise AssertionError(f"Missing ground showcase image: {image_name}")
         width, height, pixels = parse_png(path)
-        assert width > 0 and height > 0, f"Invalid dimensions for {image_name}"
+        if not (width > 0 and height > 0):
+            raise AssertionError(f"Invalid dimensions for {image_name}")
         visible = _visible_pixels(width, height, pixels)
         decoded[image_name] = (width, height, pixels)
         meta = ground_views.get(case_name)
-        assert isinstance(meta, dict), f"Missing ground image metadata for {case_name}"
-        assert meta.get("view") == image_name, f"ground.{case_name}: wrong view metadata"
-        assert math.isclose(_finite_number(meta.get("age"), f"groundVariants.{case_name}.age"), age, abs_tol=1e-9), (
-            f"ground.{case_name}: wrong capture age"
-        )
-        assert meta.get("pixels") == visible, f"ground.{case_name}: pixel metadata does not match {image_name}"
+        if not (isinstance(meta, dict)):
+            raise AssertionError(f"Missing ground image metadata for {case_name}")
+        if not (meta.get("view") == image_name):
+            raise AssertionError(f"ground.{case_name}: wrong view metadata")
+        if not (math.isclose(_finite_number(meta.get("age"), f"groundVariants.{case_name}.age"), age, abs_tol=1e-9)):
+            raise AssertionError(f"ground.{case_name}: wrong capture age")
+        if not (meta.get("pixels") == visible):
+            raise AssertionError(f"ground.{case_name}: pixel metadata does not match {image_name}")
         if reference_name is not None:
             reference_path = out_dir / reference_name
-            assert reference_path.is_file(), f"Missing matched ground reference image: {reference_name}"
+            if not (reference_path.is_file()):
+                raise AssertionError(f"Missing matched ground reference image: {reference_name}")
             reference = decoded.get(reference_name)
             if reference is None:
                 rw, rh, rp = parse_png(reference_path)
                 reference = decoded[reference_name] = (rw, rh, rp)
-            assert math.isclose(_finite_number(meta.get("referenceAge"),
+            if not (math.isclose(_finite_number(meta.get("referenceAge"),
                                                f"groundVariants.{case_name}.referenceAge"),
-                                reference_age, abs_tol=1e-9), f"ground.{case_name}: reference age mismatch"
-            assert meta.get("referenceView") == reference_name, f"ground.{case_name}: wrong reference image metadata"
+                                reference_age, abs_tol=1e-9)):
+                raise AssertionError(f"ground.{case_name}: reference age mismatch")
+            if not (meta.get("referenceView") == reference_name):
+                raise AssertionError(f"ground.{case_name}: wrong reference image metadata")
             difference = _different_pixels(decoded[image_name], reference)
-            assert difference > 0, f"ground.{case_name}: no ground difference from age-matched NoGround image"
-            assert meta.get("differencePixels") == difference, f"ground.{case_name}: pixel-difference metadata mismatch"
+            if not (difference > 0):
+                raise AssertionError(f"ground.{case_name}: no ground difference from age-matched NoGround image")
+            if not (meta.get("differencePixels") == difference):
+                raise AssertionError(f"ground.{case_name}: pixel-difference metadata mismatch")
         else:
-            assert visible > 0, "NoGround .55s reference should preserve the air-only sphere/wake image"
+            if not (visible > 0):
+                raise AssertionError("NoGround .55s reference should preserve the air-only sphere/wake image")
 
     no_ground_tail_name = "variant-noground-tail.png"
     no_ground_tail_path = out_dir / no_ground_tail_name
-    assert no_ground_tail_path.is_file(), f"Missing age-matched NoGround tail reference: {no_ground_tail_name}"
+    if not (no_ground_tail_path.is_file()):
+        raise AssertionError(f"Missing age-matched NoGround tail reference: {no_ground_tail_name}")
     tail_width, tail_height, tail_pixels = parse_png(no_ground_tail_path)
-    assert (tail_width, tail_height) == (decoded["variant-longrecovery.png"][0], decoded["variant-longrecovery.png"][1]), (
-        "LongRecovery and NoGround tail image dimensions differ"
-    )
-    assert _visible_pixels(tail_width, tail_height, tail_pixels) == 0, (
-        "NoGround 3.0s tail reference contains visible air geometry; it cannot isolate the ground overlay"
-    )
+    if not ((tail_width, tail_height) == (decoded["variant-longrecovery.png"][0], decoded["variant-longrecovery.png"][1])):
+        raise AssertionError("LongRecovery and NoGround tail image dimensions differ")
+    if not (_visible_pixels(tail_width, tail_height, tail_pixels) == 0):
+        raise AssertionError("NoGround 3.0s tail reference contains visible air geometry; it cannot isolate the ground overlay")
     decoded[no_ground_tail_name] = (tail_width, tail_height, tail_pixels)
 
     telemetry_file = out_dir / "ground-config-telemetry.json"
-    assert telemetry_file.is_file(), "Missing ground-config-telemetry.json"
+    if not (telemetry_file.is_file()):
+        raise AssertionError("Missing ground-config-telemetry.json")
     data = json.loads(telemetry_file.read_text(encoding="utf-8"))
     default_ground = out_dir / "ground.png"
-    assert default_ground.is_file(), "Missing default near-ground capture: ground.png"
+    if not (default_ground.is_file()):
+        raise AssertionError("Missing default near-ground capture: ground.png")
     default_width, default_height, default_pixels = parse_png(default_ground)
     default_visible = _visible_pixels(default_width, default_height, default_pixels)
-    assert result.get("views", {}).get("ground") == default_visible, "Default ground pixel metadata mismatch"
-    assert data.get("default", {}).get("pixels") == default_visible, "ground.default pixel telemetry mismatch"
+    if not (result.get("views", {}).get("ground") == default_visible):
+        raise AssertionError("Default ground pixel metadata mismatch")
+    if not (data.get("default", {}).get("pixels") == default_visible):
+        raise AssertionError("ground.default pixel telemetry mismatch")
     for case_name, (image_name, _, _, _) in GROUND_IMAGE_CASES.items():
         actual = data.get(case_name, {}).get("pixels")
         expected = ground_views[case_name].get("pixels")
-        assert type(actual) is int and actual == expected, f"ground.{case_name}: pixel metadata mismatch"
+        if not (type(actual) is int and actual == expected):
+            raise AssertionError(f"ground.{case_name}: pixel metadata mismatch")
 
     wake_file = out_dir / "wake-config-telemetry.json"
-    assert wake_file.is_file(), "Missing wake-config-telemetry.json for air deadline comparison"
+    if not (wake_file.is_file()):
+        raise AssertionError("Missing wake-config-telemetry.json for air deadline comparison")
     wake_data = json.loads(wake_file.read_text(encoding="utf-8"))
     expected_air_end = _finite_number(wake_data["default"]["deadlines"]["endTime"],
                                       "wake-config-telemetry.default.endTime")
 
     for name, values in GROUND_CONFIG_CASES.items():
-        assert name in data, f"Missing case {name} in ground telemetry"
+        if not (name in data):
+            raise AssertionError(f"Missing case {name} in ground telemetry")
         case = data[name]
         enabled, width_scale, relief_scale, opacity_scale, recovery = values
         expected_spec = {
@@ -356,105 +390,126 @@ def verify_ground_config_artifacts(out_dir, result):
         assert_numeric_equal(expected_spec, case["spec"], f"ground.{name}.spec")
         station_count = case.get("stationCount")
         cross_samples = case.get("crossSamples")
-        assert type(station_count) is int and station_count >= 0, f"ground.{name}: invalid stationCount"
-        assert type(cross_samples) is int and cross_samples == 5, f"ground.{name}: invalid crossSamples"
+        if not (type(station_count) is int and station_count >= 0):
+            raise AssertionError(f"ground.{name}: invalid stationCount")
+        if not (type(cross_samples) is int and cross_samples == 5):
+            raise AssertionError(f"ground.{name}: invalid crossSamples")
         setup_calls = case.get("samplerCallsAtSetup")
         after_calls = case.get("samplerCallsAfterSetup")
-        assert type(setup_calls) is int and setup_calls == station_count * cross_samples, (
-            f"ground.{name}: samplerCallsAtSetup must match measured stationCount x crossSamples"
-        )
-        assert type(after_calls) is int and after_calls == 0, f"ground.{name}: sampler called after setup"
+        if not (type(setup_calls) is int and setup_calls == station_count * cross_samples):
+            raise AssertionError(f"ground.{name}: samplerCallsAtSetup must match measured stationCount x crossSamples")
+        if not (type(after_calls) is int and after_calls == 0):
+            raise AssertionError(f"ground.{name}: sampler called after setup")
         if not enabled:
-            assert setup_calls == 0, f"ground.{name}: disabled ground called sampler at setup"
-            assert case.get("validSegments") == 0, f"ground.{name}: disabled ground has valid segments"
+            if not (setup_calls == 0):
+                raise AssertionError(f"ground.{name}: disabled ground called sampler at setup")
+            if not (case.get("validSegments") == 0):
+                raise AssertionError(f"ground.{name}: disabled ground has valid segments")
         else:
-            assert setup_calls > 0, f"ground.{name}: missing sampler calls at setup"
-            assert case.get("validSegments", 0) > 0, f"ground.{name}: missing valid segments"
+            if not (setup_calls > 0):
+                raise AssertionError(f"ground.{name}: missing sampler calls at setup")
+            if not (case.get("validSegments", 0) > 0):
+                raise AssertionError(f"ground.{name}: missing valid segments")
 
         width = _finite_number(case.get("width"), f"ground.{name}.width")
         time_scale = _finite_number(case.get("timeScale"), f"ground.{name}.timeScale")
         expected_width = GROUND_BASE_RADIUS * 2.2 * width_scale if enabled else 0.0
         expected_time_scale = GROUND_RECOVERY_SECONDS / recovery if enabled else 1.0
-        assert math.isclose(width, expected_width, rel_tol=0.0, abs_tol=1e-9), (
-            f"ground.{name}: expected width={expected_width}, got {width}"
-        )
-        assert math.isclose(time_scale, expected_time_scale, rel_tol=0.0, abs_tol=1e-9), (
-            f"ground.{name}: expected timeScale={expected_time_scale}, got {time_scale}"
-        )
+        if not (math.isclose(width, expected_width, rel_tol=0.0, abs_tol=1e-9)):
+            raise AssertionError(f"ground.{name}: expected width={expected_width}, got {width}")
+        if not (math.isclose(time_scale, expected_time_scale, rel_tol=0.0, abs_tol=1e-9)):
+            raise AssertionError(f"ground.{name}: expected timeScale={expected_time_scale}, got {time_scale}")
 
         # Check deadlines
         deadlines = case.get("deadlines", {})
-        assert "flightEndTime" in deadlines and "airEndTime" in deadlines and "groundEndTime" in deadlines
+        if not ("flightEndTime" in deadlines and "airEndTime" in deadlines and "groundEndTime" in deadlines):
+            raise AssertionError()
         flight_end = _finite_number(deadlines["flightEndTime"], f"ground.{name}.flightEndTime")
         air_end = _finite_number(deadlines["airEndTime"], f"ground.{name}.airEndTime")
         ground_end = _finite_number(deadlines["groundEndTime"], f"ground.{name}.groundEndTime")
         last_valid_station_birth = _finite_number(case.get("lastValidStationBirthTime"),
                                                   f"ground.{name}.lastValidStationBirthTime")
-        assert math.isclose(air_end, expected_air_end, rel_tol=0.0, abs_tol=1e-9), (
-            f"ground.{name}: airEndTime diverges from resolved air profile"
-        )
+        if not (math.isclose(air_end, expected_air_end, rel_tol=0.0, abs_tol=1e-9)):
+            raise AssertionError(f"ground.{name}: airEndTime diverges from resolved air profile")
         if enabled:
-            assert 0.0 < last_valid_station_birth <= flight_end + 1e-9, (
-                f"ground.{name}: lastValidStationBirthTime must be within the flown track"
-            )
+            if not (0.0 < last_valid_station_birth <= flight_end + 1e-9):
+                raise AssertionError(f"ground.{name}: lastValidStationBirthTime must be within the flown track")
             expected_ground_end = max(flight_end, last_valid_station_birth + recovery)
-            assert math.isclose(ground_end, expected_ground_end, rel_tol=0.0, abs_tol=1e-9), (
-                f"ground.{name}: expected groundEndTime={expected_ground_end}, got {ground_end}"
-            )
+            if not (math.isclose(ground_end, expected_ground_end, rel_tol=0.0, abs_tol=1e-9)):
+                raise AssertionError(f"ground.{name}: expected groundEndTime={expected_ground_end}, got {ground_end}")
         else:
-            assert last_valid_station_birth == 0.0, (
-                f"ground.{name}: disabled ground must not report a valid station birth time"
-            )
-            assert ground_end == 0.0, f"ground.{name}: disabled ground must have zero end time"
+            if not (last_valid_station_birth == 0.0):
+                raise AssertionError(f"ground.{name}: disabled ground must not report a valid station birth time")
+            if not (ground_end == 0.0):
+                raise AssertionError(f"ground.{name}: disabled ground must have zero end time")
 
         # Check samples
         samples = case.get("samples", [])
-        assert len(samples) == len(GROUND_SAMPLE_AGES), f"ground.{name}: expected {len(GROUND_SAMPLE_AGES)} samples"
+        if not (len(samples) == len(GROUND_SAMPLE_AGES)):
+            raise AssertionError(f"ground.{name}: expected {len(GROUND_SAMPLE_AGES)} samples")
         for s, age in zip(samples, GROUND_SAMPLE_AGES):
             prefix = f"ground.{name}.samples[{age}]"
             assert_numeric_equal(age, s["age"], prefix + ".age")
             cost = s["vertexCost"]
             bounds = s["bounds"]
             active = enabled and width_scale > 0.0 and opacity_scale > 0.0 and age < ground_end
-            assert s.get("active") is active, f"{prefix}: active flag disagrees with ground deadline"
+            if not (s.get("active") is active):
+                raise AssertionError(f"{prefix}: active flag disagrees with ground deadline")
             vertices = s.get("emittedVertices")
-            assert type(vertices) is int and vertices >= 0, f"{prefix}: missing or invalid emittedVertices"
+            if not (type(vertices) is int and vertices >= 0):
+                raise AssertionError(f"{prefix}: missing or invalid emittedVertices")
             emitted_bounds = s.get("emittedBounds")
             alpha = s.get("emittedAlpha")
-            assert isinstance(emitted_bounds, dict) and isinstance(alpha, dict), f"{prefix}: missing emitted geometry telemetry"
+            if not (isinstance(emitted_bounds, dict) and isinstance(alpha, dict)):
+                raise AssertionError(f"{prefix}: missing emitted geometry telemetry")
             alpha_empty = alpha.get("empty")
-            assert type(alpha_empty) is bool, f"{prefix}: invalid emittedAlpha.empty"
+            if not (type(alpha_empty) is bool):
+                raise AssertionError(f"{prefix}: invalid emittedAlpha.empty")
             min_alpha = _finite_number(alpha.get("min"), prefix + ".emittedAlpha.min")
             max_alpha = _finite_number(alpha.get("max"), prefix + ".emittedAlpha.max")
-            assert 0.0 <= min_alpha <= max_alpha <= 1.0, f"{prefix}: emitted alpha range out of bounds"
+            if not (0.0 <= min_alpha <= max_alpha <= 1.0):
+                raise AssertionError(f"{prefix}: emitted alpha range out of bounds")
             if not active:
-                assert cost == 0, f"{prefix}: expected 0 cost, got {cost}"
-                assert bounds["empty"] is True, f"{prefix}: expected empty bounds"
-                assert vertices == 0 and emitted_bounds.get("empty") is True, f"{prefix}: expected no emitted vertices"
-                assert alpha_empty is True and min_alpha == max_alpha == 0.0, f"{prefix}: expected empty alpha range"
+                if not (cost == 0):
+                    raise AssertionError(f"{prefix}: expected 0 cost, got {cost}")
+                if not (bounds["empty"] is True):
+                    raise AssertionError(f"{prefix}: expected empty bounds")
+                if not (vertices == 0 and emitted_bounds.get("empty") is True):
+                    raise AssertionError(f"{prefix}: expected no emitted vertices")
+                if not (alpha_empty is True and min_alpha == max_alpha == 0.0):
+                    raise AssertionError(f"{prefix}: expected empty alpha range")
             else:
-                assert cost > 0, f"{prefix}: expected positive cost"
-                assert vertices > 0 and vertices % 3 == 0, f"{prefix}: actual emitted vertex count must be triangles"
-                assert vertices <= cost, f"{prefix}: actual emitted vertex count exceeds vertexCost budget"
-                assert bounds["empty"] is False, f"{prefix}: expected non-empty bounds"
-                assert emitted_bounds.get("empty") is False, f"{prefix}: expected actual emitted bounds"
-                assert alpha_empty is False and max_alpha > 0.0, f"{prefix}: expected visible emitted alpha"
+                if not (cost > 0):
+                    raise AssertionError(f"{prefix}: expected positive cost")
+                if not (vertices > 0 and vertices % 3 == 0):
+                    raise AssertionError(f"{prefix}: actual emitted vertex count must be triangles")
+                if not (vertices <= cost):
+                    raise AssertionError(f"{prefix}: actual emitted vertex count exceeds vertexCost budget")
+                if not (bounds["empty"] is False):
+                    raise AssertionError(f"{prefix}: expected non-empty bounds")
+                if not (emitted_bounds.get("empty") is False):
+                    raise AssertionError(f"{prefix}: expected actual emitted bounds")
+                if not (alpha_empty is False and max_alpha > 0.0):
+                    raise AssertionError(f"{prefix}: expected visible emitted alpha")
                 for axis in "XYZ":
                     low, high = bounds["min" + axis], bounds["max" + axis]
-                    assert type(low) in (int, float) and type(high) in (int, float), prefix + ".bounds"
-                    assert math.isfinite(low) and math.isfinite(high) and low <= high, prefix + ".bounds"
+                    if not (type(low) in (int, float) and type(high) in (int, float)):
+                        raise AssertionError(prefix + ".bounds")
+                    if not (math.isfinite(low) and math.isfinite(high) and low <= high):
+                        raise AssertionError(prefix + ".bounds")
                     emitted_low = _finite_number(emitted_bounds.get("min" + axis), prefix + ".emittedBounds")
                     emitted_high = _finite_number(emitted_bounds.get("max" + axis), prefix + ".emittedBounds")
-                    assert low <= emitted_low + 1e-4 and emitted_high <= high + 1e-4, (
-                        f"{prefix}: culling bounds do not contain actual emitted bounds"
-                    )
+                    if not (low <= emitted_low + 1e-4 and emitted_high <= high + 1e-4):
+                        raise AssertionError(f"{prefix}: culling bounds do not contain actual emitted bounds")
 
         lifecycle = case.get("managerLifecycle")
-        assert isinstance(lifecycle, dict), f"ground.{name}: missing manager lifecycle report"
+        if not (isinstance(lifecycle, dict)):
+            raise AssertionError(f"ground.{name}: missing manager lifecycle report")
         for flag in ("localManager", "activeAtStart", "activeBeforeDeadline", "pausedActive",
                      "pausedEffectTimeStable", "activeAfterResume", "removedAfterDeadline",
                      "effectFinishedAfterRemoval"):
-            assert lifecycle.get(flag) is True, f"ground.{name}: manager lifecycle {flag} was not verified"
+            if not (lifecycle.get(flag) is True):
+                raise AssertionError(f"ground.{name}: manager lifecycle {flag} was not verified")
         manager_end = max(air_end, ground_end)
         expected_manager_end = _finite_number(lifecycle.get("expectedEndTime"),
                                               f"ground.{name}.managerLifecycle.expectedEndTime")
@@ -462,23 +517,29 @@ def verify_ground_config_artifacts(out_dir, result):
                                           f"ground.{name}.managerLifecycle.beforePauseEffectTime")
         removed_age = _finite_number(lifecycle.get("removedEffectTime"),
                                      f"ground.{name}.managerLifecycle.removedEffectTime")
-        assert math.isclose(expected_manager_end, manager_end, rel_tol=0.0, abs_tol=1e-9), (
-            f"ground.{name}: manager expectedEndTime disagrees with air/ground deadlines"
-        )
-        assert 0.0 <= manager_end - before_pause_age <= 0.10 + 1e-9, (
-            f"ground.{name}: manager did not remain active near its deadline before pause"
-        )
-        assert removed_age >= manager_end - 1e-9, f"ground.{name}: manager removed before its deadline"
-        assert removed_age - manager_end <= 0.10 + 1e-9, f"ground.{name}: manager removal lag exceeds one tick"
-        assert lifecycle.get("managerFailureCount") == 0, f"ground.{name}: managerFailureCount must be zero"
-        assert lifecycle.get("samplerCallsAtSetup") == setup_calls, f"ground.{name}: manager setup sampler count mismatch"
-        assert lifecycle.get("samplerCallsAfterLifecycle") == setup_calls, f"ground.{name}: sampler called during manager ticks"
+        if not (math.isclose(expected_manager_end, manager_end, rel_tol=0.0, abs_tol=1e-9)):
+            raise AssertionError(f"ground.{name}: manager expectedEndTime disagrees with air/ground deadlines")
+        if not (0.0 <= manager_end - before_pause_age <= 0.10 + 1e-9):
+            raise AssertionError(f"ground.{name}: manager did not remain active near its deadline before pause")
+        if not (removed_age >= manager_end - 1e-9):
+            raise AssertionError(f"ground.{name}: manager removed before its deadline")
+        if not (removed_age - manager_end <= 0.10 + 1e-9):
+            raise AssertionError(f"ground.{name}: manager removal lag exceeds one tick")
+        if not (lifecycle.get("managerFailureCount") == 0):
+            raise AssertionError(f"ground.{name}: managerFailureCount must be zero")
+        if not (lifecycle.get("samplerCallsAtSetup") == setup_calls):
+            raise AssertionError(f"ground.{name}: manager setup sampler count mismatch")
+        if not (lifecycle.get("samplerCallsAfterLifecycle") == setup_calls):
+            raise AssertionError(f"ground.{name}: sampler called during manager ticks")
 
     stop_control = data.get("stopControl")
-    assert isinstance(stop_control, dict), "Missing real manager Stop control evidence"
+    if not (isinstance(stop_control, dict)):
+        raise AssertionError("Missing real manager Stop control evidence")
     for flag in ("activeBeforeStop", "removedByStopAll", "finishedAfterStopAll"):
-        assert stop_control.get(flag) is True, f"manager Stop control missing {flag}"
-    assert stop_control.get("managerFailureCount") == 0, "Stop control manager recorded a failure"
+        if not (stop_control.get(flag) is True):
+            raise AssertionError(f"manager Stop control missing {flag}")
+    if not (stop_control.get("managerFailureCount") == 0):
+        raise AssertionError("Stop control manager recorded a failure")
 
     print("[VERIFY] Ground image differences, measured sampler calls, emitted geometry, deadlines and manager lifecycle verified.", flush=True)
 
@@ -618,46 +679,57 @@ def main():
                 raise RuntimeError(f"Minecraft client probe failed with code {process.returncode}")
 
             res_file = out_dir / "result.json"
-            assert res_file.exists(), f"Missing probe result file: {res_file}"
+            if not (res_file.exists()):
+                raise AssertionError(f"Missing probe result file: {res_file}")
             res_data = json.loads(res_file.read_text(encoding="utf-8"))
-            assert res_data.get("success") is True, f"Probe failed: {res_data.get('failure')}"
+            if not (res_data.get("success") is True):
+                raise AssertionError(f"Probe failed: {res_data.get('failure')}")
 
             # Verify all expected images
             expected_images = ["side.png", "front.png", "chase.png", "body-only.png",
                                "tunnel.png", "air-fading.png", "air-faded.png", "ground.png", "ground-tail.png"]
             for img_name in expected_images:
                 img_path = out_dir / img_name
-                assert img_path.exists(), f"Missing captured PNG: {img_name}"
+                if not (img_path.exists()):
+                    raise AssertionError(f"Missing captured PNG: {img_name}")
                 size = img_path.stat().st_size
-                assert size > 500, f"PNG capture too small: {img_name} ({size} bytes)"
+                if not (size > 500):
+                    raise AssertionError(f"PNG capture too small: {img_name} ({size} bytes)")
 
             print(f"[{args.mode.upper()}] Client captures ready: {res_data.get('views')}", flush=True)
 
             if args.mode == "verify":
                 for img_name in ["variant-side.png", "variant-tunnel.png"]:
                     img_path = out_dir / img_name
-                    assert img_path.exists(), f"Missing variant captured PNG: {img_name}"
+                    if not (img_path.exists()):
+                        raise AssertionError(f"Missing variant captured PNG: {img_name}")
                     size = img_path.stat().st_size
-                    assert size > 500, f"Variant PNG capture too small: {img_name} ({size} bytes)"
+                    if not (size > 500):
+                        raise AssertionError(f"Variant PNG capture too small: {img_name} ({size} bytes)")
                 print(f"[VERIFY] Variant views verified: {res_data.get('variant')}", flush=True)
 
                 verify_wake_config_artifacts(out_dir, res_data)
                 verify_ground_config_artifacts(out_dir, res_data)
 
-            assert (out_dir / "numeric-baseline.json").exists(), f"Java probe did not generate numeric-baseline.json in {out_dir}"
+            if not ((out_dir / "numeric-baseline.json").exists()):
+                raise AssertionError(f"Java probe did not generate numeric-baseline.json in {out_dir}")
 
             if args.mode == "verify":
                 base_res = json.loads((baseline_dir / "result.json").read_text(encoding="utf-8"))
                 
                 # Check baseline telemetry vs verify telemetry
-                assert base_res.get("effect") == res_data.get("effect")
-                assert base_res.get("captureSettings") == res_data.get("captureSettings")
+                if not (base_res.get("effect") == res_data.get("effect")):
+                    raise AssertionError()
+                if not (base_res.get("captureSettings") == res_data.get("captureSettings")):
+                    raise AssertionError()
                 
                 # Verify numeric baseline generated directly by Java probe
                 base_numeric = baseline_dir / "numeric-baseline.json"
                 cur_numeric = out_dir / "numeric-baseline.json"
-                assert base_numeric.exists(), f"Missing baseline numeric sampling: {base_numeric}"
-                assert cur_numeric.exists(), f"Missing verify numeric sampling: {cur_numeric}"
+                if not (base_numeric.exists()):
+                    raise AssertionError(f"Missing baseline numeric sampling: {base_numeric}")
+                if not (cur_numeric.exists()):
+                    raise AssertionError(f"Missing verify numeric sampling: {cur_numeric}")
                 assert_numeric_equal(json.loads(base_numeric.read_text(encoding="utf-8")),
                                      json.loads(cur_numeric.read_text(encoding="utf-8")), "root")
                 print("Numeric geometry baseline verified against Java runtime data with tolerance 1e-12.", flush=True)
@@ -668,8 +740,10 @@ def main():
                 for img_name in comparison_images:
                     base_img = baseline_dir / img_name
                     cur_img = out_dir / img_name
-                    assert base_img.exists(), f"Missing baseline image: {base_img}"
-                    assert cur_img.exists(), f"Missing verify image: {cur_img}"
+                    if not (base_img.exists()):
+                        raise AssertionError(f"Missing baseline image: {base_img}")
+                    if not (cur_img.exists()):
+                        raise AssertionError(f"Missing verify image: {cur_img}")
                     b_bytes = base_img.read_bytes()
                     c_bytes = cur_img.read_bytes()
                     if b_bytes == c_bytes:

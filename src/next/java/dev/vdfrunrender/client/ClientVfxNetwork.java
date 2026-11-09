@@ -17,7 +17,7 @@ public final class ClientVfxNetwork{
     public static void setStartFilter(PacketFilter filter) { startFilter = filter; }
     public static void injectStart(VfxPayloads.Start start) { starts++; worldChanged(Minecraft.getInstance().level); SCENE.receive(start); }
     private ClientVfxNetwork(){}
-    public static void initialize(){VfxNetwork.clientHandlers(p->{if(startFilter==null||startFilter.test(p)){starts++;worldChanged(Minecraft.getInstance().level);SCENE.receive(p);}},p->{stops++;worldChanged(Minecraft.getInstance().level);SCENE.receive(p);},p->{controls++;worldChanged(Minecraft.getInstance().level);SCENE.receive(p);});}
+    public static void initialize(){VfxNetwork.clientHandlers(p->{if(startFilter==null||startFilter.test(p)){starts++;worldChanged(Minecraft.getInstance().level);SCENE.receive(p);}},p->{stops++;worldChanged(Minecraft.getInstance().level);SCENE.receive(p);},p->{controls++;worldChanged(Minecraft.getInstance().level);SCENE.receive(p);});VfxNetwork.chargedOrbStatusHandler(ChargedOrbClientInput::receiveStatus);}
     public static void worldChanged(ClientLevel level){if(world!=level){SCENE.reset(level==null?null:level.dimension().location());world=level;}}
     public static void tick(){worldChanged(Minecraft.getInstance().level);if(world!=null)SCENE.tick(world.getGameTime());}
     public static int trackedCount(){return SCENE.size();}

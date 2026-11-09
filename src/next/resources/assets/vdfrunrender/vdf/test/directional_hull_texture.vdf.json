@@ -1,0 +1,34 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/directional_hull_texture",
+  "parameters": {},
+  "paths": [],
+  "geometries": [
+    {
+      "id": "hull",
+      "kind": "DIRECTIONAL_HULL",
+      "length": 2.4,
+      "radial_scale": 0.45,
+      "facets": 24,
+      "profile": [
+        {"time": 0, "value": 0.3},
+        {"time": 0.15, "value": 0.9},
+        {"time": 0.7, "value": 0.7},
+        {"time": 1, "value": 0.1}
+      ],
+      "pivot": "CENTER"
+    }
+  ],
+  "materials": [
+    {"id": "surface", "texture": "vdfrunrender:textures/vfx/orb_surface.png", "color": [1, 1, 1, 1], "blend": "OPAQUE", "lighting": "FULLBRIGHT"}
+  ],
+  "components": [
+    {"id": "body", "role": "CORE", "geometry": "hull", "material": "surface",
+     "emission": {"burst_count": 1, "rate_per_second": 0, "element_lifetime_seconds": 20}, "drivers": []}
+  ],
+  "composition": {
+    "initial_phase": "show",
+    "phases": [{"id": "show", "components": ["body"], "completion": {"kind": "ALL_COMPONENTS"}}],
+    "transitions": []
+  }
+}

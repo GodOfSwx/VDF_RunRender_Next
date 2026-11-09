@@ -1,4 +1,19 @@
 {
   "key.vdfrunrender.test_panel": "VFX playback panel",
-  "key.categories.vdfrunrender": "RunRender"
+  "key.vdfrunrender.sweep": "Sweep (hold to charge, release to strike)",
+  "key.vdfrunrender.projectile": "Explosive projectile",
+  "key.vdfrunrender.laser": "Charged laser (hold to charge, release to fire)",
+  "key.vdfrunrender.charged_orb": "Charged explosive orb (hold to charge, release to launch)",
+  "key.vdfrunrender.skill_activate": "Use selected skill (hold to charge, release to cast)",
+  "key.vdfrunrender.skill_cycle": "Skill selector (hold, release to pick)",
+  "key.categories.vdfrunrender": "RunRender",
+  "skill.vdfrunrender.sweep.early_tap": "Sweep: tap too short, no strike.",
+  "skill.vdfrunrender.sweep.cooldown": "Sweep: cooling down, %s ticks left.",
+  "skill.vdfrunrender.sweep.cancelled": "Sweep: cancelled.",
+  "skill.vdfrunrender.laser.early_tap": "Laser: tap too short, no beam.",
+  "skill.vdfrunrender.laser.cooldown": "Laser: cooling down, %s ticks left.",
+  "skill.vdfrunrender.laser.cancelled": "Laser: cancelled.",
+  "skill.vdfrunrender.orb.early_tap": "Orb: tap too short, no launch.",
+  "skill.vdfrunrender.orb.cooldown": "Orb: cooling down, %s ticks left.",
+  "skill.vdfrunrender.orb.rejected": "Orb: launch rejected, no cooldown spent."
 }

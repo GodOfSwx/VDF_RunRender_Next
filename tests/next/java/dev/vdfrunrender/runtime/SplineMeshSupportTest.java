@@ -108,12 +108,12 @@ class SplineMeshSupportTest {
     // ===== Guards khác không mất (sẽ xanh khi capability bật) =====
 
     @Test
-    void pngTextureOnSplineIsRejected() {
+    void pngTextureOnSplineIsAdmittedByTheNormalizedUvPath() {
+        // C4.2a: normalized PNG SPLINE_MESH is now admitted; this test used to
+        // pin the pre-C4.2a rejection and is flipped with the feature.
         var json = BASE.formatted(BASIC_FIELDS)
-                .replace("\"color\":[0.8,0.7,0.5,1]", "\"color\":[0.8,0.7,0.5,1],\"texture\":\"textures/particle.png\"");
-        var error = validateRejects(json);
-        assertTrue(error.getMessage().contains("UNSUPPORTED") || error.getMessage().contains("PNG") || error.getMessage().contains("texture"),
-                "PNG guard hoặc capability phải chặn: " + error.getMessage());
+                .replace("\"color\":[0.8,0.7,0.5,1]", "\"color\":[0.8,0.7,0.5,1],\"texture\":\"vdfrunrender:textures/vfx/orb_surface.png\"");
+        validateAccepts(json);
     }
 
     @Test

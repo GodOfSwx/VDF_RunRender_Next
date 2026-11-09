@@ -32,19 +32,27 @@ if (providers.gradleProperty('distortionPreview').isPresent()) {
 if (providers.gradleProperty('volumePreview').isPresent()) {
     neoForge.runs.client.jvmArgument('-Dvdfrunrender.volumePreview=true')
 }
-configurations { coreBundle { canBeResolved = true; canBeConsumed = false } }
+configurations { coreBundle { canBeResolved = true; canBeConsumed = false }; gameplayBundle { canBeResolved = true; canBeConsumed = false } }
 dependencies {
     compileOnly project(':core')
     coreBundle(project(':core')) { transitive = false }
+    compileOnly project(':gameplay')
+    gameplayBundle(project(':gameplay')) { transitive = false }
     testImplementation platform('org.junit:junit-bom:5.10.3')
     testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
 }
 def embedded = layout.buildDirectory.dir('generated/coreClasses')
+// Sole producer of the shared output. Sync (not Copy) removes classes deleted upstream; adding
+// gameplay to the same task means rerunning it can never erase the other package. Keep the path
+// for the current IntelliJ/probe launchers; the Core jar itself stays standalone.
 def unpack = tasks.register('unpackCore', Sync) {
     dependsOn project(':core').tasks.named('jar')
+    dependsOn project(':gameplay').tasks.named('jar')
     from { configurations.coreBundle.collect { zipTree(it) } }
+    from { configurations.gameplayBundle.collect { zipTree(it) } }
     include 'dev/archetype/vfx/core/**'
+    include 'dev/vdfrunrender/gameplay/**'
     into embedded
 }
 sourceSets.main.output.dir([builtBy: unpack], embedded)
@@ -67,13 +75,33 @@ tasks.named('jacocoTestReport') {
 tasks.named('jacocoTestReport') {
     classDirectories.setFrom(sourceSets.main.output.classesDirs)
 }
-// GL correctness only; timing measurements have their own explicit task.
+def glCatalog = layout.buildDirectory.file('test-gl/discovered-classes.txt')
+def discoverGlTests = tasks.register('discoverGlTests', JavaExec) {
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.vdfrunrender.render.GlTestCatalog'
+    systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
+    args glCatalog.get().asFile.absolutePath
+    args sourceSets.test.output.classesDirs.files.collect { it.absolutePath }
+    inputs.files(sourceSets.test.output.classesDirs)
+    outputs.file(glCatalog)
+}
+// Native contexts own process-global Blaze3D state; isolate GL classes, not every logic class.
 tasks.register('testGl', Test) {
+    dependsOn discoverGlTests
     useJUnitPlatform { includeTags 'gl'; excludeTags 'benchmark' }
     systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     shouldRunAfter tasks.named('test')
+    forkEvery = 1
+    maxParallelForks = 1
+    inputs.file(glCatalog)
+    doFirst { task ->
+        def names = glCatalog.get().asFile.readLines('UTF-8').findAll { !it.isBlank() }
+        if (names.isEmpty()) throw new GradleException('GL discovery produced an empty class catalog')
+        names.each { task.filter.includeTestsMatching(it) }
+    }
 }
 
 sourceSets {

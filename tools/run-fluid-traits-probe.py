@@ -44,7 +44,8 @@ def allocation_profile_vm_args(enabled: bool):
 
 def parse_png(path: Path):
     data = path.read_bytes()
-    assert data[:8] == b'\x89PNG\r\n\x1a\n', f"Invalid PNG signature in {path}"
+    if not (data[:8] == b'\x89PNG\r\n\x1a\n'):
+        raise AssertionError(f"Invalid PNG signature in {path}")
     pos = 8
     idat = bytearray()
     w = h = ct = None
@@ -203,92 +204,110 @@ REQUIRED_IMAGES = [
 
 def verify_fluid_specs(data: dict):
     specs = data.get("resolvedSpecs")
-    assert isinstance(specs, dict), "Missing resolvedSpecs object in telemetry"
+    if not (isinstance(specs, dict)):
+        raise AssertionError("Missing resolvedSpecs object in telemetry")
     for name, exp in EXPECTED_SPECS.items():
         actual = specs.get(name)
-        assert isinstance(actual, dict), f"Missing spec for {name}"
+        if not (isinstance(actual, dict)):
+            raise AssertionError(f"Missing spec for {name}")
         for key, exp_val in exp.items():
             act_val = actual.get(key)
             if isinstance(exp_val, float):
-                assert math.isclose(act_val, exp_val, abs_tol=1e-5), (
-                    f"{name}.{key}: expected {exp_val}, got {act_val}"
-                )
+                if not (math.isclose(act_val, exp_val, abs_tol=1e-5)):
+                    raise AssertionError(f"{name}.{key}: expected {exp_val}, got {act_val}")
             else:
-                assert act_val == exp_val, f"{name}.{key}: expected {exp_val}, got {act_val}"
+                if not (act_val == exp_val):
+                    raise AssertionError(f"{name}.{key}: expected {exp_val}, got {act_val}")
 
 
 def verify_traits_divergence(data: dict):
     traits = data.get("traitsComparison")
-    assert isinstance(traits, dict), "Missing traitsComparison object"
-    assert traits.get("varianceDivergenceVerified") is True, "Variance divergence not verified"
-    assert traits.get("dispersionDivergenceVerified") is True, "Dispersion divergence not verified"
+    if not (isinstance(traits, dict)):
+        raise AssertionError("Missing traitsComparison object")
+    if not (traits.get("varianceDivergenceVerified") is True):
+        raise AssertionError("Variance divergence not verified")
+    if not (traits.get("dispersionDivergenceVerified") is True):
+        raise AssertionError("Dispersion divergence not verified")
 
     water = traits.get("water")
     oil = traits.get("oil")
     slime = traits.get("slime")
-    assert isinstance(water, dict) and isinstance(oil, dict) and isinstance(slime, dict), "Missing liquid trait data"
+    if not (isinstance(water, dict) and isinstance(oil, dict) and isinstance(slime, dict)):
+        raise AssertionError("Missing liquid trait data")
 
     vw = water.get("relativeVelocityVariance")
     vo = oil.get("relativeVelocityVariance")
     vs = slime.get("relativeVelocityVariance")
-    assert all(isinstance(v, (int, float)) and math.isfinite(v) for v in (vw, vo, vs)), "Invalid variance"
-    assert vw > vo > vs, f"Variance ordering violated: water={vw}, oil={vo}, slime={vs}"
+    if not (all(isinstance(v, (int, float)) and math.isfinite(v) for v in (vw, vo, vs))):
+        raise AssertionError("Invalid variance")
+    if not (vw > vo > vs):
+        raise AssertionError(f"Variance ordering violated: water={vw}, oil={vo}, slime={vs}")
 
     dw = water.get("dispersion")
     do = oil.get("dispersion")
     ds = slime.get("dispersion")
-    assert all(isinstance(d, (int, float)) and math.isfinite(d) for d in (dw, do, ds)), "Invalid dispersion"
-    assert dw > do > ds, f"Dispersion ordering violated: water={dw}, oil={do}, slime={ds}"
+    if not (all(isinstance(d, (int, float)) and math.isfinite(d) for d in (dw, do, ds))):
+        raise AssertionError("Invalid dispersion")
+    if not (dw > do > ds):
+        raise AssertionError(f"Dispersion ordering violated: water={dw}, oil={do}, slime={ds}")
 
 
 def verify_solid_contact(data: dict):
     contact = data.get("solidContactProof")
-    assert isinstance(contact, dict), "Missing solidContactProof object"
+    if not (isinstance(contact, dict)):
+        raise AssertionError("Missing solidContactProof object")
     ground_y = contact.get("groundY")
-    assert isinstance(ground_y, (int, float)) and math.isfinite(ground_y), "Invalid groundY"
+    if not (isinstance(ground_y, (int, float)) and math.isfinite(ground_y)):
+        raise AssertionError("Invalid groundY")
     patch = contact.get("groundPatch")
-    assert isinstance(patch, dict) and patch.get("flatSolid") is True, "Missing verified flat solid ground patch"
+    if not (isinstance(patch, dict) and patch.get("flatSolid") is True):
+        raise AssertionError("Missing verified flat solid ground patch")
     patch_radius = patch.get("radiusBlocks")
-    assert isinstance(patch_radius, int) and patch_radius >= 5, "Ground patch is too small for the liquid spread"
-    assert patch.get("groundY") == ground_y, "Ground patch level differs from contact reference"
+    if not (isinstance(patch_radius, int) and patch_radius >= 5):
+        raise AssertionError("Ground patch is too small for the liquid spread")
+    if not (patch.get("groundY") == ground_y):
+        raise AssertionError("Ground patch level differs from contact reference")
     expected_patch_samples = (2 * patch_radius + 1) ** 2
-    assert patch.get("sampledBlocks") == expected_patch_samples, "Ground patch coverage was not fully verified"
+    if not (patch.get("sampledBlocks") == expected_patch_samples):
+        raise AssertionError("Ground patch coverage was not fully verified")
     rad = contact.get("dropletRadius", 0.08)
-    assert isinstance(rad, (int, float)) and math.isfinite(rad) and rad > 0, "Invalid dropletRadius"
+    if not (isinstance(rad, (int, float)) and math.isfinite(rad) and rad > 0):
+        raise AssertionError("Invalid dropletRadius")
 
     for name in ("water", "oil", "slime"):
         info = contact.get(name)
-        assert isinstance(info, dict), f"Missing contact proof for {name}"
-        assert info.get("sitsAboveGround") is True, f"{name} failed sitsAboveGround"
+        if not (isinstance(info, dict)):
+            raise AssertionError(f"Missing contact proof for {name}")
+        if not (info.get("sitsAboveGround") is True):
+            raise AssertionError(f"{name} failed sitsAboveGround")
         min_y = info.get("minLiveY")
-        assert isinstance(min_y, (int, float)) and math.isfinite(min_y), f"Invalid minLiveY for {name}"
-        assert min_y >= ground_y - 1e-4, f"{name} sank below ground: {min_y} < {ground_y}"
+        if not (isinstance(min_y, (int, float)) and math.isfinite(min_y)):
+            raise AssertionError(f"Invalid minLiveY for {name}")
+        if not (min_y >= ground_y - 1e-4):
+            raise AssertionError(f"{name} sank below ground: {min_y} < {ground_y}")
         min_bottom_y = info.get("minBottomY")
-        assert isinstance(min_bottom_y, (int, float)) and math.isfinite(min_bottom_y), (
-            f"Missing or invalid {name}.minBottomY"
-        )
-        assert min_bottom_y >= ground_y - 1e-4, (
-            f"{name} sphere penetrated ground: bottom {min_bottom_y} < {ground_y}"
-        )
+        if not (isinstance(min_bottom_y, (int, float)) and math.isfinite(min_bottom_y)):
+            raise AssertionError(f"Missing or invalid {name}.minBottomY")
+        if not (min_bottom_y >= ground_y - 1e-4):
+            raise AssertionError(f"{name} sphere penetrated ground: bottom {min_bottom_y} < {ground_y}")
         if name == "water":
-            assert info.get("bouncedUpward") is True, "Water did not exhibit upward bounce"
+            if not (info.get("bouncedUpward") is True):
+                raise AssertionError("Water did not exhibit upward bounce")
         else:
             support_hits = info.get("supportParticleSteps")
             travel = info.get("tangentialDistance")
-            assert isinstance(support_hits, int) and support_hits > 0, (
-                f"{name} has no measured slide support steps"
-            )
-            assert isinstance(travel, (int, float)) and math.isfinite(travel) and travel > 1e-4, (
-                f"{name} has no measured tangential slide movement"
-            )
+            if not (isinstance(support_hits, int) and support_hits > 0):
+                raise AssertionError(f"{name} has no measured slide support steps")
+            if not (isinstance(travel, (int, float)) and math.isfinite(travel) and travel > 1e-4):
+                raise AssertionError(f"{name} has no measured tangential slide movement")
 
 
 def verify_allocation_audit(data: dict):
     audit = data.get("zeroAllocationAudit")
-    assert isinstance(audit, dict), "Missing zeroAllocationAudit object"
-    assert audit.get("threadAllocatedMemorySupported") is True, (
-        "Thread allocated-memory measurement is unavailable"
-    )
+    if not (isinstance(audit, dict)):
+        raise AssertionError("Missing zeroAllocationAudit object")
+    if not (audit.get("threadAllocatedMemorySupported") is True):
+        raise AssertionError("Thread allocated-memory measurement is unavailable")
     for name in ("warmedTicks", "noHitSimulationMeasuredTicks",
                  "noHitCollisionQueryMeasuredTicks", "bounceContactMeasuredTicks",
                  "slideContactMeasuredTicks", "boundsSamples", "qualityPrepareCalls",
@@ -297,44 +316,40 @@ def verify_allocation_audit(data: dict):
                  "supportSurfaceProbeMeasuredTicks", "supportSurfaceProbeMeasuredQueries",
                  "supportSurfaceProbeMeasuredUpwardHits"):
         value = audit.get(name)
-        assert isinstance(value, int) and not isinstance(value, bool) and value > 0, (
-            f"Missing or invalid allocation workload counter {name}"
-        )
-    assert audit["warmedTicks"] >= 100, "Allocation audit needs at least 100 warmup ticks"
-    assert audit["bounceContactCount"] > 0, "Allocation audit measured no bounce contacts"
-    assert audit["supportSurfaceProbeWarmUpwardHits"] <= audit["supportSurfaceProbeWarmQueries"], (
-        "Warmed support surface hits exceed support queries"
-    )
-    assert audit["supportSurfaceProbeMeasuredUpwardHits"] <= audit["supportSurfaceProbeMeasuredQueries"], (
-        "Measured support surface hits exceed support queries"
-    )
+        if not (isinstance(value, int) and not isinstance(value, bool) and value > 0):
+            raise AssertionError(f"Missing or invalid allocation workload counter {name}")
+    if not (audit["warmedTicks"] >= 100):
+        raise AssertionError("Allocation audit needs at least 100 warmup ticks")
+    if not (audit["bounceContactCount"] > 0):
+        raise AssertionError("Allocation audit measured no bounce contacts")
+    if not (audit["supportSurfaceProbeWarmUpwardHits"] <= audit["supportSurfaceProbeWarmQueries"]):
+        raise AssertionError("Warmed support surface hits exceed support queries")
+    if not (audit["supportSurfaceProbeMeasuredUpwardHits"] <= audit["supportSurfaceProbeMeasuredQueries"]):
+        raise AssertionError("Measured support surface hits exceed support queries")
     ground_y = audit.get("supportSurfaceProbeGroundY")
     radius = audit.get("supportSurfaceProbeRadius")
     start_bottom_y = audit.get("supportSurfaceProbeStartBottomY")
     end_bottom_y = audit.get("supportSurfaceProbeEndBottomY")
-    assert all(isinstance(value, (int, float)) and math.isfinite(value)
-               for value in (ground_y, radius, start_bottom_y, end_bottom_y)), (
-        "Missing or invalid support-plane sweep coordinates"
-    )
-    assert radius > 0 and start_bottom_y > ground_y and end_bottom_y < ground_y, (
-        "Support surface sweep does not cross the ground plane"
-    )
+    if not (all(isinstance(value, (int, float)) and math.isfinite(value)
+               for value in (ground_y, radius, start_bottom_y, end_bottom_y))):
+        raise AssertionError("Missing or invalid support-plane sweep coordinates")
+    if not (radius > 0 and start_bottom_y > ground_y and end_bottom_y < ground_y):
+        raise AssertionError("Support surface sweep does not cross the ground plane")
     for name in ("slideSupportQueryCount", "slideSupportCorrectionCount"):
         value = audit.get(name)
-        assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, (
-            f"Missing or invalid ordinary SLIDE support diagnostic {name}"
-        )
-    assert audit["slideSupportCorrectionCount"] <= audit["slideSupportQueryCount"], (
-        "Ordinary SLIDE support corrections exceed support queries"
-    )
+        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 0):
+            raise AssertionError(f"Missing or invalid ordinary SLIDE support diagnostic {name}")
+    if not (audit["slideSupportCorrectionCount"] <= audit["slideSupportQueryCount"]):
+        raise AssertionError("Ordinary SLIDE support corrections exceed support queries")
     slide_collision_events = audit.get("slideCollisionEventsDuringMeasurement")
-    assert (isinstance(slide_collision_events, int) and not isinstance(slide_collision_events, bool)
-            and slide_collision_events > 0), "Allocation audit measured no ordinary SLIDE collision events"
+    if not (isinstance(slide_collision_events, int) and not isinstance(slide_collision_events, bool)
+            and slide_collision_events > 0):
+        raise AssertionError("Allocation audit measured no ordinary SLIDE collision events")
     live_count = audit.get("liveParticleCount")
-    assert isinstance(live_count, int) and not isinstance(live_count, bool) and live_count > 0, (
-        "Allocation audit had no live particles"
-    )
-    assert audit.get("allocationZeroVerified") is True, "Allocation audit was not marked verified"
+    if not (isinstance(live_count, int) and not isinstance(live_count, bool) and live_count > 0):
+        raise AssertionError("Allocation audit had no live particles")
+    if not (audit.get("allocationZeroVerified") is True):
+        raise AssertionError("Allocation audit was not marked verified")
 
     byte_counters = (
         "noHitSimulationAllocatedBytes",
@@ -347,60 +362,80 @@ def verify_allocation_audit(data: dict):
     )
     for name in byte_counters:
         value = audit.get(name)
-        assert isinstance(value, int) and not isinstance(value, bool) and value >= 0, (
-            f"Missing or invalid allocation counter {name}"
-        )
-        assert value == 0, f"{name} measured {value} allocated bytes"
+        if not (isinstance(value, int) and not isinstance(value, bool) and value >= 0):
+            raise AssertionError(f"Missing or invalid allocation counter {name}")
+        if not (value == 0):
+            raise AssertionError(f"{name} measured {value} allocated bytes")
 
 
 def verify_milestones_telemetry(data: dict):
     showcase = data.get("showcaseMilestones")
-    assert isinstance(showcase, dict), "Missing showcaseMilestones object"
+    if not (isinstance(showcase, dict)):
+        raise AssertionError("Missing showcaseMilestones object")
     for name in ("water", "oil", "slime"):
         liquid = showcase.get(name)
-        assert isinstance(liquid, dict), f"Missing milestones for {name}"
+        if not (isinstance(liquid, dict)):
+            raise AssertionError(f"Missing milestones for {name}")
         for stage in ("before_hit", "after_hit", "mid_fade", "expired"):
             m = liquid.get(stage)
-            assert isinstance(m, dict), f"Missing milestone {stage} for {name}"
+            if not (isinstance(m, dict)):
+                raise AssertionError(f"Missing milestone {stage} for {name}")
             live_count = m.get("liveCount")
             verts = m.get("actualVertexCount")
             cost = m.get("reservedCost")
             bounds = m.get("emittedBounds")
-            assert isinstance(bounds, dict), f"Missing bounds in {name}.{stage}"
+            if not (isinstance(bounds, dict)):
+                raise AssertionError(f"Missing bounds in {name}.{stage}")
 
             if stage == "before_hit":
-                assert live_count == 64, f"{name}.before_hit liveCount expected 64, got {live_count}"
-                assert verts > 0, f"{name}.before_hit actualVertexCount must be > 0"
-                assert cost > 0, f"{name}.before_hit reservedCost must be > 0"
-                assert bounds.get("empty") is False, f"{name}.before_hit bounds must not be empty"
+                if not (live_count == 64):
+                    raise AssertionError(f"{name}.before_hit liveCount expected 64, got {live_count}")
+                if not (verts > 0):
+                    raise AssertionError(f"{name}.before_hit actualVertexCount must be > 0")
+                if not (cost > 0):
+                    raise AssertionError(f"{name}.before_hit reservedCost must be > 0")
+                if not (bounds.get("empty") is False):
+                    raise AssertionError(f"{name}.before_hit bounds must not be empty")
                 span_x = bounds["maxX"] - bounds["minX"]
                 span_y = bounds["maxY"] - bounds["minY"]
                 span_z = bounds["maxZ"] - bounds["minZ"]
-                assert span_x >= 0.16 - 1e-4 and span_y >= 0.16 - 1e-4 and span_z >= 0.16 - 1e-4, (
-                    f"{name}.before_hit cluster lacks 3D extent: {span_x}x{span_y}x{span_z}"
-                )
+                if not (span_x >= 0.16 - 1e-4 and span_y >= 0.16 - 1e-4 and span_z >= 0.16 - 1e-4):
+                    raise AssertionError(f"{name}.before_hit cluster lacks 3D extent: {span_x}x{span_y}x{span_z}")
             elif stage == "after_hit":
-                assert live_count > 0, f"{name}.after_hit must have live particles"
-                assert verts > 0, f"{name}.after_hit must submit vertices"
-                assert bounds.get("empty") is False, f"{name}.after_hit bounds must not be empty"
+                if not (live_count > 0):
+                    raise AssertionError(f"{name}.after_hit must have live particles")
+                if not (verts > 0):
+                    raise AssertionError(f"{name}.after_hit must submit vertices")
+                if not (bounds.get("empty") is False):
+                    raise AssertionError(f"{name}.after_hit bounds must not be empty")
             elif stage == "mid_fade":
-                assert live_count > 0, f"{name}.mid_fade must have live particles"
+                if not (live_count > 0):
+                    raise AssertionError(f"{name}.mid_fade must have live particles")
                 alpha_range = m.get("alphaRange")
-                assert isinstance(alpha_range, list) and len(alpha_range) == 2, f"Invalid alphaRange in {name}.mid_fade"
+                if not (isinstance(alpha_range, list) and len(alpha_range) == 2):
+                    raise AssertionError(f"Invalid alphaRange in {name}.mid_fade")
                 max_alpha = alpha_range[1]
-                assert max_alpha < 0.85 + 1e-4, f"{name}.mid_fade alpha has not decayed: {max_alpha}"
+                if not (max_alpha < 0.85 + 1e-4):
+                    raise AssertionError(f"{name}.mid_fade alpha has not decayed: {max_alpha}")
             elif stage == "expired":
-                assert live_count == 0, f"{name}.expired liveCount must be 0, got {live_count}"
-                assert verts == 0, f"{name}.expired actualVertexCount must be 0, got {verts}"
-                assert cost == 0, f"{name}.expired reservedCost must be 0, got {cost}"
-                assert bounds.get("empty") is True, f"{name}.expired bounds must be empty"
-                assert m.get("sidePixels") == 0, f"{name}.expired sidePixels must be 0"
-                assert m.get("frontPixels") == 0, f"{name}.expired frontPixels must be 0"
+                if not (live_count == 0):
+                    raise AssertionError(f"{name}.expired liveCount must be 0, got {live_count}")
+                if not (verts == 0):
+                    raise AssertionError(f"{name}.expired actualVertexCount must be 0, got {verts}")
+                if not (cost == 0):
+                    raise AssertionError(f"{name}.expired reservedCost must be 0, got {cost}")
+                if not (bounds.get("empty") is True):
+                    raise AssertionError(f"{name}.expired bounds must be empty")
+                if not (m.get("sidePixels") == 0):
+                    raise AssertionError(f"{name}.expired sidePixels must be 0")
+                if not (m.get("frontPixels") == 0):
+                    raise AssertionError(f"{name}.expired frontPixels must be 0")
 
 
 def verify_manager_lifecycle(data: dict):
     lifecycle = data.get("managerLifecycle")
-    assert isinstance(lifecycle, dict), "Missing managerLifecycle object"
+    if not (isinstance(lifecycle, dict)):
+        raise AssertionError("Missing managerLifecycle object")
     for key in (
         "playSuccessful",
         "activeAtStart",
@@ -410,26 +445,34 @@ def verify_manager_lifecycle(data: dict):
         "expiredNaturallyRemoved",
         "stopControlVerified",
     ):
-        assert lifecycle.get(key) is True, f"Lifecycle {key} was not verified"
-    assert lifecycle.get("activeAfterExpiry") == 0, "activeAfterExpiry must be 0"
-    assert lifecycle.get("managerFailureCount") == 0, "managerFailureCount must be 0"
+        if not (lifecycle.get(key) is True):
+            raise AssertionError(f"Lifecycle {key} was not verified")
+    if not (lifecycle.get("activeAfterExpiry") == 0):
+        raise AssertionError("activeAfterExpiry must be 0")
+    if not (lifecycle.get("managerFailureCount") == 0):
+        raise AssertionError("managerFailureCount must be 0")
 
 
 def verify_images(out_dir: Path):
     hashes = {}
     for name in REQUIRED_IMAGES:
         img_path = out_dir / name
-        assert img_path.is_file(), f"Missing required PNG: {name}"
-        assert img_path.stat().st_size > 500, f"PNG too small: {name} ({img_path.stat().st_size} bytes)"
+        if not (img_path.is_file()):
+            raise AssertionError(f"Missing required PNG: {name}")
+        if not (img_path.stat().st_size > 500):
+            raise AssertionError(f"PNG too small: {name} ({img_path.stat().st_size} bytes)")
 
         w, h, pixels = parse_png(img_path)
-        assert w == 768 and h == 512, f"Wrong dimensions for {name}: {w}x{h}"
+        if not (w == 768 and h == 512):
+            raise AssertionError(f"Wrong dimensions for {name}: {w}x{h}")
         visible = count_visible_pixels(pixels)
 
         if "expired" in name:
-            assert visible == 0, f"Expired frame {name} must have 0 visible pixels, got {visible}"
+            if not (visible == 0):
+                raise AssertionError(f"Expired frame {name} must have 0 visible pixels, got {visible}")
         else:
-            assert visible > 30, f"Active frame {name} must have visible pixels, got {visible}"
+            if not (visible > 30):
+                raise AssertionError(f"Active frame {name} must have visible pixels, got {visible}")
 
         file_hash = hashlib.sha256(img_path.read_bytes()).hexdigest()
         hashes[name] = file_hash
@@ -440,17 +483,24 @@ def verify_images(out_dir: Path):
             hw = hashes[f"water_{view}_{stage}.png"]
             ho = hashes[f"oil_{view}_{stage}.png"]
             hs = hashes[f"slime_{view}_{stage}.png"]
-            assert hw != ho, f"Identical image detected between water and oil for {view}_{stage}"
-            assert hw != hs, f"Identical image detected between water and slime for {view}_{stage}"
-            assert ho != hs, f"Identical image detected between oil and slime for {view}_{stage}"
+            if not (hw != ho):
+                raise AssertionError(f"Identical image detected between water and oil for {view}_{stage}")
+            if not (hw != hs):
+                raise AssertionError(f"Identical image detected between water and slime for {view}_{stage}")
+            if not (ho != hs):
+                raise AssertionError(f"Identical image detected between oil and slime for {view}_{stage}")
 
 
 def verify_all_results(out_dir: Path, data: dict):
-    assert data.get("success") is True, f"Probe reported failure: {data.get('failure')}"
-    assert data.get("backend") == "CPU", "Backend must be CPU"
-    assert data.get("backendSelection") == "explicit_cpu_for_probe", "CPU backend selection was not recorded"
+    if not (data.get("success") is True):
+        raise AssertionError(f"Probe reported failure: {data.get('failure')}")
+    if not (data.get("backend") == "CPU"):
+        raise AssertionError("Backend must be CPU")
+    if not (data.get("backendSelection") == "explicit_cpu_for_probe"):
+        raise AssertionError("CPU backend selection was not recorded")
     fallback_count = data.get("cpuFallbacksDuringProbe")
-    assert isinstance(fallback_count, int) and fallback_count >= 0, "Missing actual CPU fallback counter"
+    if not (isinstance(fallback_count, int) and fallback_count >= 0):
+        raise AssertionError("Missing actual CPU fallback counter")
     verify_fluid_specs(data)
     verify_traits_divergence(data)
     verify_solid_contact(data)
@@ -562,7 +612,8 @@ def main():
                 raise RuntimeError(f"Minecraft client probe failed with code {process.returncode}")
 
             res_file = out_dir / "result.json"
-            assert res_file.exists(), f"Missing probe result file: {res_file}"
+            if not (res_file.exists()):
+                raise AssertionError(f"Missing probe result file: {res_file}")
             res_data = json.loads(res_file.read_text(encoding="utf-8"))
 
             verify_all_results(out_dir, res_data)

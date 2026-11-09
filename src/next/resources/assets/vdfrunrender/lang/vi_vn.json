@@ -1,4 +1,19 @@
 {
   "key.vdfrunrender.test_panel": "Bảng điều khiển VFX",
-  "key.categories.vdfrunrender": "RunRender"
+  "key.vdfrunrender.sweep": "Sweep (giữ để tích lực, thả để chém)",
+  "key.vdfrunrender.projectile": "Đạn nổ",
+  "key.vdfrunrender.laser": "Laser tích lực (giữ để tích lực, thả để bắn)",
+  "key.vdfrunrender.charged_orb": "Cầu nổ tích lực (giữ để tích lực, thả để bắn)",
+  "key.vdfrunrender.skill_activate": "Dùng kỹ năng đang chọn (giữ để tích lực, thả để tung)",
+  "key.vdfrunrender.skill_cycle": "Bảng chọn kỹ năng (giữ để mở, thả để chọn)",
+  "key.categories.vdfrunrender": "RunRender",
+  "skill.vdfrunrender.sweep.early_tap": "Sweep: quá ngắn, chưa đủ lực.",
+  "skill.vdfrunrender.sweep.cooldown": "Sweep: hồi chiêu, còn %s tick.",
+  "skill.vdfrunrender.sweep.cancelled": "Sweep: đã huỷ.",
+  "skill.vdfrunrender.laser.early_tap": "Laser: quá ngắn, chưa bắn.",
+  "skill.vdfrunrender.laser.cooldown": "Laser: hồi chiêu, còn %s tick.",
+  "skill.vdfrunrender.laser.cancelled": "Laser: đã huỷ.",
+  "skill.vdfrunrender.orb.early_tap": "Cầu nổ: quá ngắn, chưa bắn.",
+  "skill.vdfrunrender.orb.cooldown": "Cầu nổ: hồi chiêu, còn %s tick.",
+  "skill.vdfrunrender.orb.rejected": "Cầu nổ: bị từ chối, không mất hồi chiêu."
 }

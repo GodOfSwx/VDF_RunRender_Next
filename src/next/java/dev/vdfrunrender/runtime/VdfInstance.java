@@ -67,6 +67,14 @@ public final class VdfInstance {
     private long simulationTickCounter = 0L;
     private final long instanceSequence;
     public long instanceSequence(){return instanceSequence;}
+    /** Globally unique per constructed instance (managers and public constructors
+     *  share {@link #instanceSequence} ranges, so that counter cannot identify an
+     *  owner). Allocated once here; render caches compare it by value and retain
+     *  nothing else about the instance. */
+    private static final java.util.concurrent.atomic.AtomicLong NEXT_RENDER_OWNER =
+            new java.util.concurrent.atomic.AtomicLong(1L);
+    private final long renderOwnerId;
+    public long renderOwnerId(){return renderOwnerId;}
     /** G6-A (bản 5): CUSTOM_MESH payload pin theo (definition, geometryId)
      *  lúc tạo instance — instance KHÔNG đọc lại snapshot sau reload; map
      *  rỗng khi definition không có CUSTOM_MESH nào. Gán qua
@@ -193,6 +201,7 @@ public final class VdfInstance {
                 AttachmentTarget target,dev.vdfrunrender.api.ParticleAttachmentMode mode,BeamBinding beam,
                 GroundCompressionPlayback.SurfaceSampler groundSurfaceSampler,long sequence){
         this.instanceSequence=sequence;
+        this.renderOwnerId=NEXT_RENDER_OWNER.getAndIncrement();
         if(beam!=null&&(target!=null||!PointBeam.enabled(template)))throw new IllegalArgumentException("Independent endpoints require the point_beam profile and no whole-effect attachment");
         pinnedCustomMeshes=java.util.Map.of();
         beamBinding=beam;pointBeam=PointBeam.enabled(template)?new PointBeam.Frame():null;

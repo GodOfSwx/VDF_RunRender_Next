@@ -430,10 +430,13 @@ class Gl43ComputeBackendAdversarialTest {
     void testMultipleConsecutiveShutdownEvents() {
         Gl43ComputeBackend clientBackend = VdfRunRenderClient.computeBackend();
         ComputeRegistry.register(clientBackend);
+        // One isolated registry owner: close is idempotent and never touches the singleton.
+        var isolatedOwner = new dev.vdfrunrender.runtime.VdfDefinitionRegistry();
 
         // Fire shutdown 10 times consecutively
         for (int i = 0; i < 10; i++) {
-            assertDoesNotThrow(() -> VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent()));
+            assertDoesNotThrow(() -> VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent(),
+                    isolatedOwner));
             assertSame(CpuFallbackComputeBackend.INSTANCE, ComputeRegistry.activeBackend(),
                     "ComputeRegistry must be CPU fallback after shutdown #" + i);
             assertSame(CpuFallbackComputeBackend.INSTANCE, ComputeRegistry.getActiveBackend(),
@@ -457,6 +460,9 @@ class Gl43ComputeBackendAdversarialTest {
         AtomicInteger errorCount = new AtomicInteger(0);
 
         Gl43ComputeBackend clientBackend = VdfRunRenderClient.computeBackend();
+        // One isolated registry owner for the whole race: close is idempotent, and the
+        // process-wide singleton stays usable for later tests in this JVM.
+        var isolatedOwner = new dev.vdfrunrender.runtime.VdfDefinitionRegistry();
 
         // Worker 1 & 2: Constantly step particles
         for (int w = 0; w < 2; w++) {
@@ -494,7 +500,7 @@ class Gl43ComputeBackendAdversarialTest {
             try {
                 startLatch.await();
                 for (int i = 0; i < 100; i++) {
-                    VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent());
+                    VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent(), isolatedOwner);
                     Thread.yield();
                 }
             } catch (Throwable t) {

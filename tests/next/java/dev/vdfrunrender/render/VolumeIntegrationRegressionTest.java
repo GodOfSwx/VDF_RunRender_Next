@@ -23,6 +23,77 @@ class VolumeIntegrationRegressionTest {
     private static final double CAMERA_Z = 18_000_000.75;
 
     @Test
+    void fourBundledEffectsIncludingOverlapPrepareAllFiveVolumeComponents() {
+        var manager = manager(VdfDefinitionRegistry.capabilities().withGeometryKind("VOLUME_FIELD"));
+        var backend = new BasicRenderBackend();
+        try {
+            int offset = 0;
+            for (String name : new String[]{"sphere", "cylinder", "overlap", "hollow"}) {
+                var file = ResourceLocation.parse("vdfrunrender:vdf/volume_test/" + name + ".vdf.json");
+                var definition = VdfLoader.load(dev.vdfrunrender.runtime.FlightDocuments.bundled(file));
+                manager.playDefinition(definition, new Vec3(CAMERA_X + offset++ * .3, CAMERA_Y, CAMERA_Z - 5),
+                        new Vec3(0, 0, 1), Map.of(), 499);
+            }
+            manager.tick(.05);
+            assertEquals(4, manager.activeCount());
+            backend.volumePipelineForTest().beginFrame();
+            var payload = backend.prepareVolumeRows(manager.active(), 1, new Matrix4f(), perspective(),
+                    CAMERA_X, CAMERA_Y, CAMERA_Z, 800, 600);
+            assertNotNull(payload);
+            assertTrue(payload.valid(), payload.diagnostic());
+            assertEquals(5, backend.volumePipelineForTest().visibleRowCount());
+            assertEquals(0, backend.volumePipelineForTest().omittedRowCount());
+            assertTrue(backend.volumePipelineForTest().plannedDensityEvaluations() <= 16_384);
+            System.out.println("FOUR_VOLUME_EFFECTS rows=5 plannedDensity="
+                    + backend.volumePipelineForTest().plannedDensityEvaluations()
+                    + " sampledDensity=" + backend.volumePipelineForTest().actualDensityEvaluations()
+                    + " issuedVertices=" + payload.actualIssuedVertices());
+            assertTrue(payload.actualIssuedVertices() > 0);
+            backend.quality().prepare(manager.active(), new Vec3(CAMERA_X, CAMERA_Y, CAMERA_Z),
+                    1, perspective(), 600, 1);
+            assertTrue(backend.quality().volumeBatchAdmitted());
+            long submitted = backend.volumePipelineForTest().submitRecording((layer, pass, x, y, z, r, g, b, a) -> {}, true);
+            assertEquals(payload.actualIssuedVertices(), submitted);
+            assertEquals(submitted, backend.quality().volumeBatchReservedVertices());
+        } finally {
+            backend.close();
+            manager.stopAll();
+        }
+    }
+
+    @Test
+    void rowCapacitySelectionDoesNotChangeWhenVisibleEffectsAreReordered() {
+        var manager = manager(VdfDefinitionRegistry.capabilities().withGeometryKind("VOLUME_FIELD"));
+        var backend = new BasicRenderBackend();
+        try {
+            var definition = VdfLoader.load(document("test:volume_capacity", 1, 8, 8, false));
+            for (int i = 0; i < 15; i++) {
+                manager.playDefinition(definition, new Vec3(CAMERA_X + i * .05, CAMERA_Y, CAMERA_Z - 5),
+                        new Vec3(0, 0, 1), Map.of(), 499);
+            }
+            play(manager, VdfLoader.load(document("test:volume_two", 2, 8, 8, false)));
+            manager.tick(.05);
+            backend.volumePipelineForTest().beginFrame();
+            var forward = backend.prepareVolumeRows(manager.active(), 1, new Matrix4f(), perspective(),
+                    CAMERA_X, CAMERA_Y, CAMERA_Z, 800, 600);
+            assertTrue(forward.valid(), forward.diagnostic());
+            assertEquals(16, backend.volumePipelineForTest().visibleRowCount());
+            assertEquals(1, backend.volumePipelineForTest().omittedRowCount());
+            double[] image = payloadImage(forward);
+            var reversed = new java.util.ArrayList<>(manager.active());
+            java.util.Collections.reverse(reversed);
+            backend.volumePipelineForTest().beginFrame();
+            var backward = backend.prepareVolumeRows(reversed, 1, new Matrix4f(), perspective(),
+                    CAMERA_X, CAMERA_Y, CAMERA_Z, 800, 600);
+            assertTrue(backward.valid(), backward.diagnostic());
+            assertArrayEquals(image, payloadImage(backward), 0);
+        } finally {
+            backend.close();
+            manager.stopAll();
+        }
+    }
+
+    @Test
     void normalCapabilitiesStayOffWhileScopedManagerAndBackendBridgeAgreeOnPreparedReservedAndIssued() {
         String json = document("test:volume_bridge", 1, 24, 32, false);
         Model.Definition definition = VdfLoader.load(json);
@@ -86,13 +157,14 @@ class VolumeIntegrationRegressionTest {
     }
 
     @Test
-    void componentProjectionCullsBeforeFourVisibleRowHardLimitAndRejectsTheWholeFifthVisibleRow() {
-        Model.Definition definition = VdfLoader.load(document("test:volume_many", 5, 8, 8, false));
+    void componentProjectionCullsBeforeRowCapacityAndExcessRowsDoNotEraseTheAcceptedBatch() {
+        int capacity = VolumeSliceBatch.MAX_ROWS;
+        Model.Definition definition = VdfLoader.load(document("test:volume_many", capacity + 1, 8, 8, false));
         VdfRuntimeManager manager = manager(VdfDefinitionRegistry.capabilities().withGeometryKind("VOLUME_FIELD"));
         VdfInstance effect = play(manager, definition);
         manager.tick(0.05);
         for (int row = 0; row < effect.current.count; row++) {
-            effect.previous.x[row] = effect.current.x[row] = row < 4 ? CAMERA_X + 10_000 : CAMERA_X;
+            effect.previous.x[row] = effect.current.x[row] = row < capacity ? CAMERA_X + 10_000 : CAMERA_X;
             effect.previous.y[row] = effect.current.y[row] = CAMERA_Y;
             effect.previous.z[row] = effect.current.z[row] = CAMERA_Z - 5;
         }
@@ -115,13 +187,15 @@ class VolumeIntegrationRegressionTest {
             VolumeSlicePayload overVisibleLimit = backend.prepareVolumeRows(List.of(effect), 0.5f,
                     new Matrix4f().identity(), projection, CAMERA_X, CAMERA_Y, CAMERA_Z, 800, 600);
             assertNotNull(overVisibleLimit);
-            assertFalse(overVisibleLimit.valid());
-            assertEquals(VolumeSlicePayload.Diagnostic.INVALID_INPUT, overVisibleLimit.diagnosticCode());
-            assertEquals(0, overVisibleLimit.vertexCount());
+            assertTrue(overVisibleLimit.valid(), overVisibleLimit.diagnostic());
+            assertEquals(capacity, backend.volumePipelineForTest().visibleRowCount());
+            assertEquals(1, backend.volumePipelineForTest().omittedRowCount());
+            assertTrue(backend.volumePipelineForTest().lastDiagnostic().contains("omitted"));
+            assertTrue(overVisibleLimit.vertexCount() > 0);
             backend.quality().prepare(List.of(effect), new Vec3(CAMERA_X, CAMERA_Y, CAMERA_Z),
                     0.5f, projection, 600, 1.0f);
-            assertFalse(backend.quality().volumeBatchAdmitted());
-            assertEquals(0, backend.quality().volumeBatchReservedVertices());
+            assertTrue(backend.quality().volumeBatchAdmitted());
+            assertEquals(overVisibleLimit.actualIssuedVertices(), backend.quality().volumeBatchReservedVertices());
         } finally {
             backend.close();
             manager.stopAll();
@@ -173,8 +247,8 @@ class VolumeIntegrationRegressionTest {
             hardEffect.prepareRender(0.5f);
             backend.volumePipelineForTest().beginFrame();
             VolumeSlicePayload invalid = backend.prepareVolumeRows(List.of(hardEffect), 0.5f,
-                    new Matrix4f().identity(), projection, CAMERA_X, CAMERA_Y, CAMERA_Z, 800, 600);
-            assertFalse(invalid.valid(), "quality OFF cannot bypass the CPU hard-work guard");
+                    new Matrix4f().identity(), new Matrix4f().zero(), CAMERA_X, CAMERA_Y, CAMERA_Z, 800, 600);
+            assertFalse(invalid.valid(), "quality OFF cannot bypass invalid camera guards");
             backend.quality().prepare(List.of(hardEffect), new Vec3(CAMERA_X, CAMERA_Y, CAMERA_Z),
                     0.5f, projection, 600, 1.0f);
             assertFalse(backend.quality().volumeBatchAdmitted());

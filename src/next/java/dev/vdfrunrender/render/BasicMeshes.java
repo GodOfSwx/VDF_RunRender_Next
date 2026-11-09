@@ -12,7 +12,7 @@ public final class BasicMeshes {
         -.5f,.5f,-.5f,.5f,.5f,-.5f,.5f,.5f,.5f,-.5f,.5f,.5f,
         -.5f,-.5f,-.5f,-.5f,-.5f,.5f,.5f,-.5f,.5f,.5f,-.5f,-.5f};
     private static final Map<Integer,float[]> SPHERES=new HashMap<>();
-    private static final Map<Integer,float[]> CONES=new HashMap<>();
+    private static final float[][] CONES=new float[129][];
     // Definitions own the cache keys; removed resources can release their meshes.
     private static final Map<DirectionalHullGeometry,Map<Integer,float[]>> HULLS=new WeakHashMap<>();
     private static final float[] PYRAMID=buildPyramid();
@@ -40,7 +40,9 @@ public final class BasicMeshes {
      *  Unit radius is 1 so the backend multiplies geomParam0 (authored radius) exactly once. */
     public static float[] cone(int facets){
         if(facets<3||facets>128)throw new IllegalArgumentException("Cone facets must be in [3,128]");
-        return CONES.computeIfAbsent(facets,BasicMeshes::buildCone);
+        var mesh=CONES[facets];
+        if(mesh==null){mesh=buildCone(facets);CONES[facets]=mesh;}
+        return mesh;
     }
     private static float[] buildCone(int facets){
         float[] p=new float[facets*2*12];int at=0;
@@ -89,7 +91,11 @@ public final class BasicMeshes {
         return directionalHull(geometry,geometry.facets());
     }
     public static float[] directionalHull(DirectionalHullGeometry geometry,int facets) {
-        return HULLS.computeIfAbsent(geometry,k->new HashMap<>()).computeIfAbsent(facets,k->buildDirectionalHull(geometry,k));
+        var details=HULLS.get(geometry);
+        if(details==null){details=new HashMap<>();HULLS.put(geometry,details);}
+        var mesh=details.get(facets);
+        if(mesh==null){mesh=buildDirectionalHull(geometry,facets);details.put(facets,mesh);}
+        return mesh;
     }
     private static float[] buildDirectionalHull(DirectionalHullGeometry geometry,int facets) {
         var profile=geometry.profile();

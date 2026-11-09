@@ -50,12 +50,12 @@ class TexturedSphereTest {
         for(int q=0;q<reflected.positions.size();q+=4){assertTrue(outward(toDouble(reflected.positions.get(q)),toDouble(reflected.positions.get(q+1)),toDouble(reflected.positions.get(q+2)))>=-1e-7);}
         var empty=new Recorded();TexturedSphereMesh.submit(empty,TexturedSphereMesh.mesh(16),BASIS,0,1,1,0,0,0,1,1,1,1,Vec3.ZERO,new Matrix4f(),512,512);assertTrue(empty.positions.isEmpty());
     }
-    @Test void opaqueAndTranslucentStaticSphereTexturesValidateButParticleSpheresAndOtherMeshesStillFail(){
+    @Test void opaqueAndTranslucentSphereAndPyramidTexturesValidateButParticleSpheresStillFail(){
         String source="""
             {"vdf_version":1,"id":"test:sphere","quick":{"layers":[{"id":"head","shape":{"kind":"SPHERE","radius":0.5,"facets":24},"material":{"texture":"vdfrunrender:textures/vfx/orb_surface.png","color":[1,1,1,1],"blend":"OPAQUE","lighting":"FULLBRIGHT"}}]}}
             """;
         VdfDefinitionRegistry.validate(VdfLoader.load(source));VdfDefinitionRegistry.validate(VdfLoader.load(source.replace("OPAQUE","ALPHA")));
-        assertThrows(RuntimeException.class,()->VdfDefinitionRegistry.validate(VdfLoader.load(source.replace("\"radius\":0.5,\"facets\":24","\"size\":0.5").replace("SPHERE","CUBE"))));
+        assertDoesNotThrow(()->VdfDefinitionRegistry.validate(VdfLoader.load(source.replace("\"radius\":0.5,\"facets\":24","\"base_size\":1,\"height\":1").replace("SPHERE","PYRAMID"))));
         assertThrows(RuntimeException.class,()->VdfDefinitionRegistry.validate(VdfLoader.load(source.replace("\"id\":\"head\"","\"id\":\"head\",\"emit\":{\"particles\":{\"capacity\":8}}"))));
     }
     private static double[] xyz(float[] m,int i){return new double[]{m[i],m[i+1],m[i+2]};}

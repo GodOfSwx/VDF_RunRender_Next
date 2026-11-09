@@ -244,6 +244,13 @@ final class SplineMeshRenderer {
         return effect.current.ids[row];
     }
 
+    /** Immutable per-component PNG lookup for the real deformation path. */
+    private static boolean textured(VdfInstance effect, int row) {
+        var definition = effect.definition();
+        var component = definition.components().get(effect.current.ids[row]);
+        return definition.materials().get(component.material()).spec().texture() != null;
+    }
+
     /** Existing state for the row's component — null when absent or the row's
      *  geometry changed (stale state must never be reused across geometries). */
     private RowState stateFor(VdfInstance effect, int row, SplineMeshGeometry geometry) {
@@ -309,7 +316,45 @@ final class SplineMeshRenderer {
             // evicted the entry (or refused to store an oversized one), the active
             // row keeps a stable template across frames — no per-frame rebuild.
             state.template.deformInto(width, depth, twist, state.positions, state.normals, state.meshOut, state.frames);
+            if (textured(effect, row))
+                state.template.writeNormalizedTextureUvsInto(state.meshOut, state.frames);
             state.recordDeformed(count, points, width, depth, twist);
+        }
+    }
+
+    /** Submits the prepared deformed mesh for the row (no re-deform). */
+    void submitTextured(VertexConsumer vertices, VdfInstance effect, int row, ComponentSample sample,
+                        double[] matrix, Vec3 camera, Matrix4f view, int width, int height, boolean wire) {
+        var geometry = (SplineMeshGeometry) effect.definition()
+                .geometries().get(effect.definition().components().get(effect.current.ids[row]).geometry()).spec();
+        var state = stateFor(effect, row, geometry);
+        if (state == null) {
+            prepare(effect, row, sample);
+            state = stateFor(effect, row, geometry);
+        }
+        if (wire) {
+            submit(vertices, effect, row, sample, matrix, camera, view, true);
+            return;
+        }
+        float[] mesh = state.meshOut;
+        // PNG UVs are written by prepare() inside its real inputChanged deform;
+        // submit must not rewrite them per frame.
+        int vertexCount = state.template.vertexCount();
+        float r = (float) sample.colorR, g = (float) sample.colorG, b = (float) sample.colorB;
+        float alpha = Math.clamp((float) sample.opacity, 0, 1);
+        double ox = sample.x - camera.x, oy = sample.y - camera.y, oz = sample.z - camera.z;
+        double sx = sample.scaleX, sy = sample.scaleY, sz = sample.scaleZ;
+        float insetU = .5f / Math.max(1, width), insetV = .5f / Math.max(1, height);
+        float spanU = 1 - 2 * insetU, spanV = 1 - 2 * insetV;
+        for (int v = 0; v < vertexCount; v++) {
+            int o = v * 8;
+            double px = mesh[o] * sx, py = mesh[o + 1] * sy, pz = mesh[o + 2] * sz;
+            float vx = (float) (ox + matrix[0] * px + matrix[3] * py + matrix[6] * pz);
+            float vy = (float) (oy + matrix[1] * px + matrix[4] * py + matrix[7] * pz);
+            float vz = (float) (oz + matrix[2] * px + matrix[5] * py + matrix[8] * pz);
+            float u = Math.clamp(mesh[o + 6], 0, 1) * spanU + insetU;
+            float w = Math.clamp(mesh[o + 7], 0, 1) * spanV + insetV;
+            vertices.addVertex(view, vx, vy, vz).setColor(r, g, b, alpha).setUv(u, w).setUv2(240, 240);
         }
     }
 

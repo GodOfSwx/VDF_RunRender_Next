@@ -44,6 +44,13 @@ def images(out):
 
 
 class AttractionLaunchProbeTest(unittest.TestCase):
+    def test_rejects_unsuccessful_probe_result(self):
+        data = valid_result()
+        data["success"] = False
+        data["failure"] = "simulated probe failure"
+        with self.assertRaisesRegex(AssertionError, "simulated probe failure"):
+            probe.verify_result(ROOT / ".tmp", data)
+
     def test_accepts_complete_motion_and_real_capture_contract(self):
         with tempfile.TemporaryDirectory(dir=ROOT / ".tmp") as directory:
             out = Path(directory)

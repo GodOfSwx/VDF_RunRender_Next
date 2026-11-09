@@ -1,0 +1,60 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:gameplay/gravity_orb",
+  "metadata": {"effect_kind": "PROJECTILE", "procedural_profile": "runrender:straight_projectile"},
+  "parameters": {
+    "range": {"default": 22, "min": 0, "max": 4096, "mutability": "STRUCTURAL"},
+    "speed": {"default": 14, "min": 0.1, "max": 256, "mutability": "STRUCTURAL"}
+  },
+  "quick": {
+    "paths": {
+      "flight": {"kind": "LINEAR", "space": "LOCAL", "start": [0, 0, 0], "end": [0, 0, {"parameter": "range"}]}
+    },
+    "geometries": {
+      "head": {"kind": "SPHERE", "radius": 0.46, "facets": 32},
+      "head_glow": {"kind": "BILLBOARD", "width": 1.35, "height": 1.35},
+      "tail_glow": {
+        "kind": "RIBBON",
+        "facing": "CAMERA",
+        "smooth": true,
+        "max_points": 96,
+        "point_spacing": 0.03,
+        "lifetime": 0.18,
+        "width_over_life": {"interpolation": "LINEAR", "keys": [{"time": 0, "value": 0.26}, {"time": 0.4, "value": 0.16}, {"time": 1, "value": 0}]},
+        "color_over_life": {"interpolation": "LINEAR", "keys": [{"time": 0, "value": [0.72, 0.42, 1, 1]}, {"time": 1, "value": [0.36, 0.16, 0.8, 0]}]}
+      },
+      "tail_core": {
+        "kind": "RIBBON",
+        "facing": "CAMERA",
+        "smooth": true,
+        "max_points": 96,
+        "point_spacing": 0.03,
+        "lifetime": 0.18,
+        "width_over_life": {"interpolation": "LINEAR", "keys": [{"time": 0, "value": 0.07}, {"time": 0.4, "value": 0.045}, {"time": 1, "value": 0}]},
+        "color_over_life": {"interpolation": "LINEAR", "keys": [{"time": 0, "value": [0.9, 0.78, 1, 1]}, {"time": 1, "value": [0.5, 0.3, 1, 0]}]}
+      }
+    },
+    "materials": {
+      "head": {"texture": "vdfrunrender:textures/vfx/orb_energy_core.png", "color": [0.44, 0.2, 0.95, 1], "blend": "ADDITIVE", "lighting": "FULLBRIGHT"},
+      "head_glow": {"texture": "vdfrunrender:textures/vfx/smoke_soft.png", "color": [0.62, 0.34, 1, 0.6], "blend": "ADDITIVE", "lighting": "FULLBRIGHT"},
+      "tail_glow": {"texture": "vdfrunrender:textures/vfx/beam_soft.png", "color": [0.5, 0.26, 1, 0.42], "blend": "ADDITIVE", "lighting": "FULLBRIGHT"},
+      "tail_core": {"texture": "vdfrunrender:textures/vfx/beam_soft.png", "color": [0.85, 0.7, 1, 0.85], "blend": "ADDITIVE", "lighting": "FULLBRIGHT"}
+    },
+    "defaults": {"role": "CORE"},
+    "phases": [
+      {
+        "id": "flight",
+        "layers": [
+          {"id": "head", "geometry": "head", "material": "head"},
+          {"id": "head_glow", "geometry": "head_glow", "material": "head_glow"},
+          {"id": "tail_glow", "geometry": "tail_glow", "material": "tail_glow"},
+          {"id": "tail_core", "geometry": "tail_core", "material": "tail_core"}
+        ],
+        "completion": {"kind": "COMPONENT", "component": "head"},
+        "defaults": {"path": "flight", "life": {"parameter": "range", "divisor": "speed"}}
+      }
+    ],
+    "initial_phase": "flight",
+    "transitions": []
+  }
+}

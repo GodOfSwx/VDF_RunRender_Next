@@ -357,6 +357,16 @@ def make_valid_telemetry():
     }
 
 
+class FluidTraitsPngParserTest(unittest.TestCase):
+    def test_invalid_png_signature_is_rejected(self):
+        (ROOT / ".tmp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / ".tmp") as tmp:
+            path = Path(tmp) / "invalid.png"
+            path.write_bytes(b"not a PNG")
+            with self.assertRaisesRegex(AssertionError, "Invalid PNG signature"):
+                probe.parse_png(path)
+
+
 class FluidTraitsProbeVerifierTest(unittest.TestCase):
     def setUp(self):
         (ROOT / ".tmp").mkdir(exist_ok=True)

@@ -11,11 +11,13 @@ import dev.archetype.vfx.core.VolumeOptics;
 public final class VolumeSliceBatch {
     public enum Visibility { VISIBLE, OUTSIDE_VIEW, INVALID }
 
-    public static final int MAX_ROWS = 4;
+    public static final int MAX_ROWS = 16;
     public static final long MAX_DENSITY_EVALUATIONS = 262_144L;
     public static final long MAX_ISSUED_VERTICES = 262_144L;
     public static final long MAX_PREPARED_PAYLOAD_BYTES = 16L * 1024L * 1024L;
     public static final long MAX_PRIMITIVE_SCRATCH_BYTES = 32L * 1024L * 1024L;
+    private static final long ADAPTIVE_DENSITY_BUDGET = 16_384L;
+    private static final long ADAPTIVE_VERTEX_BUDGET = 32_768L;
 
     private static final int MAX_COORDINATES = VolumeSlicePayload.MAX_LAYERS;
     private static final int MAX_GRID_NODES = MAX_COORDINATES * MAX_COORDINATES;
@@ -180,12 +182,25 @@ public final class VolumeSliceBatch {
             int rowCount,
             VolumeSliceInput.CameraSnapshot camera
     ) {
+        return prepareInternal(inputs, rowCount, camera, false);
+    }
+
+    /** Prepares a bounded uniform lattice covering every visible row. */
+    public VolumeSlicePayload prepareAdaptive(
+            VolumeSliceInput[] inputs, int rowCount, VolumeSliceInput.CameraSnapshot camera
+    ) {
+        return prepareInternal(inputs, rowCount, camera, true);
+    }
+
+    private VolumeSlicePayload prepareInternal(
+            VolumeSliceInput[] inputs, int rowCount, VolumeSliceInput.CameraSnapshot camera, boolean adaptive
+    ) {
         payload.begin();
         actualDensityEvaluations = 0L;
         plannedDensityEvaluations = 0L;
         activeRows = 0;
         if (inputs == null || rowCount < 0 || rowCount > MAX_ROWS || rowCount > inputs.length) {
-            invalidate(VolumeSlicePayload.Diagnostic.INVALID_INPUT, "Volume row count must be within [0, 4]");
+            invalidate(VolumeSlicePayload.Diagnostic.INVALID_INPUT, "Volume row count must be within [0, " + MAX_ROWS + "]");
             return payload;
         }
         if (camera == null || !camera.valid()) {
@@ -218,9 +233,29 @@ public final class VolumeSliceBatch {
             }
             if (!prepareTransformsAndProjection(camera)) return payload;
 
-            int uCount = buildCommonNodes(0);
-            int vCount = buildCommonNodes(1);
-            int zCount = buildCommonNodes(2);
+            int uCount, vCount, zCount;
+            if (adaptive && activeRows > 0) {
+                int uIntervals = adaptiveIntervals(0);
+                int vIntervals = adaptiveIntervals(1);
+                int zIntervals = adaptiveIntervals(2);
+                // Keep small supports represented when their anchors fit the same bounded work budget.
+                boolean anchors = adaptiveFits(fillAdaptiveNodes(0, 1, true), fillAdaptiveNodes(1, 1, true),
+                        fillAdaptiveNodes(2, 1, true));
+                while (true) {
+                    uCount = fillAdaptiveNodes(0, uIntervals, anchors);
+                    vCount = fillAdaptiveNodes(1, vIntervals, anchors);
+                    zCount = fillAdaptiveNodes(2, zIntervals, anchors);
+                    if (adaptiveFits(uCount, vCount, zCount)) break;
+                    if (uIntervals >= vIntervals && uIntervals >= zIntervals && uIntervals > 1) uIntervals--;
+                    else if (vIntervals >= zIntervals && vIntervals > 1) vIntervals--;
+                    else if (zIntervals > 1) zIntervals--;
+                    else throw new ArithmeticException("Adaptive volume lattice cannot fit the work budget");
+                }
+            } else {
+                uCount = buildCommonNodes(0);
+                vCount = buildCommonNodes(1);
+                zCount = buildCommonNodes(2);
+            }
             if (uCount < 2 || vCount < 2 || zCount < 2) {
                 payload.finish();
                 return payload;
@@ -617,6 +652,52 @@ public final class VolumeSliceBatch {
         return count;
     }
 
+    private int adaptiveIntervals(int axis) {
+        double minimum = Double.POSITIVE_INFINITY, maximum = Double.NEGATIVE_INFINITY;
+        double smallestStep = Double.POSITIVE_INFINITY;
+        int onlyIntervals = 1;
+        for (int sorted = 0; sorted < activeRows; sorted++) {
+            int row = order[sorted];
+            int rect = row * 4;
+            double low = axis == 2 ? rowDepth[row * 2] : rowRect[rect + (axis == 0 ? 0 : 2)];
+            double high = axis == 2 ? rowDepth[row * 2 + 1] : rowRect[rect + (axis == 0 ? 1 : 3)];
+            int intervals = axis == 2 ? rowSteps[row] : rowFacets[row];
+            minimum = Math.min(minimum, low);
+            maximum = Math.max(maximum, high);
+            smallestStep = Math.min(smallestStep, (high - low) / intervals);
+            onlyIntervals = intervals;
+        }
+        double[] target = axis == 0 ? uNodes : axis == 1 ? vNodes : zNodes;
+        target[0] = minimum;
+        target[1] = maximum;
+        if (activeRows == 1) return onlyIntervals;
+        return Math.clamp((int) Math.ceil((maximum - minimum) / smallestStep), 1, 64);
+    }
+
+    private boolean adaptiveFits(int u, int v, int z) {
+        return (long) u * v * (z - 1) * activeRows <= ADAPTIVE_DENSITY_BUDGET
+                && (long) (u - 1) * (v - 1) * (z - 1) * 12 <= ADAPTIVE_VERTEX_BUDGET;
+    }
+
+    private int fillAdaptiveNodes(int axis, int intervals, boolean anchors) {
+        adaptiveIntervals(axis);
+        double[] target = axis == 0 ? uNodes : axis == 1 ? vNodes : zNodes;
+        double minimum = target[0], maximum = target[1];
+        for (int i = 0; i <= intervals; i++) {
+            target[i] = i == intervals ? maximum : minimum + (maximum - minimum) * ((double) i / intervals);
+        }
+        int count = intervals + 1;
+        if (anchors && activeRows > 1) for (int sorted = 0; sorted < activeRows; sorted++) {
+            int row = order[sorted], rect = row * 4;
+            double low = axis == 2 ? rowDepth[row * 2] : rowRect[rect + (axis == 0 ? 0 : 2)];
+            double high = axis == 2 ? rowDepth[row * 2 + 1] : rowRect[rect + (axis == 0 ? 1 : 3)];
+            count = insertUnique(target, count, low);
+            count = insertUnique(target, count, high);
+            if (axis != 2) count = insertUnique(target, count, low + (high - low) * .5);
+        }
+        return count;
+    }
+
     private static int insertUnique(double[] sorted, int count, double value) {
         int at = 0;
         while (at < count && sorted[at] < value) at++;
@@ -759,6 +840,11 @@ public final class VolumeSliceBatch {
                 for (int sorted = 0; sorted < activeRows; sorted++) {
                     int row = order[sorted];
                     if (!rowVisible[row]) continue;
+                    int rect = row * 4;
+                    double depthTolerance = 1.0e-7 * Math.max(1.0, Math.max(Math.abs(rowDepth[row * 2]), Math.abs(rowDepth[row * 2 + 1])));
+                    if (uNodes[u] < rowRect[rect] - 1.0e-7 || uNodes[u] > rowRect[rect + 1] + 1.0e-7
+                            || vNodes[v] < rowRect[rect + 2] - 1.0e-7 || vNodes[v] > rowRect[rect + 3] + 1.0e-7
+                            || depth < rowDepth[row * 2] - depthTolerance || depth > rowDepth[row * 2 + 1] + depthTolerance) continue;
                     int base = row * ROW_SCALAR_COUNT;
                     int inverse = row * 9;
                     double px = worldX - rowScalars[base + R_ORIGIN_X];

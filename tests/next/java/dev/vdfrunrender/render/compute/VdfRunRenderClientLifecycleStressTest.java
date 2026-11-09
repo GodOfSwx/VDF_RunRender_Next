@@ -74,9 +74,14 @@ class VdfRunRenderClientLifecycleStressTest {
         ComputeRegistry.register(backend);
         assertSame(backend, ComputeRegistry.activeBackend(), "Backend should initially be registered");
 
-        // Trigger GameShuttingDownEvent
-        assertDoesNotThrow(() -> VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent()),
+        // Trigger GameShuttingDownEvent through the shared cleanup body with an isolated
+        // registry owner, so this terminal-lifecycle test does not close the process-wide
+        // registry that later tests in the same JVM still need.
+        var isolatedOwner = new dev.vdfrunrender.runtime.VdfDefinitionRegistry();
+        assertDoesNotThrow(() -> VdfRunRenderClient.GameEvents.shutdown(new GameShuttingDownEvent(), isolatedOwner),
                 "shutdown handler must not throw");
+        assertTrue(isolatedOwner.proceduralMeshCache().isClosed(),
+                "the real shutdown body must close the passed registry owner's procedural cache");
 
         // Validate pristine state: registry reset to CPU
         assertSame(CpuFallbackComputeBackend.INSTANCE, ComputeRegistry.activeBackend(),

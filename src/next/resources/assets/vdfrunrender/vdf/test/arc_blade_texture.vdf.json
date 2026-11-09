@@ -1,0 +1,13 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/arc_blade_texture",
+  "parameters": {},
+  "paths": [],
+  "geometries": [{"id":"blade","kind":"ARC_BLADE","centerline_radius":1.0,"width":0.6,
+    "start_angle_degrees":-90,"arc_angle_degrees":180,"arc_segments":32,"width_segments":1,
+    "taper_start":0.15,"taper_end":0.15,"thickness":0.12,"plane":"XY"}],
+  "materials": [{"id":"surface","texture":"vdfrunrender:textures/vfx/orb_surface.png","color":[1,1,1,1],"blend":"OPAQUE","lighting":"FULLBRIGHT"}],
+  "components": [{"id":"body","role":"CORE","geometry":"blade","material":"surface",
+    "emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":20},"drivers":[]}],
+  "composition": {"initial_phase":"show","phases":[{"id":"show","components":["body"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}

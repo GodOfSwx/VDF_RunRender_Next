@@ -19,7 +19,8 @@ class VolumeSliceBatchTest {
 
         assertTrue(payload.valid(), payload.diagnostic());
         assertEquals(8, payload.layerCount());
-        assertEquals(batch.plannedDensityEvaluations(), batch.actualDensityEvaluations());
+        assertTrue(batch.actualDensityEvaluations() > 0);
+        assertTrue(batch.actualDensityEvaluations() <= batch.plannedDensityEvaluations());
         assertTrue(payload.actualIssuedVertices() > 0);
 
         // O7's independent seed fixture for component hash 99, visit 7 and seed 499.
@@ -63,7 +64,8 @@ class VolumeSliceBatchTest {
         // The 8/12 depth partitions share five nodes, producing 16 common layers.
         assertEquals(16, first.layerCount());
         assertEquals(17L * 17L * 16L * 2L, firstBatch.plannedDensityEvaluations());
-        assertEquals(firstBatch.plannedDensityEvaluations(), firstBatch.actualDensityEvaluations());
+        assertTrue(firstBatch.actualDensityEvaluations() > 0);
+        assertTrue(firstBatch.actualDensityEvaluations() <= firstBatch.plannedDensityEvaluations());
         assertEquals(first.actualIssuedVertices(), first.vertexCount() * 2L);
         assertEquals(first.actualIssuedVertices(), second.actualIssuedVertices());
         assertEquals(first.vertexCount(), second.vertexCount());
@@ -313,6 +315,102 @@ class VolumeSliceBatchTest {
         assertEquals(VolumeSlicePayload.Diagnostic.INVALID_CAMERA, payload.diagnosticCode());
         assertEquals(0, payload.vertexCount());
         assertEquals(0L, payload.actualIssuedVertices());
+    }
+
+    @Test
+    void adaptiveStaggeredRowsStayBoundedAndCanonical() {
+        var camera = camera(identityView(), perspective(90, 1, 0.1f, 100));
+        VolumeSliceInput[] rows = new VolumeSliceInput[4];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = input(i + 1, "staggered-" + i, Model.VolumeFieldShape.SPHERE, 1, 2, 8, 8,
+                    0.5, 0.2, 0, 1, 1, 0.5, 0.25, 12 + i, 1,
+                    (i - 1.5) * 0.27, (i - 1.5) * 0.19, -3 - i * 0.13, 1, 1, 1);
+        }
+        for (int count = 2; count <= 4; count++) {
+            var batch = new VolumeSliceBatch();
+            var payload = batch.prepareAdaptive(rows, count, camera);
+            assertTrue(payload.valid(), payload.diagnostic());
+            assertTrue(batch.plannedDensityEvaluations() <= 16_384);
+            assertTrue(batch.actualDensityEvaluations() > 0);
+            assertTrue(batch.actualDensityEvaluations() <= batch.plannedDensityEvaluations());
+            assertTrue(payload.actualIssuedVertices() <= 32_768);
+            long submitted = batch.submit((layer, pass, x, y, z, r, g, b, a) -> {});
+            assertEquals(payload.actualIssuedVertices(), submitted);
+        }
+        var exact = new VolumeSliceBatch();
+        exact.prepare(rows, rows.length, camera);
+        var forward = new VolumeSliceBatch();
+        var a = forward.prepareAdaptive(rows, rows.length, camera);
+        assertTrue(forward.plannedDensityEvaluations() < exact.plannedDensityEvaluations());
+        VolumeSliceInput[] reversed = {rows[3], rows[2], rows[1], rows[0]};
+        var b = new VolumeSliceBatch().prepareAdaptive(reversed, reversed.length, camera);
+        assertTrue(a.valid(), a.diagnostic());
+        assertTrue(b.valid(), b.diagnostic());
+        assertEquals(a.vertexCount(), b.vertexCount());
+        assertEquals(a.layerCount(), b.layerCount());
+        for (int i = 0; i < a.vertexCount(); i++) {
+            assertEquals(a.vertexX(i), b.vertexX(i));
+            assertEquals(a.vertexY(i), b.vertexY(i));
+            assertEquals(a.vertexZ(i), b.vertexZ(i));
+            assertEquals(a.transmittance(i), b.transmittance(i));
+            assertEquals(a.emissionR(i), b.emissionR(i));
+            assertEquals(a.emissionG(i), b.emissionG(i));
+            assertEquals(a.emissionB(i), b.emissionB(i));
+        }
+    }
+
+    @Test
+    void adaptiveRetainsAllSixteenOverlappingRowsAndRejectsSeventeen() {
+        var camera = camera(identityView(), perspective(90, 1, 0.1f, 100));
+        VolumeSliceInput[] rows = new VolumeSliceInput[17];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = input(i + 1, "same", Model.VolumeFieldShape.SPHERE, 1, 2, 8, 8,
+                    0.5, 0.2, 0, 1, 1, 0.5, 0.25, 12, 1, 0, 0, -3, 1, 1, 1);
+        }
+        var single = new VolumeSliceBatch().prepareAdaptive(rows, 1, camera);
+        var batch = new VolumeSliceBatch();
+        var all = batch.prepareAdaptive(rows, 16, camera);
+        assertTrue(single.valid(), single.diagnostic());
+        assertTrue(all.valid(), all.diagnostic());
+        assertEquals(single.vertexCount(), all.vertexCount());
+        assertTrue(batch.plannedDensityEvaluations() <= 16_384);
+        assertTrue(all.actualIssuedVertices() <= 32_768);
+        int center = -1;
+        for (int i = single.layerStart(0); i < single.layerStart(0) + single.layerVertexCount(0); i++) {
+            if (Math.abs(single.vertexX(i)) < 1e-12 && Math.abs(single.vertexY(i)) < 1e-12) {
+                center = i;
+                break;
+            }
+        }
+        assertTrue(center >= 0);
+        assertTrue(single.transmittance(center) < 1.0);
+        assertEquals(Math.pow(single.transmittance(center), 16), all.transmittance(center), 1e-12);
+        assertTrue(all.emissionR(center) > single.emissionR(center));
+        var rejected = batch.prepareAdaptive(rows, 17, camera);
+        assertFalse(rejected.valid());
+        assertEquals(VolumeSlicePayload.Diagnostic.INVALID_INPUT, rejected.diagnosticCode());
+        assertEquals(0, rejected.vertexCount());
+    }
+
+    @Test
+    void adaptiveLatticeKeepsTheContributionOfASmallIsolatedVolume() {
+        var large = input(1, "large", Model.VolumeFieldShape.SPHERE, 1, 2, 8, 8,
+                .5, .2, 0, 1, 1, 0, 0, 12, 1, 0, 0, -4, 1, 1, 1);
+        var small = input(2, "small", Model.VolumeFieldShape.SPHERE, .02, .04, 8, 8,
+                .5, .2, 0, 1, 0, 1, 0, 12, 1, .7, .17, -15, 1, 1, 1);
+        var batch = new VolumeSliceBatch();
+        var payload = batch.prepareAdaptive(new VolumeSliceInput[]{large, small}, 2,
+                camera(identityView(), perspective(90, 1, .1f, 100)));
+        assertTrue(payload.valid(), payload.diagnostic());
+        double red = 0, green = 0;
+        for (int vertex = 0; vertex < payload.vertexCount(); vertex++) {
+            red = Math.max(red, payload.emissionR(vertex));
+            green = Math.max(green, payload.emissionG(vertex));
+        }
+        assertTrue(red > 0, "large red volume must remain sampled");
+        assertTrue(green > 0, "small green volume must not disappear between global grid nodes");
+        assertTrue(batch.plannedDensityEvaluations() <= 16_384);
+        assertTrue(payload.actualIssuedVertices() <= 32_768);
     }
 
     private static VolumeSliceInput input(

@@ -522,7 +522,8 @@ def _run_gradle(command: list[str], root: Path) -> tuple[int, str]:
     except OSError as exc:
         raise InvalidRun(f"Could not start Gradle benchmark process: {exc}") from exc
     output: list[str] = []
-    assert process.stdout is not None
+    if not (process.stdout is not None):
+        raise AssertionError()
     for line in process.stdout:
         output.append(line)
         print(line, end="", flush=True)

@@ -270,11 +270,14 @@ class SphereProbeRegressionTest(unittest.TestCase):
 
         output_before = self.snapshot(self.output)
         baseline_before = self.snapshot(self.baseline)
-        with patch.object(sys, "argv", ["sphere-probe", *arguments]), \
-                patch.dict(os.environ, {"JAVA_HOME": str(self.java_home)}), \
-                patch.object(Path, "read_text", read_text), \
-                patch.object(probe.subprocess, "Popen", side_effect=launch) as popen, \
-                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        with (
+                patch.object(sys, "argv", ["sphere-probe", *arguments]),
+                patch.dict(os.environ, {"JAVA_HOME": str(self.java_home)}),
+                patch.object(Path, "read_text", read_text),
+                patch.object(probe._lc, "find_java_21", return_value=self.java_home / "bin/java.exe"),
+                patch.object(probe.subprocess, "Popen", side_effect=launch) as popen,
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()),
+        ):
             try:
                 probe.main()
             except SystemExit as error:

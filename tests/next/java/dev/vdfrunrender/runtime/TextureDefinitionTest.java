@@ -84,11 +84,62 @@ class TextureDefinitionTest {
         resources.bytes.put(ring(),png);var fixed=VdfDefinitionRegistry.parse(document("texture_halo"),2,resources);
         assertTrue(fixed.errors().isEmpty(),fixed.errors().toString());assertEquals(1,fixed.definitions().size());
     }
+    @Test void solidPngMetadataIsRevalidatedAcrossReloadAndRetainedOnFailure()throws Exception {
+        for(String shape:List.of("\"kind\":\"CUBE\",\"size\":2",
+                "\"kind\":\"DIRECTIONAL_HULL\",\"length\":2,\"radial_scale\":0.5,\"facets\":8,\"profile\":[{\"time\":0,\"value\":1},{\"time\":1,\"value\":0.5}],\"pivot\":\"CENTER\"",
+                "\"kind\":\"CONE\",\"radius\":0.5,\"height\":2,\"facets\":16")) {
+        var resources=resources();
+        var id=ResourceLocation.parse("test:solid_texture_reload");
+        var texture=TextureResources.location("vdfrunrender:textures/vfx/orb_surface.png");
+        String source="""
+                {"vdf_version":1,"id":"test:solid_texture_reload","parameters":{},"paths":[],
+                 "geometries":[{"id":"g",%s}],
+                 "materials":[{"id":"m","texture":"vdfrunrender:textures/vfx/orb_surface.png",
+                   "color":[1,1,1,1],"blend":"OPAQUE","lighting":"FULLBRIGHT"}],
+                 "components":[{"id":"body","role":"CORE","geometry":"g","material":"m",
+                   "emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":2},"drivers":[]}],
+                 "composition":{"initial_phase":"p","phases":[{"id":"p","components":["body"],
+                   "completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}}
+                """.formatted(shape);
+        var documents=Map.of(id,source);
+        var first=VdfDefinitionRegistry.parse(documents,1,resources);
+        assertTrue(first.errors().isEmpty(),first.errors().toString());
+        assertTrue(first.definitions().containsKey(id));
+        assertTrue(first.textures().get(texture).width()>0);
+        resources.bytes.put(texture,new byte[]{1,2,3});
+        var broken=VdfDefinitionRegistry.parse(documents,2,resources);
+        assertFalse(broken.definitions().containsKey(id));
+        assertTrue(broken.errors().get(id).contains("Invalid PNG"));
+        var retained=VdfDefinitionRegistry.retainTextureInfo(broken,first,resources);
+        assertEquals(first.textures().get(texture),retained.textures().get(texture));
+        var bytes=new ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(8,4,java.awt.image.BufferedImage.TYPE_INT_ARGB),"png",bytes);
+        resources.bytes.put(texture,bytes.toByteArray());
+        var repaired=VdfDefinitionRegistry.parse(documents,3,resources);
+        assertTrue(repaired.errors().isEmpty(),repaired.errors().toString());
+        assertEquals(8,repaired.textures().get(texture).width());
+        assertEquals(4,repaired.textures().get(texture).height());
+        }
+    }
     @Test void textureOnUnsupportedMeshAndInvalidResourcePathsAreRejected()throws Exception {
         var doc=JsonParser.parseString(text("texture_halo")).getAsJsonObject();var geometry=doc.getAsJsonArray("geometries").get(0).getAsJsonObject();
-        geometry.addProperty("kind","CUBE");geometry.remove("width");geometry.remove("height");geometry.addProperty("size",1);
+        // Genuinely unsupported PNG target: a VALID minimal ELECTRIC_ARC_FIELD (fields
+        // from ElectricArcSupportTest), not a decode/capability failure.
+        geometry.addProperty("kind","ELECTRIC_ARC_FIELD");geometry.remove("width");geometry.remove("height");
+        geometry.addProperty("distribution","SPHERE");geometry.addProperty("arc_count",4);
+        geometry.addProperty("segments",8);geometry.addProperty("min_radius",0.5);
+        geometry.addProperty("max_radius",1.5);geometry.addProperty("width",0.02);
+        geometry.addProperty("glow_width",2.0);geometry.addProperty("core_ratio",0.5);
+        geometry.addProperty("jitter",0.1);geometry.addProperty("fork_chance",0.5);
+        geometry.addProperty("pulse_frequency",4.0);geometry.addProperty("seed",499);
+        assertInstanceOf(dev.archetype.vfx.core.Model.ElectricArcFieldGeometry.class,
+                VdfLoader.load(doc.toString()).geometries().values().iterator().next().spec());
         var parsed=VdfDefinitionRegistry.parse(Map.of(ResourceLocation.parse("vdfrunrender:audit/texture_halo"),doc.toString()),1);
-        assertTrue(parsed.definitions().isEmpty());assertTrue(parsed.errors().values().iterator().next().contains("BILLBOARD"));
+        assertTrue(parsed.definitions().isEmpty());
+        assertTrue(parsed.errors().values().iterator().next().contains(
+                "PNG textures currently require BILLBOARD, SPHERE, CUBE, CONE, PYRAMID, ANNULUS, ARC_BLADE, "
+                        + "RING_SHELL, SPLINE_MESH, DIRECTIONAL_HULL, camera RIBBON, CLOTH, ROD or GPU_PARTICLE geometry: ring"),
+                parsed.errors().values().iterator().next());
         var opaque=JsonParser.parseString(text("texture_halo")).getAsJsonObject();
         opaque.getAsJsonArray("materials").get(0).getAsJsonObject().addProperty("blend","OPAQUE");
         var wrongBlend=VdfDefinitionRegistry.parse(Map.of(ResourceLocation.parse("vdfrunrender:audit/texture_halo"),opaque.toString()),1);

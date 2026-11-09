@@ -37,163 +37,215 @@ FLUID_TRAIT_PROBE_SPEC.loader.exec_module(FLUID_TRAIT_PROBE)
 def verify_asset(root: Path) -> dict:
     asset_path = root / "src/next/resources/assets/vdfrunrender/vdf/audit/liquid_surface_mesh_water.vdf.json"
     asset = json.loads(asset_path.read_text(encoding="utf-8"))
-    assert asset.get("id") == "vdfrunrender:audit/liquid_surface_mesh_water"
+    if not (asset.get("id") == "vdfrunrender:audit/liquid_surface_mesh_water"):
+        raise AssertionError()
     components = asset.get("components")
-    assert isinstance(components, list) and len(components) == 1
+    if not (isinstance(components, list) and len(components) == 1):
+        raise AssertionError()
     simulation = components[0]["emission"]["particle_simulation"]
     fluid = simulation["fluid"]
     surface = fluid["surface"]
-    assert simulation["capacity"] <= 128
-    assert simulation["simulation_space"] == "WORLD"
-    assert fluid["solver"] == "WCSPH"
-    assert 8 <= surface["resolution"] <= 32
-    assert 0.001 <= surface["iso_level"] <= 20
-    assert 128 <= surface["max_triangles"] <= 16384
-    assert simulation["size_over_life"]["keys"]
+    if not (simulation["capacity"] <= 128):
+        raise AssertionError()
+    if not (simulation["simulation_space"] == "WORLD"):
+        raise AssertionError()
+    if not (fluid["solver"] == "WCSPH"):
+        raise AssertionError()
+    if not (8 <= surface["resolution"] <= 32):
+        raise AssertionError()
+    if not (0.001 <= surface["iso_level"] <= 20):
+        raise AssertionError()
+    if not (128 <= surface["max_triangles"] <= 16384):
+        raise AssertionError()
+    if not (simulation["size_over_life"]["keys"]):
+        raise AssertionError()
     minimum_size = min(float(key["value"]) for key in simulation["size_over_life"]["keys"])
     radius = float(asset["geometries"][0]["radius"])
-    assert minimum_size * radius >= float(fluid["smoothing_radius"]), (
-        "Fluid carrier collision radius must contain the mesh support"
-    )
+    if not (minimum_size * radius >= float(fluid["smoothing_radius"])):
+        raise AssertionError("Fluid carrier collision radius must contain the mesh support")
     return asset
 
 
 def verify_result(out_dir: Path, data: dict) -> None:
-    assert data.get("success") is True, data.get("failure", "Probe did not report success")
-    assert data.get("backend") == "CPU", "Probe must select and report the deterministic CPU backend"
-    assert data.get("renderPipeline") == "vanilla_position_color", "Surface must use the vanilla position/color render type"
+    if not (data.get("success") is True):
+        raise AssertionError(data.get("failure", "Probe did not report success"))
+    if not (data.get("backend") == "CPU"):
+        raise AssertionError("Probe must select and report the deterministic CPU backend")
+    if not (data.get("renderPipeline") == "vanilla_position_color"):
+        raise AssertionError("Surface must use the vanilla position/color render type")
     settings = data.get("surfaceSettings")
-    assert isinstance(settings, dict), "Missing surface settings telemetry"
-    assert 8 <= settings.get("resolution", 0) <= 32
-    assert 128 <= settings.get("triangleBudget", 0) <= 16384
+    if not (isinstance(settings, dict)):
+        raise AssertionError("Missing surface settings telemetry")
+    if not (8 <= settings.get("resolution", 0) <= 32):
+        raise AssertionError()
+    if not (128 <= settings.get("triangleBudget", 0) <= 16384):
+        raise AssertionError()
     schedule = data.get("captureScheduleSeconds")
-    assert isinstance(schedule, dict), "Missing authored capture schedule"
+    if not (isinstance(schedule, dict)):
+        raise AssertionError("Missing authored capture schedule")
     for stage, target_seconds in (("early", 0.20), ("fall", 0.50), ("splash", 0.90),
                                   ("droplets", 1.30), ("fade", 2.00), ("expiry", 2.60)):
-        assert math.isclose(schedule.get(stage, math.nan), target_seconds, abs_tol=1e-9), (
-            f"{stage} capture schedule changed"
-        )
+        if not (math.isclose(schedule.get(stage, math.nan), target_seconds, abs_tol=1e-9)):
+            raise AssertionError(f"{stage} capture schedule changed")
     camera = data.get("camera")
-    assert isinstance(camera, dict) and len(camera.get("eye", ())) == 3 \
-        and len(camera.get("target", ())) == 3, "Missing fixed camera telemetry"
+    if not (isinstance(camera, dict) and len(camera.get("eye", ())) == 3 \
+        and len(camera.get("target", ())) == 3):
+        raise AssertionError("Missing fixed camera telemetry")
     eye, target = camera["eye"], camera["target"]
-    assert all(isinstance(value, (int, float)) and math.isfinite(value) for value in (*eye, *target))
-    assert all(math.isclose(eye[i] - target[i], offset, abs_tol=1e-5)
-               for i, offset in enumerate((-6.5, 3.7, 5.0))), "Captures did not use the fixed camera offset"
+    if not (all(isinstance(value, (int, float)) and math.isfinite(value) for value in (*eye, *target))):
+        raise AssertionError()
+    if not (all(math.isclose(eye[i] - target[i], offset, abs_tol=1e-5)
+               for i, offset in enumerate((-6.5, 3.7, 5.0)))):
+        raise AssertionError("Captures did not use the fixed camera offset")
 
     captures = data.get("captures")
-    assert isinstance(captures, dict), "Missing mesh capture telemetry"
+    if not (isinstance(captures, dict)):
+        raise AssertionError("Missing mesh capture telemetry")
     for stage in ("early", "fall", "impact", "splash", "droplets", "fade"):
         stage_data = captures.get(stage)
-        assert isinstance(stage_data, dict), f"Missing {stage} capture telemetry"
-        assert stage_data.get("particleCount", 0) > 0, f"{stage} has no simulated particles"
-        assert stage_data.get("vertexCount", 0) > 0, f"{stage} has no continuous mesh"
-        assert stage_data.get("submittedVertices") == stage_data.get("vertexCount"), (
-            f"{stage} profiler did not confirm submission of the generated mesh vertices"
-        )
-        assert stage_data.get("profilerFrameFailed") is False, f"{stage} render profiler marked the frame failed"
-        assert stage_data.get("triangleCount", 0) == stage_data["vertexCount"] // 3
-        assert stage_data.get("truncated") is False, f"{stage} exhausted the mesh triangle budget"
+        if not (isinstance(stage_data, dict)):
+            raise AssertionError(f"Missing {stage} capture telemetry")
+        if not (stage_data.get("particleCount", 0) > 0):
+            raise AssertionError(f"{stage} has no simulated particles")
+        if not (stage_data.get("vertexCount", 0) > 0):
+            raise AssertionError(f"{stage} has no continuous mesh")
+        if not (stage_data.get("submittedVertices") == stage_data.get("vertexCount")):
+            raise AssertionError(f"{stage} profiler did not confirm submission of the generated mesh vertices")
+        if not (stage_data.get("profilerFrameFailed") is False):
+            raise AssertionError(f"{stage} render profiler marked the frame failed")
+        if not (stage_data.get("triangleCount", 0) == stage_data["vertexCount"] // 3):
+            raise AssertionError()
+        if not (stage_data.get("truncated") is False):
+            raise AssertionError(f"{stage} exhausted the mesh triangle budget")
         bounds = stage_data.get("bounds")
-        assert isinstance(bounds, dict) and bounds.get("empty") is False, f"{stage} has empty surface bounds"
+        if not (isinstance(bounds, dict) and bounds.get("empty") is False):
+            raise AssertionError(f"{stage} has empty surface bounds")
         for axis in "XYZ":
             span = bounds.get("span" + axis)
-            assert isinstance(span, (int, float)) and math.isfinite(span) and span > 0, (
-                f"{stage} has invalid {axis} extent"
-            )
+            if not (isinstance(span, (int, float)) and math.isfinite(span) and span > 0):
+                raise AssertionError(f"{stage} has invalid {axis} extent")
 
     # Before contact the mesh should read as one sphere. After contact it should
     # produce measurable upward-moving carriers and visible separate droplet islands.
     for stage in ("early", "fall"):
         coherent = captures[stage]
         share = coherent.get("largestConnectedShare")
-        assert isinstance(share, (int, float)) and math.isfinite(share) and share >= 0.90, (
-            f"Pre-impact {stage} mesh broke up before it hit the floor"
-        )
+        if not (isinstance(share, (int, float)) and math.isfinite(share) and share >= 0.90):
+            raise AssertionError(f"Pre-impact {stage} mesh broke up before it hit the floor")
     splash = captures["splash"]
-    assert splash.get("airborneParticleCount", 0) > 8, "Splash has too few airborne particles"
-    assert splash.get("upwardAirborneParticleCount", 0) > 8, "Splash has no meaningful upward motion"
-    assert splash["upwardAirborneParticleCount"] <= splash["airborneParticleCount"] <= splash["particleCount"]
+    if not (splash.get("airborneParticleCount", 0) > 8):
+        raise AssertionError("Splash has too few airborne particles")
+    if not (splash.get("upwardAirborneParticleCount", 0) > 8):
+        raise AssertionError("Splash has no meaningful upward motion")
+    if not (splash["upwardAirborneParticleCount"] <= splash["airborneParticleCount"] <= splash["particleCount"]):
+        raise AssertionError()
     droplets = captures["droplets"]
-    assert droplets.get("connectedComponents", 0) >= 3, "Droplet capture has fewer than three disconnected mesh islands"
+    if not (droplets.get("connectedComponents", 0) >= 3):
+        raise AssertionError("Droplet capture has fewer than three disconnected mesh islands")
     broken_stages = (splash, droplets)
-    assert any(stage.get("connectedComponents", 0) >= 3
+    if not (any(stage.get("connectedComponents", 0) >= 3
                and isinstance(stage.get("largestConnectedShare"), (int, float))
-               and stage["largestConnectedShare"] <= 0.85 for stage in broken_stages), (
-        "Neither splash nor droplets formed a meaningfully disconnected surface mesh"
-    )
-    assert droplets.get("visiblePixels", 0) > 0, "Droplet islands are not visible in the client capture"
+               and stage["largestConnectedShare"] <= 0.85 for stage in broken_stages)):
+        raise AssertionError("Neither splash nor droplets formed a meaningfully disconnected surface mesh")
+    if not (droplets.get("visiblePixels", 0) > 0):
+        raise AssertionError("Droplet islands are not visible in the client capture")
     early_alpha = captures["early"].get("alpha")
     fade_alpha = captures["fade"].get("alpha")
-    assert isinstance(early_alpha, (int, float)) and isinstance(fade_alpha, (int, float)) \
-        and 0 <= fade_alpha < early_alpha, "The later liquid capture did not fade relative to the initial sphere"
+    if not (isinstance(early_alpha, (int, float)) and isinstance(fade_alpha, (int, float)) \
+        and 0 <= fade_alpha < early_alpha):
+        raise AssertionError("The later liquid capture did not fade relative to the initial sphere")
     expired = captures.get("expired")
-    assert isinstance(expired, dict), "Missing expired capture telemetry"
-    assert expired.get("particleCount") == 0
-    assert expired.get("vertexCount") == 0
-    assert expired.get("submittedVertices") == 0
-    assert expired.get("triangleCount") == 0
-    assert expired.get("bounds", {}).get("empty") is True
+    if not (isinstance(expired, dict)):
+        raise AssertionError("Missing expired capture telemetry")
+    if not (expired.get("particleCount") == 0):
+        raise AssertionError()
+    if not (expired.get("vertexCount") == 0):
+        raise AssertionError()
+    if not (expired.get("submittedVertices") == 0):
+        raise AssertionError()
+    if not (expired.get("triangleCount") == 0):
+        raise AssertionError()
+    if not (expired.get("bounds", {}).get("empty") is True):
+        raise AssertionError()
     lifecycle = data.get("lifecycle")
-    assert isinstance(lifecycle, dict), "Missing manager/Core lifecycle telemetry"
-    assert lifecycle.get("coreStatus") == "COMPLETED", "Effect did not complete naturally"
-    assert lifecycle.get("isFinished") is True, "Effect did not finish naturally"
-    assert lifecycle.get("particleCount") == 0
-    assert lifecycle.get("managerActiveCount") == 0
-    assert lifecycle.get("managerFailureCount") == 0, lifecycle.get("managerLastFailure")
-    assert data.get("naturalDrainTicks", 0) < 400, "Natural completion drain exhausted its safety limit"
+    if not (isinstance(lifecycle, dict)):
+        raise AssertionError("Missing manager/Core lifecycle telemetry")
+    if not (lifecycle.get("coreStatus") == "COMPLETED"):
+        raise AssertionError("Effect did not complete naturally")
+    if not (lifecycle.get("isFinished") is True):
+        raise AssertionError("Effect did not finish naturally")
+    if not (lifecycle.get("particleCount") == 0):
+        raise AssertionError()
+    if not (lifecycle.get("managerActiveCount") == 0):
+        raise AssertionError()
+    if not (lifecycle.get("managerFailureCount") == 0):
+        raise AssertionError(lifecycle.get("managerLastFailure"))
+    if not (data.get("naturalDrainTicks", 0) < 400):
+        raise AssertionError("Natural completion drain exhausted its safety limit")
 
     continuity = data.get("continuity")
-    assert isinstance(continuity, dict) and continuity.get("pausedStateStable") is True
-    assert continuity.get("interpolatedShapeChanges") is True, "Subtick interpolation produced no changing mesh"
+    if not (isinstance(continuity, dict) and continuity.get("pausedStateStable") is True):
+        raise AssertionError()
+    if not (continuity.get("interpolatedShapeChanges") is True):
+        raise AssertionError("Subtick interpolation produced no changing mesh")
     clearance = data.get("collisionClearance")
-    assert isinstance(clearance, dict), "Missing mesh-to-ground contact check"
-    assert isinstance(clearance.get("samples"), int) and clearance["samples"] > 0
+    if not (isinstance(clearance, dict)):
+        raise AssertionError("Missing mesh-to-ground contact check")
+    if not (isinstance(clearance.get("samples"), int) and clearance["samples"] > 0):
+        raise AssertionError()
     floor_y, mesh_y = clearance.get("groundY"), clearance.get("minMeshYAtImpact")
-    assert isinstance(floor_y, (int, float)) and math.isfinite(floor_y)
-    assert isinstance(mesh_y, (int, float)) and math.isfinite(mesh_y)
-    assert math.isclose(target[1], floor_y + 1.0, abs_tol=1e-5), (
-        "Camera target moved away from the fixed ground-relative aim point"
-    )
+    if not (isinstance(floor_y, (int, float)) and math.isfinite(floor_y)):
+        raise AssertionError()
+    if not (isinstance(mesh_y, (int, float)) and math.isfinite(mesh_y)):
+        raise AssertionError()
+    if not (math.isclose(target[1], floor_y + 1.0, abs_tol=1e-5)):
+        raise AssertionError("Camera target moved away from the fixed ground-relative aim point")
     expected_airborne_y = floor_y + settings["carrierRadius"] + 0.1
-    assert math.isclose(splash.get("airborneThresholdY", math.nan), expected_airborne_y, abs_tol=1e-5), (
-        "Airborne particle count does not use the grounded carrier radius threshold"
-    )
+    if not (math.isclose(splash.get("airborneThresholdY", math.nan), expected_airborne_y, abs_tol=1e-5)):
+        raise AssertionError("Airborne particle count does not use the grounded carrier radius threshold")
     measured_clearance = mesh_y - floor_y
     claimed_clearance = clearance.get("minClearance")
-    assert isinstance(claimed_clearance, (int, float)) and math.isfinite(claimed_clearance)
-    assert math.isclose(claimed_clearance, measured_clearance, abs_tol=1e-5), (
-        "Reported ground clearance does not match world mesh bounds"
-    )
-    assert measured_clearance >= -1e-4, f"Rendered liquid surface penetrated floor by {-measured_clearance:.6f} blocks"
-    assert clearance.get("penetrated") is False, "Rendered liquid surface passed through the test floor"
+    if not (isinstance(claimed_clearance, (int, float)) and math.isfinite(claimed_clearance)):
+        raise AssertionError()
+    if not (math.isclose(claimed_clearance, measured_clearance, abs_tol=1e-5)):
+        raise AssertionError("Reported ground clearance does not match world mesh bounds")
+    if not (measured_clearance >= -1e-4):
+        raise AssertionError(f"Rendered liquid surface penetrated floor by {-measured_clearance:.6f} blocks")
+    if not (clearance.get("penetrated") is False):
+        raise AssertionError("Rendered liquid surface passed through the test floor")
 
     hashes = {}
     for name in REQUIRED_IMAGES:
         path = out_dir / name
-        assert path.is_file() and path.stat().st_size > 500, f"Missing or empty client capture {name}"
+        if not (path.is_file() and path.stat().st_size > 500):
+            raise AssertionError(f"Missing or empty client capture {name}")
         image = path.read_bytes()
-        assert image[:8] == b"\x89PNG\r\n\x1a\n", f"Invalid PNG capture {name}"
-        assert image[12:16] == b"IHDR" and int.from_bytes(image[16:20], "big") == 768 \
-            and int.from_bytes(image[20:24], "big") == 512, f"Unexpected capture size for {name}"
+        if not (image[:8] == b"\x89PNG\r\n\x1a\n"):
+            raise AssertionError(f"Invalid PNG capture {name}")
+        if not (image[12:16] == b"IHDR" and int.from_bytes(image[16:20], "big") == 768 \
+            and int.from_bytes(image[20:24], "big") == 512):
+            raise AssertionError(f"Unexpected capture size for {name}")
         width, height, pixels = FLUID_TRAIT_PROBE.parse_png(path)
-        assert (width, height) == (768, 512)
+        if not ((width, height) == (768, 512)):
+            raise AssertionError()
         decoded_visible = FLUID_TRAIT_PROBE.count_visible_pixels(pixels)
         digest = hashlib.sha256(image).hexdigest()
         hashes[name] = digest
         if "expired" in name:
-            assert expired.get("visiblePixels") == 0 and decoded_visible == 0
+            if not (expired.get("visiblePixels") == 0 and decoded_visible == 0):
+                raise AssertionError()
         else:
-            assert stage_data_visible(captures, name) > 0 and decoded_visible > 0, (
-                f"Client capture {name} has no visible mesh"
-            )
-    assert len(set(hashes[name] for name in REQUIRED_IMAGES[:-1])) > 1, "Active fluid frames did not deform"
+            if not (stage_data_visible(captures, name) > 0 and decoded_visible > 0):
+                raise AssertionError(f"Client capture {name} has no visible mesh")
+    if not (len(set(hashes[name] for name in REQUIRED_IMAGES[:-1])) > 1):
+        raise AssertionError("Active fluid frames did not deform")
 
 
 def stage_data_visible(captures: dict, filename: str) -> int:
     stage = filename.removeprefix("fluid_surface_").removesuffix(".png")
     value = captures.get(stage, {}).get("visiblePixels")
-    assert isinstance(value, int) and value > 0, f"Missing visible pixel count for {stage}"
+    if not (isinstance(value, int) and value > 0):
+        raise AssertionError(f"Missing visible pixel count for {stage}")
     return value
 
 

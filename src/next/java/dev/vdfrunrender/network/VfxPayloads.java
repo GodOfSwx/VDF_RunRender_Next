@@ -9,7 +9,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
-/** Version 2, server-to-client only. No JSON, PNGs or per-particle state crosses the wire. */
+/** Protocol 3, server-to-client only (registered by {@code VfxNetwork.register}). No JSON,
+ *  PNGs or per-particle state crosses the wire. */
 public final class VfxPayloads{
     public static final int MAX_LIFETIME_TICKS=1200,MAX_ACTIVE=64;
     private VfxPayloads(){}

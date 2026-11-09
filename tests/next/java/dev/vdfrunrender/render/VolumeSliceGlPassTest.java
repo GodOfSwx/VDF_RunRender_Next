@@ -6,7 +6,6 @@ import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.joml.Matrix4f;
 import org.junit.jupiter.api.AfterAll;
@@ -26,18 +25,11 @@ import org.lwjgl.opengl.GL15C;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30C;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import java.nio.file.Path;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -51,12 +43,6 @@ class VolumeSliceGlPassTest {
     private static ResourceProvider vanillaResourceProvider;
 
     private VolumeSliceGlPass pass;
-
-    private static final net.minecraft.server.packs.PackResources DUMMY_PACK =
-            (net.minecraft.server.packs.PackResources) java.lang.reflect.Proxy.newProxyInstance(
-                    net.minecraft.server.packs.PackResources.class.getClassLoader(),
-                    new Class<?>[]{net.minecraft.server.packs.PackResources.class},
-                    (proxy, method, args) -> "packId".equals(method.getName()) ? "minecraft" : null);
 
     @BeforeAll
     static void createGlContext() {
@@ -93,41 +79,8 @@ class VolumeSliceGlPassTest {
         } catch (ReflectiveOperationException failure) {
             throw new IllegalStateException("Cannot initialize RenderSystem for the isolated GL context", failure);
         }
-        vanillaResourceProvider = createVanillaResourceProvider();
+        vanillaResourceProvider = VanillaShaderTestResources.provider();
         resetGlState();
-    }
-
-    private static ResourceProvider createVanillaResourceProvider() {
-        return location -> {
-            String path = "assets/" + location.getNamespace() + "/" + location.getPath();
-            InputStream classpath = VolumeSliceGlPassTest.class.getClassLoader().getResourceAsStream(path);
-            if (classpath != null) {
-                try (classpath) {
-                    byte[] bytes = classpath.readAllBytes();
-                    return Optional.of(new Resource(DUMMY_PACK, () -> new ByteArrayInputStream(bytes)));
-                } catch (IOException ignored) {
-                    // Fall through to the pinned client resource jar.
-                }
-            }
-            String projectRoot = System.getProperty("runrender.next.project");
-            if (projectRoot == null || projectRoot.isBlank()) {
-                throw new IllegalStateException("runrender.next.project must identify the project root for vanilla shader resources");
-            }
-            File resourcesJar = Path.of(projectRoot).resolve(
-                    "runtime/build/moddev/artifacts/neoforge-21.1.244-client-extra-aka-minecraft-resources.jar").toFile();
-            if (resourcesJar.exists()) {
-                try (ZipFile zip = new ZipFile(resourcesJar)) {
-                    ZipEntry entry = zip.getEntry(path);
-                    if (entry != null) {
-                        byte[] bytes = zip.getInputStream(entry).readAllBytes();
-                        return Optional.of(new Resource(DUMMY_PACK, () -> new ByteArrayInputStream(bytes)));
-                    }
-                } catch (IOException ignored) {
-                    return Optional.empty();
-                }
-            }
-            return Optional.empty();
-        };
     }
 
     @BeforeEach
@@ -278,6 +231,7 @@ class VolumeSliceGlPassTest {
                 assertEquals(24, pass.render(target, payload, shader));
                 assertEquals(24, pass.lastIssuedVertices());
                 assertEquals(4, pass.lastDrawCalls());
+                assertEquals(1, pass.lastBufferUploads(), "All layer attributes upload together before drawing");
                 assertEquals(2, pass.lastLayers());
                 assertPixel(target, 32, 32, 0.35, 0.35, 0.35, 0.5, 1,
                         "far emission is attenuated by the near layer");

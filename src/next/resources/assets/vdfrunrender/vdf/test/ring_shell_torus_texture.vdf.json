@@ -1,0 +1,13 @@
+{
+  "vdf_version": 1,
+  "id": "vdfrunrender:test/ring_shell_torus_texture",
+  "parameters": {},
+  "paths": [],
+  "geometries": [{"id":"shell","kind":"RING_SHELL","centerline_radius":1.0,"width":0.6,
+    "height":0.6,"topology":"TORUS","closed_bottom":false,"ring_segments":32,
+    "profile_segments":8,"plane":"XY"}],
+  "materials": [{"id":"surface","texture":"vdfrunrender:textures/vfx/orb_surface.png","color":[1,1,1,1],"blend":"OPAQUE","lighting":"FULLBRIGHT"}],
+  "components": [{"id":"body","role":"CORE","geometry":"shell","material":"surface",
+    "emission":{"burst_count":1,"rate_per_second":0,"element_lifetime_seconds":20},"drivers":[]}],
+  "composition": {"initial_phase":"show","phases":[{"id":"show","components":["body"],"completion":{"kind":"ALL_COMPONENTS"}}],"transitions":[]}
+}
