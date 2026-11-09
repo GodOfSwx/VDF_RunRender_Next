@@ -89,6 +89,27 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   `DynamicXpbdCloth.step()` ảnh hưởng **mọi** cloth V2, nên cần quyết định của người
   dùng trước.
 
+## RR-RISK-DIRECT-MEMORY
+
+- **Phạm vi/trạng thái:** Core + Runtime; **rủi ro thật, chưa xử lý** — không có test canh.
+- **Nguồn đã xem:** `MeshFrameBuffer`, `ComputeBufferLayout`, `DynamicMeshRenderBuffer`,
+  `DynamicTubeRenderBuffer`, `QuadricDomeMeshBuffer`, `DistortionGlState`,
+  `DistortionRenderPipeline`, `VolumeSliceGlPass`, `PlaybackEngine`, `CoreEffectInstance`.
+- **Nội dung:** 12 site `ByteBuffer.allocateDirect`, **0** cơ chế release (`Cleaner`, `free()`,
+  `invokeCleaner`, `Unsafe` — tìm cả bốn cách, không có kết quả). Direct buffer không được
+  JVM heap quản lý nên chỉ thu khi finalizer của `DirectByteBuffer` chạy, mà điều đó không
+  được đảm bảo. Mỗi đường thì đều là field khởi tạo một lần, không phải allocate mỗi frame —
+  vấn đề là số instance, không phải tần suất.
+- **Số đo (2026-11-10):** `MeshFrameBuffer.Entry()` mặc định `this(256, 512)`, mỗi entry
+  `256*4 + 512*4 = 3072` byte; 32 entry mặc định = **98.304 byte ≈ 96 KB** direct cho mỗi
+  `MeshFrameBuffer`. `PlaybackEngine` giữ đúng một cái, và `CoreEffectInstance` tạo engine
+  mỗi instance. 1.000 effect instance ≈ **93,8 MB** direct; 10.000 ≈ **937,5 MB**.
+- **Giải quyết/kiểm tra lại:** cần `Cleaner` (hoặc `MemoryUtil.memFree` nếu chấp nhận LWJGL
+  trong Core — hiện Core không được phép) gắn vào vòng đời instance, hoặc tái dùng một
+  `MeshFrameBuffer` cho nhiều engine. Cả hai đổi contract vòng đời của 7 class, nên cần quyết
+  định trước. Đo lại bằng cách đếm `new MeshFrameBuffer(` trong `src/` (hiện 1) và đọc
+  `Entry()` để lấy hằng số.
+
 ## RR-RISK-REPORTS
 
 - **Phạm vi/trạng thái:** verification/performance; **chưa xác minh** tình trạng
