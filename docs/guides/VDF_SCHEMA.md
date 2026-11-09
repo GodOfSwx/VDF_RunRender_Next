@@ -8,32 +8,48 @@ Schema is **strict**: the decoders call `exact(...)` / `object(...)` with an exp
 an unknown field is a `CORE_UNKNOWN_FIELD` error, not a warning. That is why a stale field name
 fails loudly instead of being ignored — and why this document is worth keeping accurate.
 
-## Two document shapes
+## Three document shapes
 
-Not everything under `assets/vdfrunrender/vdf/` is a definition. Both shapes ship today:
+Not everything under `assets/vdfrunrender/vdf/` is an extended definition. Three shapes ship today,
+and all three appear inside that one directory tree:
 
 | Shape | Distinguishing keys | Validated by |
 |---|---|---|
-| Definition | `paths`, `geometries`, `materials`, `components`, `composition` | `VdfLoader.load` |
-| Template reference | `vdf_version`, `id`, `runrender` only | `VisualTemplates.reference` for shape, then the named `runrender.template` must resolve to a file under `assets/vdfrunrender/vfx_templates` |
+| Extended definition | `paths`, `geometries`, `materials`, `components`, `composition` | `VdfLoader.load` |
+| Quick definition | a `quick` object, no top-level `geometries` | `VdfLoader.load` (it expands `quick` itself) |
+| Template reference | `vdf_version`, `id`, `runrender` only | `FlightDocuments.load`, which validates the patch fields and resolves `runrender.template` against `assets/vdfrunrender/vfx_templates` |
+
+Measured per directory (recount with `AllShippedAssetsDecodeTest` rather than quoting):
+
+| Directory | Files | Extended | Quick | References |
+|---|---|---|---|---|
+| `audit` | 56 | 36 | 7 | 13 |
+| `gameplay` | 4 | 2 | 2 | 0 |
+| `test` | 15 | 15 | 0 | 0 |
+| `distortion_test` | 3 | 3 | 0 | 0 |
+| `volume_test` | 5 | 5 | 0 | 0 |
+
+So "the five directories are all extended definitions" is wrong twice over: `audit` and `gameplay`
+each contain Quick documents, and `audit` is also the only directory with template references.
 
 A template reference is *not* loadable by `VdfLoader` — it has no `paths`, so it fails with
 `CORE_TYPE at paths: Array required`. That message reads like a broken asset but means "this file is
-a reference, not a definition". The shipped corpus currently holds 70 definitions and 13
-references, both counted by `AllShippedAssetsDecodeTest`; re-run it rather than quoting these.
+a reference, not a definition". Going through `FlightDocuments.load` is what a real load does: it
+resolves the template first and then decodes the result.
 
 ## Quick VDF versus extended VDF
 
 These are two different grammars and confusing them is the most common authoring error after the
 fluid trap below.
 
-**Extended VDF** is what `VdfLoader` accepts and what the tables in this document describe. A
+**Extended VDF** is the fully expanded form and what the field tables in this document describe. A
 document is extended when it carries `paths`, `geometries`, `materials`, `components` and
-`composition` at the top level. That is the shape of everything under
-`assets/vdfrunrender/vdf/{test,gameplay,distortion_test,volume_test,audit}`.
+`composition` at the top level.
 
 **Quick VDF** is the authoring shorthand. A document is Quick when it carries a `quick` object and
-no top-level `geometries`. It is expanded into the extended form before decoding. Two places care
+no top-level `geometries`. `VdfLoader` expands it before decoding
+(`VdfAuthoringPreparation.java:65`), so a Quick document is loadable directly — unlike a template
+reference, which needs resolution first. Three places care about the distinction:
 about the distinction:
 
 - `VisualTemplates` requires every resolved template target to be Quick:
@@ -43,10 +59,20 @@ about the distinction:
   and it may add `overrides` or `add_layers` (`VisualTemplates.java:14` declares those fields,
   `:57` is where they are applied).
 
-`AllShippedAssetsDecodeTest` checks both rules: it walks `vfx_templates/`, asserts each file is
-either a Quick document (`quick`) or a patch (`runrender` + `template`), and asserts every template
-named by a shipped asset actually exists. Before that check existed, deleting a referenced template
-left the suite green and failed only in the game.
+`AllShippedAssetsDecodeTest` checks all three shapes by loading them the way the game does:
+extended and Quick documents through `VdfLoader.load`, template references through
+`FlightDocuments.load` (which validates the patch fields and resolves the target). It also walks
+`vfx_templates/`, asserts each file is either a Quick document or a patch, asserts every template
+named by a shipped asset exists, and asserts each asset's declared `id` matches its resource path —
+the same rule `VdfDefinitionRegistry` enforces at load.
+
+Two failures came from doing less than that, and both are now covered:
+
+- Resolving the template but never decoding the patch left `runrender.motion.kind` unchecked.
+  Setting it to an invalid token kept every asset test green while `FlightDocuments.load` rejected
+  the file with "Unknown flight motion".
+- Not checking the id against the path meant an asset could load in isolation and then be dropped by
+  the registry with an error entry nobody sees.
 
 What this document does **not** yet cover: the Quick VDF field tables themselves. They live in the
 `QuickVdf*Authoring` classes under `src/core/.../authoring/` and are a separate schema from the one
@@ -193,10 +219,16 @@ zero; the cause was not found and the wiring was reverted rather than left in pl
 
 ## Verified against
 
-- `VdfLoader.load` on all 83 shipped assets: 70 definitions + 13 template references, 0 failures
-  (`AllShippedAssetsDecodeTest`).
+- Every shipped asset decodes through the route the game uses: 36+2+15+3+5 extended, 7+2 Quick via
+  `VdfLoader.load`, and 13 template references via `FlightDocuments.load` — 83 files, 0 failures
+  (`AllShippedAssetsDecodeTest.everyShippedAssetDecodes`). An earlier version of this line said
+  `VdfLoader.load` covered all 83, which was false: references cannot be loaded without resolving
+  their template first.
 - Every template named by a shipped asset resolves to a file under `vfx_templates/`
-  (`AllShippedAssetsDecodeTest.everyTemplateTargetResolves`).
+  (`AllShippedAssetsDecodeTest.everyTemplateTargetResolves`); deleting one turns that test red and
+  names the id.
+- Every asset's declared `id` matches the resource path the registry looks it up by
+  (`AllShippedAssetsDecodeTest.everyAssetIdMatchesItsResourcePath`).
 - Missing translations: 0 (`LangResourceCompletenessTest`).
 
 Any number in this document should be re-derived with the named test rather than quoted, because

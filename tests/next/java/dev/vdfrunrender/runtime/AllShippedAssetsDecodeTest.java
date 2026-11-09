@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
@@ -101,12 +102,21 @@ class AllShippedAssetsDecodeTest {
         return value.getAsString();
     }
 
+    /**
+     * Decodes every shipped asset through the same path the game uses.
+     *
+     * <p>A template reference must go through {@link FlightDocuments#load}, not only
+     * {@code VisualTemplates.reference}. Validating the reference shape and its template target
+     * leaves the patch body unchecked: changing {@code runrender.motion.kind} to an invalid token
+     * kept all five asset tests green while {@code FlightDocuments.load} rejected the file with
+     * "Unknown flight motion", because that is the code that validates the patch fields.
+     * {@code FlightDocuments.bundled} reads through the class loader, so this works headless.
+     */
     @Test
     void everyShippedAssetDecodes() throws Exception {
         List<Path> files = assetFiles();
         assertFalse(files.isEmpty(), "no assets found under " + ASSET_ROOT);
 
-        Set<String> templates = availableTemplateIds();
         List<String> failures = new ArrayList<>();
         int definitions = 0, references = 0;
         for (Path file : files) {
@@ -116,16 +126,14 @@ class AllShippedAssetsDecodeTest {
                 assertTrue(parsed.isJsonObject(), file.getFileName() + " is not a JSON object");
                 var json = parsed.getAsJsonObject();
                 if (isTemplateReference(json)) {
-                    VisualTemplates.reference(json);
-                    // Shape alone is not enough: the template this document names has to resolve,
-                    // otherwise the asset is dead on arrival in the game.
-                    JsonObject call = json.getAsJsonObject("runrender");
-                    String template = jsonString(call, "template");
-                    String bare = template.contains(":")
-                            ? template.substring(template.indexOf(':') + 1) : template;
-                    assertTrue(templates.contains(bare),
-                            file.getFileName() + " references missing template " + template
-                                    + "; available: " + templates);
+                    // Full resolution: reference shape, template target existence, patch field
+                    // validation and the resulting Core document.
+                    Model.Definition definition = FlightDocuments.load(text);
+                    assertNotNull(definition.id(), file.getFileName() + " resolved without an id");
+                    String declared = jsonString(json, "id");
+                    assertEquals(declared, definition.id(),
+                            file.getFileName() + " declares id " + declared
+                                    + " but resolves to " + definition.id());
                     references++;
                 } else {
                     Model.Definition definition = VdfLoader.load(text);
@@ -135,7 +143,10 @@ class AllShippedAssetsDecodeTest {
             } catch (RuntimeException e) {
                 // CoreException extends IllegalArgumentException, which is a RuntimeException, so
                 // a multi-catch naming both would not compile.
-                failures.add(file.getFileName() + " -> " + e.getMessage());
+                int newline = e.getMessage() == null ? -1 : e.getMessage().indexOf('\n');
+                String message = e.getMessage() == null ? e.toString()
+                        : newline < 0 ? e.getMessage() : e.getMessage().substring(0, newline);
+                failures.add(file.getFileName() + " -> " + message);
             }
         }
         assertTrue(failures.isEmpty(),
@@ -149,7 +160,8 @@ class AllShippedAssetsDecodeTest {
     @Test
     void everyTemplateTargetResolves() throws Exception {
         // Separate from the corpus walk so a deletion of a referenced template names the template
-        // rather than surfacing as one line in a long failure list.
+        // rather than surfacing as one line in a long failure list. Resolution itself is exercised
+        // by everyShippedAssetDecodes; this test exists to name the culprit clearly.
         Set<String> templates = availableTemplateIds();
         assertFalse(templates.isEmpty(), "no templates found under " + TEMPLATE_ROOT);
 
@@ -171,6 +183,53 @@ class AllShippedAssetsDecodeTest {
         }
         assertTrue(missing.isEmpty(), "assets reference templates that do not exist: " + missing);
         assertFalse(referenced.isEmpty(), "no template references were found to resolve");
+    }
+
+    /**
+     * Declared id must match the resource path, which is what the registry enforces.
+     *
+     * <p>{@code VdfDefinitionRegistry.parseDocuments} loads each document and rejects it with
+     * "VDF id must match resource path" when {@code definition.id()} differs from the resource
+     * location ({@code VdfDefinitionRegistry.java:281}). Nothing in the test suite checked that, so
+     * an asset whose id disagreed with its path would load in isolation and be dropped by the
+     * registry with an error entry the player never sees.
+     *
+     * <p>The expectation is derived from the file's own path under {@code assets/vdfrunrender/vdf/},
+     * because that is the id the registry will look it up by.
+     */
+    @Test
+    void everyAssetIdMatchesItsResourcePath() throws Exception {
+        List<String> mismatches = new ArrayList<>();
+        for (Path file : assetFiles()) {
+            var json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            String declared = jsonString(json, "id");
+            String expected = expectedResourceId(file);
+            if (!expected.equals(declared)) {
+                mismatches.add(file.getFileName() + " declares " + declared + " but path implies " + expected);
+            }
+        }
+        assertTrue(mismatches.isEmpty(), "asset ids do not match their resource paths: " + mismatches);
+    }
+
+    /**
+     * The id a file under {@code assets/vdfrunrender/vdf/} must declare.
+     *
+     * <p>Mirrors {@code FileToIdConverter("vdf", ".vdf.json")}: the {@code vdf/} directory is the
+     * converter's prefix and is <b>not</b> part of the id, and the suffix stripped is the full
+     * {@code .vdf.json} rather than {@code .json}. So
+     * {@code assets/vdfrunrender/vdf/audit/motion_helix.vdf.json} must declare
+     * {@code vdfrunrender:audit/motion_helix}.
+     */
+    private static String expectedResourceId(Path file) throws URISyntaxException {
+        Path root = Path.of(Objects.requireNonNull(
+                AllShippedAssetsDecodeTest.class.getResource(ASSET_ROOT)).toURI());
+        String relative = root.relativize(file).toString().replace('\\', '/');
+        String suffix = ".vdf.json";
+        String path = relative.endsWith(suffix)
+                ? relative.substring(0, relative.length() - suffix.length())
+                : relative;
+        return "vdfrunrender:" + path;
     }
 
     @Test
