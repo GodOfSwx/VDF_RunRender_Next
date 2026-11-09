@@ -182,7 +182,8 @@ class AdvancedAlgorithmsTest {
                 new Model.Path("p","LINEAR",Model.Space.LOCAL,Model.Vec3.ZERO,new Model.Vec3(0,0,4),List.of()));
         double[] force=new double[3];var bounds=new Bounds3();
         var bean=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();
-        if(!bean.isThreadAllocatedMemorySupported())return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);long thread=Thread.currentThread().threadId();
         for(int i=0;i<10000;i++){boids.evaluate(p);sph.evaluate(p);pbf.beginPrediction(p);pbf.project(p,1.0/60);flow.accelerationInto(0,0,2,force);bounds.clear();bounds.includeSphere(p.posX[0],p.posY[0],p.posZ[0],1);}
         long before=bean.getThreadAllocatedBytes(thread);

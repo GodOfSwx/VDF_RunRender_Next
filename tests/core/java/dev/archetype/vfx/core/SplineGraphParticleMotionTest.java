@@ -55,7 +55,8 @@ class SplineGraphParticleMotionTest {
         double[] x=new double[6],y=new double[6];a.sample(slot,1,x);b.sample(slot,1,y);assertArrayEquals(x,y,1e-9);assertEquals(a.spinTurns(slot,1),b.spinTurns(slot,1),1e-12);
     }
     @Test void warmedControlledRoutingAndSpinSamplingAllocateZeroBytes(){
-        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();if(!bean.isThreadAllocatedMemorySupported())return;bean.setThreadAllocatedMemoryEnabled(true);
+        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");bean.setThreadAllocatedMemoryEnabled(true);
         var f=flow(false);double[] out=new double[6];for(int k=0;k<600;k++)exercise(f,k,out);
         long thread=Thread.currentThread().threadId(),before=bean.getThreadAllocatedBytes(thread);for(int k=0;k<100;k++)exercise(f,k,out);
         assertEquals(0,bean.getThreadAllocatedBytes(thread)-before,"Controlled begin, 128 cursors and three render samples, excludes checkpoints/binding");

@@ -92,7 +92,8 @@ class SplineGraphParticleOrbitTest {
         assertThrows(IllegalArgumentException.class,()->new SplineGraphParticleFlow.Orbit(1,0,0,0,0,.2,Z,Z));
     }
     @Test void warmedPreparationRoutingAndRmfSamplingAllocateZeroBytes(){
-        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();if(!bean.isThreadAllocatedMemorySupported())return;bean.setThreadAllocatedMemoryEnabled(true);
+        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");bean.setThreadAllocatedMemoryEnabled(true);
         var f=flow(orbit(.3,360,0,.25),128,.01,true);double[] p=line(0,0,0,0,0,1),out=new double[6];
         for(int k=0;k<600;k++)exercise(f,p,out);
         long thread=Thread.currentThread().threadId(),before=bean.getThreadAllocatedBytes(thread);

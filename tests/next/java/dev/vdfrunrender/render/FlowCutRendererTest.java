@@ -142,7 +142,15 @@ class FlowCutRendererTest {
     }
     @Test void activeSortedRenderAndBoundsAllocateNoHeapAfterWarmup(){
         var bean=java.lang.management.ManagementFactory.getThreadMXBean();
-        if(!(bean instanceof com.sun.management.ThreadMXBean measured)||!measured.isThreadAllocatedMemorySupported())return;
+        // SKIPPED, not passed, when the JVM cannot report per-thread allocation. An instanceof
+        // pattern binding cannot be used here: assumeTrue does not narrow the variable's scope for
+        // the compiler, so the cast is explicit.
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+                bean instanceof com.sun.management.ThreadMXBean,
+                "Thread allocation counters are unavailable on this JVM");
+        var measured = (com.sun.management.ThreadMXBean) bean;
+        org.junit.jupiter.api.Assumptions.assumeTrue(measured.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         if(!measured.isThreadAllocatedMemoryEnabled())measured.setThreadAllocatedMemoryEnabled(true);
         var s=pulse();s.projectileAlive=true;s.mach=2;s.regime=ShockRegime.DETACHED_BOW;
         s.activePulseCount=2;s.pulseDirZ[1]=1;s.pulseBaseRadius[1]=.6f;

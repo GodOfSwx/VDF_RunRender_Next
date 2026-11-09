@@ -45,7 +45,8 @@ class SplineGraphParticleFlowTest {
         assertEquals(1,out[0],1e-12);assertEquals(.1875,out[2],1e-12);for(double v:out)assertTrue(Double.isFinite(v));
     }
     @Test void steadyStateKernelAllocatesNoHeap(){
-        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();if(!bean.isThreadAllocatedMemorySupported())return;bean.setThreadAllocatedMemoryEnabled(true);
+        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");bean.setThreadAllocatedMemoryEnabled(true);
         var f=flow(128,.01);double[] out=new double[6];
         for(int n=0;n<500;n++){f.begin(.001);for(int i=0;i<128;i++)f.retain(i,0);f.recycle();for(int i=0;i<128;i++){int s=f.advance(i,0,i,0);f.sample(s,.5,out);}}
         long thread=Thread.currentThread().threadId(),before=bean.getThreadAllocatedBytes(thread);

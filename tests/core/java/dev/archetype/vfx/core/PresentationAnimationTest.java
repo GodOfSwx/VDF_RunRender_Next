@@ -121,7 +121,8 @@ class PresentationAnimationTest {
     }
     @Test void bufferedPresentationSamplingAllocatesZeroInSteadyState() {
         var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();
-        if(!bean.isThreadAllocatedMemorySupported())return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);
         var instance=instance();var frame=new CoreEffectInstance.FrameBuffer(1);instance.snapshotInto(frame);
         var interpolator=new CoreFrameInterpolator(1);interpolator.prepare(frame,frame);var sample=new CoreFrameInterpolator.ComponentSample();

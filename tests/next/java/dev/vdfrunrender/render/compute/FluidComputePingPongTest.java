@@ -680,7 +680,8 @@ public class FluidComputePingPongTest {
         }
 
         var threadBean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        if (!threadBean.isThreadAllocatedMemorySupported()) return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(threadBean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         if (!threadBean.isThreadAllocatedMemoryEnabled()) threadBean.setThreadAllocatedMemoryEnabled(true);
 
         long threadId = Thread.currentThread().threadId();

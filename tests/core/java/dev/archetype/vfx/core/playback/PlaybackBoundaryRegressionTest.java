@@ -170,7 +170,8 @@ class PlaybackBoundaryRegressionTest {
     }
 
     @Test void warmedEmitterVelocityAndBasisRemainAllocationFree() throws Exception {
-        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();if(!bean.isThreadAllocatedMemorySupported())return;
+        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);var effect=start(document(0,2,10));var particles=playback(effect);var c=effect.definition().components().get("c");
         double[] velocity=new double[3],f={0,.96,.28},r=new double[3],u=new double[3];long thread=Thread.currentThread().threadId();
         int quiet=0;for(int batch=0;batch<20&&quiet<3;batch++) {

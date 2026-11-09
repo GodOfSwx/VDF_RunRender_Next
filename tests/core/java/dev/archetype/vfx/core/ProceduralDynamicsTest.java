@@ -109,7 +109,8 @@ class ProceduralDynamicsTest {
         }
     }
     @Test void newHotQueriesAllocateNoHeapAfterWarmup() {
-        var bean=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();if(!bean.isThreadAllocatedMemorySupported())return;
+        var bean=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);long thread=Thread.currentThread().threadId();
         var rod=new XpbdRodSolver(rod(0,.001,.01));rod.setAnchor(0,0,0);
         var surface=new SdfSurfaceFlow(new SurfaceFlowSpec("g",Model.Space.WORLD,6,1e-5,1,1e-4,0),sdf(SPHERE));

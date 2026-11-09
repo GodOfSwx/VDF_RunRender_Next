@@ -79,7 +79,8 @@ class SplineRouteControlsTest {
     }
     @Test void warmedKernelAllocatesZeroBytes() {
         var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();
-        if(!bean.isThreadAllocatedMemorySupported())return;bean.setThreadAllocatedMemoryEnabled(true);
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");bean.setThreadAllocatedMemoryEnabled(true);
         double[] r={0,0,0,2,1,0,4,0,6},p=new double[36];
         for(int n=0;n<20000;n++)SplineRouteControls.write(r,0,3,p,0,12);
         long id=Thread.currentThread().threadId(),before=bean.getThreadAllocatedBytes(id);

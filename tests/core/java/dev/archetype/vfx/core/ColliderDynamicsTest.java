@@ -277,7 +277,8 @@ class ColliderDynamicsTest {
     @Test
     void zeroHeapAllocationDuringColliderSim() {
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemorySupported()) return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);
         long thread = Thread.currentThread().threadId();
 

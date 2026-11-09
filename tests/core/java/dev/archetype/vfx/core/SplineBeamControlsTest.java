@@ -40,7 +40,8 @@ class SplineBeamControlsTest {
     }
     @Test void callerOwnedKernelAllocatesNoHeapAfterWarmup() {
         var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();
-        if(!bean.isThreadAllocatedMemorySupported())return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);double[] p=new double[12];
         for(int i=0;i<20000;i++)SplineBeamControls.write(0,0,0,3,4,5,1,i*.00001,0,p,0);
         long id=Thread.currentThread().threadId(),before=bean.getThreadAllocatedBytes(id);

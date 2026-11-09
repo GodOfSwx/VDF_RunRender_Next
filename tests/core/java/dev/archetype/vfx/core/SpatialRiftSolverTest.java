@@ -214,8 +214,13 @@ class SpatialRiftSolverTest {
         }
 
         java.lang.management.ThreadMXBean baseBean = ManagementFactory.getThreadMXBean();
-        if (!(baseBean instanceof com.sun.management.ThreadMXBean mxBean)) return;
-        if (!mxBean.isThreadAllocatedMemorySupported()) return;
+        // SKIPPED, not passed, when the JVM cannot report per-thread allocation.
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+                baseBean instanceof com.sun.management.ThreadMXBean,
+                "Thread allocation counters are unavailable on this JVM");
+        var mxBean = (com.sun.management.ThreadMXBean) baseBean;
+        org.junit.jupiter.api.Assumptions.assumeTrue(mxBean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         if (!mxBean.isThreadAllocatedMemoryEnabled()) mxBean.setThreadAllocatedMemoryEnabled(true);
 
         long id = Thread.currentThread().threadId();

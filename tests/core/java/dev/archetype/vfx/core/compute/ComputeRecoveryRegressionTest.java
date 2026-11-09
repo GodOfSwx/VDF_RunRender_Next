@@ -175,7 +175,15 @@ class ComputeRecoveryRegressionTest {
     }
     @Test void stagedDispatchAllocatesNoHeapAfterWarmup() {
         var bean=java.lang.management.ManagementFactory.getThreadMXBean();
-        if(!(bean instanceof com.sun.management.ThreadMXBean b) || !b.isThreadAllocatedMemorySupported()) return;
+        // SKIPPED, not passed, when the JVM cannot report per-thread allocation. An instanceof
+        // pattern binding cannot be used here: assumeTrue does not narrow the variable's scope for
+        // the compiler, so the cast is explicit.
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+                bean instanceof com.sun.management.ThreadMXBean,
+                "Thread allocation counters are unavailable on this JVM");
+        var b = (com.sun.management.ThreadMXBean) bean;
+        org.junit.jupiter.api.Assumptions.assumeTrue(b.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         b.setThreadAllocatedMemoryEnabled(true);
         var c=cloth(); ComputeRegistry.register(new FaultBackend(2));
         for(int i=0;i<500;i++) ComputeRegistry.stepCloth(c,.001f,1,0);

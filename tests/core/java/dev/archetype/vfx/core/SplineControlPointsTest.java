@@ -61,7 +61,8 @@ class SplineControlPointsTest {
         assertThrows(CoreException.class,()->SplineControlPoints.validate(new double[]{0,0,0,Double.NaN,0,2},0,2));
     }
     @Test void bufferedControlSamplingAllocatesZeroAfterWarmup() {
-        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();if(!bean.isThreadAllocatedMemorySupported())return;
+        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);var instance=CoreEffectInstance.start(VdfLoader.load(json()));
         var frame=new CoreEffectInstance.FrameBuffer(1);instance.snapshotInto(frame);var interp=new CoreFrameInterpolator(1);interp.prepare(frame,frame);
         var sample=new CoreFrameInterpolator.ComponentSample();

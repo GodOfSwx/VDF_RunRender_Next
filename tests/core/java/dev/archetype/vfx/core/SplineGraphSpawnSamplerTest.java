@@ -64,7 +64,8 @@ class SplineGraphSpawnSamplerTest {
         var g=geometry(2,true);var s=surface(g);assertThrows(IllegalArgumentException.class,()->s.prepareEvaluated(controls(g),g.controlPoints().size(),2,2,0,.3,2,0,0,0));
     }
     @Test void warmedEvaluatedAreaAndBirthSelectionAllocateZeroBytes(){
-        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();if(!bean.isThreadAllocatedMemorySupported())return;bean.setThreadAllocatedMemoryEnabled(true);
+        var bean=(com.sun.management.ThreadMXBean)ManagementFactory.getThreadMXBean();org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation counters are unavailable on this JVM");bean.setThreadAllocatedMemoryEnabled(true);
         var g=geometry(2,true);var s=surface(g);var selector=new SplineGraphSpawnSampler(new double[]{1});double[] p=controls(g),measure=new double[1],out=new double[3];boolean[] enabled={true};var tables=new SplineSpawnSampler[]{s};
         for(int i=0;i<700;i++)exercise(i,g,s,selector,p,measure,enabled,tables,out);
         long thread=Thread.currentThread().threadId(),before=bean.getThreadAllocatedBytes(thread);

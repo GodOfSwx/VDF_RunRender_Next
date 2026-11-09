@@ -53,7 +53,9 @@ class FluidClothCouplingContractTest {
               "materials": [{"id": "m", "color": [1,1,1,1], "blend": "OPAQUE", "lighting": "FULLBRIGHT"}],
               "components": [
                 {"id": "cloth", "role": "CORE", "geometry": "g_cloth", "material": "m",
-                 "path": "p", "drivers": [], "emission": {"burst_count": 0}},
+                 "path": "p", "drivers": [], "activation_seconds": 0.0,
+                 "emission": {"burst_count": 1, "rate_per_second": 0,
+                              "element_lifetime_seconds": 5.0}},
                 {"id": "fluid", "role": "CORE", "geometry": "g_particle", "material": "m",
                  "path": "p", "drivers": [],
                  "emission": {
@@ -86,6 +88,25 @@ class FluidClothCouplingContractTest {
             }
             """;
 
+    /**
+     * The same document with both sides of the coupling removed.
+     *
+     * <p>Derived from the coupled text rather than duplicated: two hand-maintained copies drift, and
+     * a drift here would silently weaken the comparison into "two different documents behave
+     * differently", which is not the claim being tested.
+     */
+    private static final String UNCOUPLED_DOCUMENT = COUPLED_DOCUMENT
+            .replace("\"soft_body\": {\"coupling_group\": \"water\"}", "\"soft_body\": {}")
+            // The trailing comma goes with the block: removing the coupling alone would leave
+            // `"iterations": 2,` dangling before the closing brace and the document would not parse.
+            .replace("""
+                       "iterations": 2,
+                       "coupling": {"group": "water", "radius": 0.2, "drag": 0.5,
+                                    "restitution": 0.0, "iterations": 2}
+            """, """
+                       "iterations": 2
+            """);
+
     @Test
     void couplingAuthoredOnBothSidesReachesTheDecodedSpecs() {
         Model.Definition definition = VdfLoader.load(COUPLED_DOCUMENT);
@@ -103,23 +124,76 @@ class FluidClothCouplingContractTest {
                 "both sides must agree on the group, otherwise the coupler short-circuits");
     }
 
+    /**
+     * Guards the control document itself.
+     *
+     * <p>The behavioural test compares a coupled document against an uncoupled one, so the
+     * comparison is meaningless if the "uncoupled" text still contains the coupling. A string
+     * replace that silently stops matching would turn that test into "two identical documents
+     * behave identically", which always passes. This test makes that failure mode loud.
+     */
+    @Test
+    void theUncoupledControlDocumentReallyHasNoCoupling() {
+        Model.Definition plain = VdfLoader.load(UNCOUPLED_DOCUMENT);
+        Model.Definition coupled = VdfLoader.load(COUPLED_DOCUMENT);
+        var plainCloth = ((Model.ClothGeometry) plain.geometries().get("g_cloth").spec()).cloth();
+        var coupledCloth = ((Model.ClothGeometry) coupled.geometries().get("g_cloth").spec()).cloth();
+        assertEquals("", plainCloth.softBody().couplingGroup());
+        assertEquals("water", coupledCloth.softBody().couplingGroup());
+        var plainFluid = plain.components().get("fluid").emission().particleSimulation().fluid();
+        var coupledFluid = coupled.components().get("fluid").emission().particleSimulation().fluid();
+        assertNull(plainFluid.coupling());
+        assertNotNull(coupledFluid.coupling());
+    }
     @Test
     void playbackDoesNotConsumeTheAuthoredCoupling() {
-        // Characterization of the gap. CoreParticlePlayback advances CoreFluidSimulation and
-        // CoreMeshPlayback advances V2ClothInstance on their own schedules; neither asks the
-        // other for contact. There is no coupling call site in the playback package.
-        Model.Definition definition = VdfLoader.load(COUPLED_DOCUMENT);
-        var engine = PlaybackEngine.start(definition);
+        // Characterization of the gap: the coupling is decoded and then ignored, so a document that
+        // authors a matching pair must simulate exactly like one that authors nothing. That is a
+        // real, falsifiable claim - if somebody wires the coupler in, the two runs diverge and this
+        // test fails, which is the signal to update it rather than a silent behaviour change.
+        Model.Definition coupled = VdfLoader.load(COUPLED_DOCUMENT);
+        Model.Definition plain = VdfLoader.load(UNCOUPLED_DOCUMENT);
 
-        // Advancing must succeed: the document is valid, nothing is rejected.
-        engine.advance(0.5);
-        assertEquals(0.5, engine.effectTimeSeconds(), 1e-9,
-                "a coupled document plays normally; the coupling is simply not applied");
+        var coupledEngine = PlaybackEngine.start(coupled);
+        var plainEngine = PlaybackEngine.start(plain);
+        for (int tick = 0; tick < 40; tick++) {
+            coupledEngine.advance(0.05);
+            plainEngine.advance(0.05);
+        }
 
-        // The evidence for "not applied" is structural and lives in the source: no production
-        // caller of FluidSolidCoupler or HalfEdgeFluidSurface exists. A runtime assertion here
-        // would have to observe a physics difference between coupled and uncoupled playback,
-        // which needs a scenario discriminator that does not exist yet.
-        assertTrue(true);
+        assertEquals(plainEngine.effectTimeSeconds(), coupledEngine.effectTimeSeconds(), 1e-12,
+                "both documents must advance identically");
+        double[] plainPose = clothPose(plainEngine);
+        double[] coupledPose = clothPose(coupledEngine);
+        // Without this guard the comparison is vacuous: two empty arrays are always equal, so the
+        // test would pass even if the cloth never published a vertex.
+        assertTrue(plainPose.length >= 3 * 16,
+                "the cloth must publish vertices, otherwise the pose comparison proves nothing; got "
+                        + plainPose.length + " coordinates");
+        assertArrayEquals(plainPose, coupledPose, 0.0,
+                "authored coupling must not move the cloth: no playback code reads it");
+    }
+
+    /** Flat world-space positions of every active cloth vertex, in document order. */
+    private static double[] clothPose(PlaybackEngine engine) {
+        var buffer = new MeshFrameBuffer();
+        engine.snapshotMeshInto(buffer);
+        int total = 0;
+        for (int i = 0; i < buffer.count(); i++) {
+            total += buffer.entry(i).activeVertexCount() * 3;
+        }
+        double[] pose = new double[total];
+        int at = 0;
+        for (int i = 0; i < buffer.count(); i++) {
+            var entry = buffer.entry(i);
+            int active = entry.activeVertexCount();
+            for (int v = 0; v < active; v++) {
+                int base = v * MeshFrameBuffer.FLOATS_PER_VERTEX;
+                pose[at++] = entry.getVertexFloat(base);
+                pose[at++] = entry.getVertexFloat(base + 1);
+                pose[at++] = entry.getVertexFloat(base + 2);
+            }
+        }
+        return pose;
     }
 }
