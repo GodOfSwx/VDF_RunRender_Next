@@ -94,6 +94,8 @@ Do not claim a fixed suite duration without measuring it. This workspace has a `
 
 CI does **not** run the GL-tagged tests, the benchmarks, or any client probe: those need a GPU and a prepared probe world, and a green check from them would mean nothing. Rendering, shader-pack compatibility, multiplayer parity and visual behaviour still require the local probe commands in the table above. A green CI run is evidence about compilation, unit behaviour, boundary rules and packaging — not about what the player sees.
 
+**`:runtime:testGl` is not part of `:runtime:check`.** The check task depends only on `test`, so the GL-tagged correctness tests run only when someone asks for them explicitly — via `dev.ps1 testgl` or `:runtime:testGl`. A real failure sat there undetected: `TexturedSolidGlTest` expected 976 vertices for an arc the renderer builds with 128. Green `:runtime:check` therefore says nothing about GL correctness. Run `:runtime:testGl` on the target GPU before claiming render behaviour is verified.
+
 ## Reporting
 
 The one thing a report must not hide is what was not checked. There is no required format and no enforcement; a short note is enough.
