@@ -375,7 +375,7 @@ lượt cuối. QA đọc độc lập không còn lỗi chặn trong phạm vi 
 - [x] R5: shell đúng TORUS/DOME, seam/cap/plane, hướng mặt, kích thước động và budget theo topology authored.
 - [x] R6: test tích hợp, verifier và QA đọc độc lập đạt cho phạm vi logic. Probe dùng cùng instance và report AUTO/detail/admission/count. **Client probe đã chạy (2026-10-24): 5/5 case PASS — PYRAMID 20, CONE 96 (12 facets), ANNULUS 128 (32 segments), ARC_BLADE 576, RING_SHELL 768 vertices; submitted == expected == reserved exact từng case; visible pixels 16.894–57.268; 5 captures 768×512 verified; verifier 10/10 OK (kể cả python -O và negative self-certify).**
 - [x] Material textured/UV: phạm vi riêng theo §4.4; không claim đã hỗ trợ mesh textured.
-- [x] Project gate: **ĐÃ CHẠY fresh --rerun-tasks (2026-10-24): exit 0, 18/18 tasks executed — Core 1.487 test / Runtime 730 test, 0 failure/error; Runtime JAR dựng lại. Log: .tmp/repair-baseline/gate-basicgeom-final-fresh.log.**
+- [x] Project gate: **ĐÃ CHẠY fresh --rerun-tasks (2026-10-24): exit 0, 18/18 tasks executed — Core 1.487 test / Runtime 730 test, 0 failure/error; Runtime JAR dựng lại. Log gốc `.tmp/repair-baseline/gate-basicgeom-final-fresh.log` nằm dưới `.tmp/` (đã gitignore) và **không còn tồn tại trong cây hiện tại** — con số trên không tái lập được từ file; muốn trạng thái hiện hành phải chạy lại `dev.ps1 test`.**
 - [x] Visual client: probe BasicGeometryRenderProbe PASS toàn bộ (xem R6); allocation khi cache đầy CHƯA đo — không claim 0 allocation (kế hoạch §7 đã ghi giới hạn này).
 
 ## 10. Kết luận kích thước động và allocation (bổ sung sau verification)

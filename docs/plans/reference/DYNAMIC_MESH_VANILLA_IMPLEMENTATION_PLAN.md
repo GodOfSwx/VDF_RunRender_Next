@@ -145,7 +145,7 @@ Checkpoint chứa state vật lý cần tiếp tục chính xác: node/velocity 
 
 Phân biệt ba đường: checkpoint in-process phục hồi state Core; checkpoint JSON là API lưu/đọc state bền; multiplayer hiện gửi spawn/timeline qua Start/Control rồi client replay. `ClientVfxNetwork` tick instance theo 0,05 s, `VfxPayloads` không truyền solver state/JSON. Đợt này giữ nguyên protocol và dùng replay đầu vào xác định; không thêm gói mesh state hoặc đẩy solver lên server để làm late join.
 
-`CoreCheckpointCodec` hiện ghi schemaVersion 9. Bổ sung mesh cho cả checkpoint in-process lẫn JSON công khai, sửa codec/restore/validation cùng nhau và tăng schema khi cần; định nghĩa đường đọc checkpoint cũ không có mesh và lỗi rõ khi dữ liệu mesh bắt buộc bị thiếu. Anti phải truy đúng các đường scrub/replay đang dùng trước khi ghép hook; không coi JSON checkpoint là payload network. Nếu phát hiện yêu cầu mới buộc đổi wire protocol hoặc cần lịch sử attachment/world collision, tách phần đó khỏi capability đợt này và báo bằng chứng, không mở rộng protocol âm thầm.
+`CoreCheckpointCodec` hiện ghi `schemaVersion` 10 (có `executionRevision`; restore từ chối schema <10). Bổ sung mesh cho cả checkpoint in-process lẫn JSON công khai, sửa codec/restore/validation cùng nhau và tăng schema khi cần; định nghĩa đường đọc checkpoint cũ không có mesh và lỗi rõ khi dữ liệu mesh bắt buộc bị thiếu. Anti phải truy đúng các đường scrub/replay đang dùng trước khi ghép hook; không coi JSON checkpoint là payload network. Nếu phát hiện yêu cầu mới buộc đổi wire protocol hoặc cần lịch sử attachment/world collision, tách phần đó khỏi capability đợt này và báo bằng chứng, không mở rộng protocol âm thầm.
 
 ## 5. Công việc theo thứ tự và file sở hữu
 
@@ -240,8 +240,8 @@ Các con số dưới là ngân sách đề xuất để Anti đo và báo đạ
 
 | Workload | Cấu hình khởi đầu | Mục đích |
 |---|---|---|
-| Đơn lẻ | 1 vải 17×17; 1 roi 33 node, radial 6, đo riêng | Phân biệt solve/build/submit và phát hiện lỗi chất lượng |
-| Chuẩn hỗn hợp | 10 vải 17×17 + 20 roi 33 node, radial 6, một segment render/segment vật lý | Khoảng 12.800 triangle, 38.400 corner trước cap/subdivision; xác nhận count thực bằng renderer |
+| Đơn lẻ | 1 vải 17×17; 1 roi 24 node, radial 8, đo riêng | Phân biệt solve/build/submit và phát hiện lỗi chất lượng |
+| Chuẩn hỗn hợp | 10 vải 17×17 + 20 roi 24 node, radial 8, một segment render/segment vật lý | Khoảng 12.480 triangle, 37.440 corner trước cap/subdivision; xác nhận count thực bằng renderer |
 | Stress | Gấp 4 workload chuẩn bằng nhiều effect, trong giới hạn admission từng effect | Kiểm tra budget/cull/LOD/bộ nhớ và cleanup; không cam kết full-detail giữ FPS |
 | Contact | Một scene vải self-contact/collider có contact thật, settings ghi rõ | Không đánh đồng free-fall benchmark với chi phí collision |
 
@@ -282,7 +282,7 @@ Sau khi Anti tạo launcher mới:
 python tools/run-dynamic-mesh-probe.py
 ```
 
-Launcher đã có trong cây source hiện tại. Khi thực thi kế hoạch, phải chạy launcher, kiểm tra log/report và ảnh mới, không chỉ ghi lệnh vào báo cáo. Allocation probe mesh mới phải chạy với cấu hình không bị JaCoCo làm sai số; `:core:allocationTest` hiện chỉ kiểm regression particle nên không tự chứng minh mesh zero-alloc.
+Launcher đã có trong cây source hiện tại. Khi thực thi kế hoạch, phải chạy launcher, kiểm tra log/report và ảnh mới, không chỉ ghi lệnh vào báo cáo. Allocation probe mesh mới phải chạy với cấu hình không bị JaCoCo làm sai số; `:core:allocationTest` đăng ký ba method exact-zero — particle, **cloth** (`ClothDynamicsTest.zeroHeapAllocationDuringClothSimulation`) và batch expression — nên nó đã bao phủ cloth nhưng **không** bao phủ đường mesh publish/submit của Runtime; phần đó vẫn cần probe riêng.
 
 Bàn giao cuối cần:
 

@@ -4,14 +4,19 @@ Documentation navigation: [README.md](README.md). Current debt work follows
 [C0–C9](ARCHITECTURE_DEBT_CLOSURE_PLAN.md); authoring guides and earlier plans
 are grouped under `docs/`. Source ownership below is unchanged by that layout.
 
-Compact navigation inventory, inspected 2026-10-23. Start with [DNA.md](DNA.md).
-Use [FLOWS.md](FLOWS.md) for behavior, [AERODYNAMICS.md](docs/guides/AERODYNAMICS.md) for aerodynamic simulation and ground reaction authoring, [FLUID_TRAITS.md](docs/guides/FLUID_TRAITS.md) for liquid trait authoring, and [FORCE_FIELDS.md](docs/guides/FORCE_FIELDS.md) for attraction/repulsion and trajectory controls. All paths are relative to this root.
+Compact navigation inventory, initially inspected 2026-10-23; refreshes
+2026-11-04 at HEAD `b01b60277d91250d5937aba1bf671274672be111` and 2026-11-09
+(file inventory and module table only), both on `main` with pre-existing
+dirty/untracked source. Start with [agent memory](docs/agent-memory/INDEX.md),
+then select the task row here. [DNA.md](DNA.md) provides optional broader context.
+Use [FLOWS.md](FLOWS.md) for behavior, [AERODYNAMICS.md](docs/guides/AERODYNAMICS.md) for aerodynamic simulation and ground reaction authoring, [FLUID_TRAITS.md](docs/guides/FLUID_TRAITS.md) for liquid trait authoring, [FORCE_FIELDS.md](docs/guides/FORCE_FIELDS.md) for attraction/repulsion and trajectory controls, and [VDF_SCHEMA.md](docs/guides/VDF_SCHEMA.md) for the valid fields of each decoder. All paths are relative to this root.
 This is a curated source map plus a complete production Java filename inventory,
 not an AST-generated call graph or an Aider/GitNexus export.
 
 ## How to use with DeepSeek
 
-1. Initial context: `DNA.md`; add this map if the task needs file discovery.
+1. Read `AGENTS.md` and the task route in `docs/agent-memory/INDEX.md`, then
+   select the relevant row here. Read `DNA.md` when broader context is needed.
 2. Read only the relevant flow section, then fetch the owning source, callers and
    focused tests. Full method bodies belong in task context, not the initial map.
 3. An agent with repo access can open the paths itself. In a chat without file
@@ -26,6 +31,27 @@ not an AST-generated call graph or an Aider/GitNexus export.
 Line numbers are discovery hints from this snapshot and may drift. Links point to
 source files; named symbols remain the lookup key. These rows select gateways,
 not every method or a complete public API listing.
+
+### Current source roots and dependency direction — RR-MAP-BUILD
+
+Status: **xác minh từ code/config**, rà lại 2026-11-09, snapshot as above. Recheck
+on source-set, dependency, packaging or task changes. Evidence:
+[settings.gradle](settings.gradle), [Core build](core/build.gradle),
+[Gameplay build](gameplay/build.gradle), [Runtime build](runtime/build.gradle).
+
+| Gradle project / root | Responsibility and dependency |
+|---|---|
+| `:core` / `src/core/java` | Platform-neutral definitions, math, playback and compute contracts; production Gson dependency; Java 21. `verifyCoreBoundary` inspects production references and runtime dependency contents. |
+| `:gameplay` / `src/gameplay/java`, `tests/gameplay/java` | Pure Java 21 skill rules (cooldown, ordering, projectile flight, targets, damage math). No `:core`/`:runtime`/Minecraft dependency, enforced by `:gameplay:verifyGameplayBoundary` (part of `:gameplay:check`). |
+| `:runtime` / `src/next/java`, `src/next/resources` | NeoForge/Minecraft adapters, client UI/rendering, server VFX scheduling and the server-side gameplay adapters under `dev/vdfrunrender/gameplay/runtime`. `compileOnly project(':core')` and `compileOnly project(':gameplay')`; non-transitive `coreBundle`/`gameplayBundle` -> one `unpackCore` `Sync` embeds both packages into main output/JAR. |
+| `tests/core/java`, `tests/core/resources` | Core JUnit, fixture working directory `tests/fixtures/core`; test classpath also includes Core benchmark output. |
+| `tests/gameplay/java` | Gameplay-rule JUnit with no Minecraft classpath. |
+| `tests/next/java`, `tests/next/resources` | Runtime logic/GL tests with main runtime classpath and probe output. `compileTestJava` depends on `compileProbeJava`. |
+| `tests/client/java`, `tests/client/resources` | Runtime `probe` source set; optional Gradle flags attach it to the development mod. Compiling it does not launch a client. |
+| `benchmarks/core/java` / `benchmarks/next/java` and `benchmarks/next/resources` | Separate benchmark source sets/tasks; benchmark execution is explicit. |
+
+Declared dependency graph only: resolved Gradle dependencies, JAR contents and
+boundary task were not executed in this survey. See [verification map](docs/agent-memory/VERIFICATION_MAP.md).
 
 | Gateway | Symbol / ownership | Line hint |
 |---|---|---:|
@@ -73,6 +99,25 @@ not every method or a complete public API listing.
 
 ## Task -> first source -> focused verification
 
+### Added gateways — RR-MAP-DELTA
+
+Status: **xác minh từ code**, snapshot/date as above; recheck on caller,
+admission, resource-binding, capture or render-dispatch changes. The stable
+contracts and unknowns live in [agent memory](docs/agent-memory/INDEX.md).
+
+| Change / owner | First symbols and dependencies | Focused test source |
+|---|---|---|
+| Raw diagnostic / Core playback | [PlaybackCheckpoint.writeRawState](src/core/java/dev/archetype/vfx/core/playback/PlaybackCheckpoint.java) -> [RawStateWriter](src/core/java/dev/archetype/vfx/core/playback/RawStateWriter.java); [DeterminismBundleMain](tests/core/java/dev/archetype/vfx/core/DeterminismBundleMain.java), [bundle tool](tools/determinism_bundle.py). Distinct from durable checkpoint codec. | [RawStateWriterTest](tests/core/java/dev/archetype/vfx/core/playback/RawStateWriterTest.java), [DeterminismBundleTest](tests/core/java/dev/archetype/vfx/core/DeterminismBundleTest.java) |
+| Authored GPU_PARTICLE / Core and Runtime | [CoreGpuParticlePlayback](src/core/java/dev/archetype/vfx/core/playback/CoreGpuParticlePlayback.java) -> [GpuParticleSimulator.stepParticle](src/core/java/dev/archetype/vfx/core/GpuParticleSimulator.java); [VdfInstance](src/next/java/dev/vdfrunrender/runtime/VdfInstance.java) buffers -> [GpuParticleRenderer](src/next/java/dev/vdfrunrender/render/GpuParticleRenderer.java). Do not infer GL force-backend use from naming. | [CoreGpuParticlePlaybackTest](tests/core/java/dev/archetype/vfx/core/playback/CoreGpuParticlePlaybackTest.java), [GpuParticleIntegrationRegressionTest](tests/next/java/dev/vdfrunrender/render/GpuParticleIntegrationRegressionTest.java) |
+| Custom OBJ / resource and render | [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) prepare/preflight -> apply/[CustomMeshBaker](src/next/java/dev/vdfrunrender/runtime/CustomMeshBaker.java) -> candidate binding -> [CustomMeshRenderer](src/next/java/dev/vdfrunrender/render/CustomMeshRenderer.java). | [CustomMeshProductionFlowTest](tests/next/java/dev/vdfrunrender/runtime/CustomMeshProductionFlowTest.java), [CustomMeshBackendDispatchTest](tests/next/java/dev/vdfrunrender/render/CustomMeshBackendDispatchTest.java) |
+| Procedural SDF/metaball / Core mesh and resource cache | [StaticSdfMeshAdapter](src/core/java/dev/archetype/vfx/core/StaticSdfMeshAdapter.java), [ConformingTetrahedronMesher](src/core/java/dev/archetype/vfx/core/ConformingTetrahedronMesher.java) -> registry `buildProceduralMeshes`/[ProceduralMeshCache](src/next/java/dev/vdfrunrender/runtime/ProceduralMeshCache.java) -> [ProceduralMeshRenderer](src/next/java/dev/vdfrunrender/render/ProceduralMeshRenderer.java). | [StaticSdfMeshAdapterTest](tests/core/java/dev/archetype/vfx/core/StaticSdfMeshAdapterTest.java), [ProceduralMeshIntegrationTest](tests/next/java/dev/vdfrunrender/runtime/ProceduralMeshIntegrationTest.java) |
+| Distortion / opt-in render | registry `launchCapabilities` + [DistortionRenderPipeline](src/next/java/dev/vdfrunrender/render/DistortionRenderPipeline.java), [DistortionGlState](src/next/java/dev/vdfrunrender/render/DistortionGlState.java), bounds/quality/backend dispatch; `-PdistortionPreview` and `-PdistortionProbe` have different launch roles. | [DistortionPreviewTest](tests/next/java/dev/vdfrunrender/runtime/DistortionPreviewTest.java), [DistortionProductionPassTest](tests/next/java/dev/vdfrunrender/render/distortion/DistortionProductionPassTest.java) |
+| Textured solids and spline / evaluated geometry to UV output | [BasicGeometryRenderer](src/next/java/dev/vdfrunrender/render/BasicGeometryRenderer.java), `Textured{Cube,Pyramid,Cone,DirectionalHull}Mesh`, [SplineMeshRenderer](src/next/java/dev/vdfrunrender/render/SplineMeshRenderer.java); preserve evaluated dimensions, plane, UVs, bounds and reservation together. | [TexturedSolidGlTest](tests/next/java/dev/vdfrunrender/render/TexturedSolidGlTest.java), [SplineTextureRendererTest](tests/next/java/dev/vdfrunrender/render/SplineTextureRendererTest.java), per-shape texture pipeline tests |
+
+For full change-impact/gate selection use
+[VERIFICATION_MAP.md](docs/agent-memory/VERIFICATION_MAP.md), including the
+map-to-source exercises. These links do not imply tests passed.
+
 Test links identify existing coverage to inspect, not a current pass result.
 Static source and test names do not certify behavior; inspect each test body and
 run fresh checks for the claim. For Java/runtime changes run the project gate
@@ -109,45 +154,47 @@ before using them to support a solver/round-trip claim.
 
 ## Complete production Java filename inventory
 
-Core: 222 Java files. Runtime: 98. Total: 320. Each block lists filenames directly inside its linked directory; append a name to that directory to resolve its path.
-This is the complete inventory of Java files under the two production src/main/java trees, including package descriptors; generated build/bin copies are excluded.
+Inventory is refreshed from `rg --files src/core/java src/next/java src/gameplay/java -g '*.java'`
+on 2026-11-09: **Core 236, Runtime 160, Gameplay 38, total 434 Java files**,
+including untracked source and package descriptors. Counts below
+are file discovery, not a claim that every file was read. Generated/cache/game
+trees are outside these source roots.
 
-### [src/core/java/dev/archetype/vfx/core/](src/core/java/dev/archetype/vfx/core/) — 116 files
+### [src/core/java/dev/archetype/vfx/core/](src/core/java/dev/archetype/vfx/core/) — 125 files
 
 Neutral model/math/solvers and compatibility gateways: expressions, curves/splines/SDF, particles, cloth/rod/fluid, collision, reusable frames, CLI and IR.
 
 ```text
 AerodynamicShockwaveSolver.java  AffineFieldFrame.java  AirTunnelSpec.java  AnalyticalCollider.java
-BatchExpressionEvaluator.java  BoidsSolver.java  BoidsSpec.java  Bounds3.java
-BranchingSplineField.java  BufferCheckpoint.java  CheckpointArchive.java  ClothMeshBuffer.java
-ClothSelfCollision.java  ClothSpec.java  ClothTopology.java  CompactWakeField.java
-ContactGeometry.java  CoreCli.java  CoreCompiler.java  CoreEffectInstance.java  CoreException.java
-CoreFrameInterpolator.java  CorePlaybackTimeline.java  CosseratRodSolver.java  CosseratSpec.java
-DihedralConstraint.java  DistortionKinematics.java  DistortionSolverSpec.java
-DivergenceFreeTurbulence.java  DynamicBoundsEvaluator.java  ExpressionCompiler.java
-ExpressionEvaluator.java  FluidCouplingSpec.java  FluidCouplingSurface.java
-FluidImpactSplashSpec.java  FluidSolidCoupler.java  FluidSurfaceMesh.java  FluidSurfaceSpec.java
-ForceFieldSampler.java  GameplayFlowSpec.java  GameplayInputSpec.java  GeometryDeformationStack.java
-GeometrySurfaceFrameSampler.java  GeometrySurfaceSpawnSampler.java  GpuParticleBuffer.java
-GpuParticleSimulator.java  GroundCompressionSpec.java  MaxMinBudgetAllocator.java
-MeshFrameBuffer.java  Model.java  OrientationMath.java  ParameterLayout.java
-ParameterMutability.java  ParameterSlot.java  ParticleCurlNoise.java  ParticleDynamicsBackend.java
-ParticleFrameData.java  ParticleFrameIndex.java  ParticleKinematicsBackend.java
-ParticleMotionSampler.java  ParticleRenderBuffer.java  PositionBasedFluidSolver.java
-PresentationChannels.java  PresentationValues.java  ProceduralDistortionMesh.java
-ProceduralMath.java  QuaternionRodMath.java  QuickGameplayContract.java  RibbonPointBuffer.java
-RodSpec.java  RotationMinimizingFrames.java  ScalarExpression.java  ScalarProgram.java
+BatchExpressionEvaluator.java  BoidsSolver.java  BoidsSpec.java  Bounds3.java  BranchingSplineField.java
+BufferCheckpoint.java  CheckpointArchive.java  ClothMeshBuffer.java  ClothSelfCollision.java  ClothSpec.java
+ClothTopology.java  CompactWakeField.java  ConformingTetrahedronMesher.java  ContactGeometry.java
+CoreCli.java  CoreCompiler.java  CoreEffectInstance.java  CoreException.java  CoreFrameInterpolator.java
+CorePlaybackTimeline.java  CosseratRodSolver.java  CosseratSpec.java  DihedralConstraint.java
+DistortionKinematics.java  DistortionRingProcedural.java  DistortionSolverSpec.java
+DivergenceFreeTurbulence.java  DynamicBoundsEvaluator.java  ElectricArcGenerator.java  ExpressionCompiler.java
+ExpressionEvaluator.java  FluidCouplingSpec.java  FluidCouplingSurface.java  FluidImpactSplashSpec.java
+FluidSolidCoupler.java  FluidSurfaceMesh.java  FluidSurfaceSpec.java  ForceFieldSampler.java
+GameplayFlowSpec.java  GameplayInputSpec.java  GeometryDeformationStack.java  GeometrySurfaceFrameSampler.java
+GeometrySurfaceSpawnSampler.java  GpuParticleBuffer.java  GpuParticleSimulator.java
+GroundCompressionSpec.java  MaxMinBudgetAllocator.java  MeshFrameBuffer.java  Model.java  OrientationMath.java
+ParameterLayout.java  ParameterMutability.java  ParameterSlot.java  ParticleCurlNoise.java
+ParticleDynamicsBackend.java  ParticleFieldSampler.java  ParticleFrameData.java  ParticleFrameIndex.java
+ParticleKinematicsBackend.java  ParticleMotionSampler.java  ParticleRenderBuffer.java
+PositionBasedFluidSolver.java  PresentationChannels.java  PresentationValues.java
+ProceduralDistortionMesh.java  ProceduralMath.java  QuaternionRodMath.java  QuickGameplayContract.java
+RibbonPointBuffer.java  RodSpec.java  RotationMinimizingFrames.java  ScalarExpression.java  ScalarProgram.java
 SdfSampler.java  SdfSurfaceFlow.java  SmokeMaterial.java  SoftBodySpec.java  SoftCollisionScene.java
-SpatialHashGrid.java  SpatialRiftSolver.java  SphFluidSolver.java  SphFluidSpec.java
-SplineBeamControls.java  SplineBranch.java  SplineControlPoints.java  SplineControlValues.java
-SplineCurve.java  SplineFlowSpec.java  SplineFrameBuffer.java  SplineGraphOrbitFrames.java
-SplineGraphParticleFlow.java  SplineGraphSpawnSampler.java  SplineGraphTopology.java
-SplineMeshSection.java  SplineMeshTemplate.java  SplineRouteControls.java  SplineSampling.java
-SplineSectionMorphPlan.java  SplineSectionSampling.java  SplineShaderWave.java
-SplineSpawnSampler.java  SplineTubeField.java  SplineWaveSurfaceMetric.java  StiffnessTensor.java
-SubEmitterParameters.java  SurfaceFlowSpec.java  ToroidalVortexField.java  ToroidalVortexSpec.java
-TriangleBvh.java  TriangleSurfaceSampler.java  VdfCurveMigration.java  VdfLoader.java
-VectorExpression.java  VectorProgram.java  XpbdClothSolver.java  XpbdRodSolver.java
+SpatialHashGrid.java  SpatialRiftSolver.java  SphFluidSolver.java  SphFluidSpec.java  SplineBeamControls.java
+SplineBranch.java  SplineControlPoints.java  SplineControlValues.java  SplineCurve.java  SplineFlowSpec.java
+SplineFrameBuffer.java  SplineGraphOrbitFrames.java  SplineGraphParticleFlow.java
+SplineGraphSpawnSampler.java  SplineGraphTopology.java  SplineMeshSection.java  SplineMeshTemplate.java
+SplineMeshTemplateBuilder.java  SplineRouteControls.java  SplineSampling.java  SplineSectionMorphPlan.java
+SplineSectionSampling.java  SplineShaderWave.java  SplineSpawnSampler.java  SplineTubeField.java
+SplineWaveSurfaceMetric.java  StaticSdfMeshAdapter.java  StiffnessTensor.java  SubEmitterParameters.java
+SurfaceFlowSpec.java  ToroidalVortexField.java  ToroidalVortexSpec.java  TriangleBvh.java
+TriangleSurfaceSampler.java  VdfCurveMigration.java  VdfLoader.java  VectorExpression.java  VectorProgram.java
+VolumeDensity.java  VolumeOptics.java  VolumeSupport.java  XpbdClothSolver.java  XpbdRodSolver.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/authoring/](src/core/java/dev/archetype/vfx/core/authoring/) — 11 files
@@ -155,10 +202,9 @@ VectorExpression.java  VectorProgram.java  XpbdClothSolver.java  XpbdRodSolver.j
 Pre-playback lowering of gameplay/Quick/recipe/pattern/control/random/waypoint input; no live simulation owner.
 
 ```text
-AuthoringPipeline.java  GameplayFlowControls.java  GameplayVdfAuthoring.java  package-info.java
-QuickVdfAuthoring.java  QuickVdfPatternAuthoring.java  QuickVdfQualityAuthoring.java
-QuickVdfRecipeAuthoring.java  RandomPathAuthoring.java  SharedControlAuthoring.java
-WaypointPathAuthoring.java
+AuthoringPipeline.java  GameplayFlowControls.java  GameplayVdfAuthoring.java  QuickVdfAuthoring.java
+QuickVdfPatternAuthoring.java  QuickVdfQualityAuthoring.java  QuickVdfRecipeAuthoring.java
+RandomPathAuthoring.java  SharedControlAuthoring.java  WaypointPathAuthoring.java  package-info.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/compute/](src/core/java/dev/archetype/vfx/core/compute/) — 8 files
@@ -180,11 +226,11 @@ Typed definition decoding, parameter resolution/rebinding, authoring preparation
 updates, bounded variants and checkpoint continuation.
 
 ```text
-DefinitionLoader.java  ForceFieldDecoder.java  InstanceLayoutContract.java  package-info.java  ParticleGeometryParser.java
-VdfAuthoringPreparation.java  VdfComponentDecoder.java  VdfCompositionDecoder.java
-VdfCurveDecoder.java  VdfDefinitionDecoder.java  VdfGeometryDecoder.java  VdfMaterialDecoder.java
-VdfParameterBinding.java  VdfParameterResolver.java  VdfPathDecoder.java
-VdfPresentationDecoder.java  VdfSdfDecoder.java
+DefinitionLoader.java  ForceFieldDecoder.java  InstanceLayoutContract.java  ParticleGeometryParser.java
+VdfAuthoringPreparation.java  VdfComponentDecoder.java  VdfCompositionDecoder.java  VdfCurveDecoder.java
+VdfDefinitionDecoder.java  VdfGeometryDecoder.java  VdfMaterialDecoder.java  VdfParameterBinding.java
+VdfParameterResolver.java  VdfPathDecoder.java  VdfPresentationDecoder.java  VdfSdfDecoder.java
+package-info.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/expression/](src/core/java/dev/archetype/vfx/core/expression/) — 3 files
@@ -197,12 +243,12 @@ scalar fallbacks (SMOOTHSTEP/POW/MOD/PROCEDURAL), including offset/tail/branch b
 ExpressionBatches.java  ExpressionCompilation.java  ExpressionMachine.java
 ```
 
-### [src/core/java/dev/archetype/vfx/core/geometry/](src/core/java/dev/archetype/vfx/core/geometry/) — 1 files
+### [src/core/java/dev/archetype/vfx/core/geometry/](src/core/java/dev/archetype/vfx/core/geometry/) — 2 files
 
 SDF typed-model support.
 
 ```text
-SdfModelSupport.java
+ResourceIdentifiers.java  SdfModelSupport.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/math/](src/core/java/dev/archetype/vfx/core/math/) — 1 files
@@ -213,19 +259,18 @@ Curve sampling helpers.
 CurveSampling.java
 ```
 
-### [src/core/java/dev/archetype/vfx/core/playback/](src/core/java/dev/archetype/vfx/core/playback/) — 25 files
+### [src/core/java/dev/archetype/vfx/core/playback/](src/core/java/dev/archetype/vfx/core/playback/) — 29 files
 
 Single authoritative playback graph: clocks, phases, parameters, emission, particle/fluid state, events, presentation and checkpoint restore/codec. `CoreMeshPlayback` gates mesh components on current-phase membership and converts authored tear ratios to the V2 relative-strain form exactly once at this boundary.
 
 ```text
-CoreCheckpointCodec.java  CoreCheckpointRestore.java  CoreComponentTiming.java
-CoreEmissionPlayback.java  CoreFluidSimulation.java  CoreMeshPlayback.java  CoreParameterState.java
-CoreParameterUpdates.java  CoreParticleEvents.java  CoreParticleLifecycle.java
-CoreParticleMotion.java  CoreParticlePlayback.java  CoreParticlePool.java
-CoreParticleSlotIndex.java  CoreParticleStore.java  CoreParticleTrails.java  CorePhaseMachine.java
-CorePlaybackContext.java  CorePlaybackMath.java  CorePresentationEvaluator.java
-FluidImpactSplash.java  package-info.java  ParticleEventQueue.java  PlaybackCheckpoint.java
-PlaybackEngine.java
+CoreCheckpointCodec.java  CoreCheckpointRestore.java  CoreComponentTiming.java  CoreEmissionPlayback.java
+CoreFluidSimulation.java  CoreGpuParticlePlayback.java  CoreMeshPlayback.java  CoreParameterState.java
+CoreParameterUpdates.java  CoreParticleEvents.java  CoreParticleLifecycle.java  CoreParticleMotion.java
+CoreParticlePlayback.java  CoreParticlePool.java  CoreParticleSlotIndex.java  CoreParticleStore.java
+CoreParticleTrails.java  CorePhaseMachine.java  CorePlaybackContext.java  CorePlaybackMath.java
+CorePresentationEvaluator.java  ElectricArcBuffer.java  FluidImpactSplash.java  ParticleEventQueue.java
+ParticleFieldBuffer.java  PlaybackCheckpoint.java  PlaybackEngine.java  RawStateWriter.java  package-info.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/v2/](src/core/java/dev/archetype/vfx/core/v2/) — 4 files
@@ -256,8 +301,8 @@ V2 continuous capsule queries/workspaces, projected bounds and cutters.
 
 ```text
 BallisticPunctureCutter.java  CandidateDirection.java  ContinuousCapsuleQuery.java
-ContinuousCapsuleResult.java  ContinuousCapsuleWorkspace.java  ProjectedCapsuleBound.java
-QueryStatus.java  SegmentTriangleDistance.java  SweptBladeCutter.java  V2ContinuousCollider.java
+ContinuousCapsuleResult.java  ContinuousCapsuleWorkspace.java  ProjectedCapsuleBound.java  QueryStatus.java
+SegmentTriangleDistance.java  SweptBladeCutter.java  V2ContinuousCollider.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/v2/fracture/](src/core/java/dev/archetype/vfx/core/v2/fracture/) — 1 files
@@ -274,8 +319,7 @@ V2 dynamic XPBD cloth/self-collision, branching rods, collision workspace and fl
 
 ```text
 BranchingCosseratRod.java  BranchingRodMaterialFrames.java  CoupledCollisionWorkspace.java
-DynamicClothSelfCollision.java  DynamicXpbdCloth.java  HalfEdgeFluidSurface.java
-V2SoftBodyCoupler.java
+DynamicClothSelfCollision.java  DynamicXpbdCloth.java  HalfEdgeFluidSurface.java  V2SoftBodyCoupler.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/v2/render/](src/core/java/dev/archetype/vfx/core/v2/render/) — 3 files
@@ -307,10 +351,10 @@ JsonValidation.java
 Neutral trajectory history/polyline, aerodynamic snapshots/mailbox/style, wake spawning, quadric/air/ground math.
 
 ```text
-AerodynamicMailbox.java  AerodynamicSnapshot.java  AerodynamicStylePreset.java
-AirTunnelProfile.java  BoundComponentGeometry.java  GroundCompressionMath.java
-LegacyAerodynamicsAdapter.java  QuadricDomeMeshBuffer.java  QuadricProfileMath.java
-ShockRegime.java  TrajectoryHistory.java  TrajectoryPolyline.java  WakeSpawnCoordinator.java
+AerodynamicMailbox.java  AerodynamicSnapshot.java  AerodynamicStylePreset.java  AirTunnelProfile.java
+BoundComponentGeometry.java  GroundCompressionMath.java  LegacyAerodynamicsAdapter.java
+QuadricDomeMeshBuffer.java  QuadricProfileMath.java  ShockRegime.java  TrajectoryHistory.java
+TrajectoryPolyline.java  WakeSpawnCoordinator.java
 ```
 
 ### [src/next/java/dev/vdfrunrender/](src/next/java/dev/vdfrunrender/) — 1 files
@@ -331,16 +375,18 @@ EffectHandle.java  EffectRequest.java  FlightMotion.java  MovingEffectRequest.ja
 ParticleAttachmentMode.java  ProjectileRequest.java  ServerVfxPlayback.java  VfxPlayback.java
 ```
 
-### [src/next/java/dev/vdfrunrender/client/](src/next/java/dev/vdfrunrender/client/) — 15 files
+### [src/next/java/dev/vdfrunrender/client/](src/next/java/dev/vdfrunrender/client/) — 28 files
 
-Physical-client event wiring, browser, commands, pose/attachment/collision sampling, controls/gizmos/markers and GUI batching.
+Physical-client event wiring, browser, commands, pose/attachment/collision sampling, controls/gizmos/markers, the five-slot skill hub with its radial selector, per-skill charge HUDs and GUI batching.
 
 ```text
-ClientVfxNetwork.java  EntityAttachmentTarget.java  MinecraftParticleCollisions.java
-PlayerHandPose.java  VdfCommand.java  VdfEffectBrowserScreen.java  VdfGuiSpriteBatch.java
-VdfPanelSurface.java  VdfPlaybackBrowserController.java  VdfPlaybackGizmoProjection.java
-VdfPlaybackInteraction.java  VdfPlaybackMarkerOverlay.java  VdfPlaybackPanelLayout.java
-VdfPlaybackPlacement.java  VdfRunRenderClient.java
+ChargedOrbClientInput.java  ChargedOrbHudOverlay.java  ChargedOrbHudState.java  ClientVfxNetwork.java
+EntityAttachmentTarget.java  GravityOrbClientInput.java  GravityOrbHudOverlay.java  LaserClientInput.java
+MinecraftParticleCollisions.java  PlayerHandPose.java  ProjectileClientInput.java  SkillActivationInput.java
+SkillHubHud.java  SkillRadialInput.java  SkillRadialMenu.java  SkillSlotState.java  SweepClientInput.java
+VdfCommand.java  VdfEffectBrowserScreen.java  VdfGuiSpriteBatch.java  VdfPanelSurface.java
+VdfPlaybackBrowserController.java  VdfPlaybackGizmoProjection.java  VdfPlaybackInteraction.java
+VdfPlaybackMarkerOverlay.java  VdfPlaybackPanelLayout.java  VdfPlaybackPlacement.java  VdfRunRenderClient.java
 ```
 
 ### [src/next/java/dev/vdfrunrender/diagnostics/](src/next/java/dev/vdfrunrender/diagnostics/) — 1 files
@@ -351,30 +397,35 @@ Bounded CPU/frame/compute telemetry; diagnostic snapshots allocate on demand.
 VfxProfiler.java
 ```
 
-### [src/next/java/dev/vdfrunrender/network/](src/next/java/dev/vdfrunrender/network/) — 9 files
+### [src/next/java/dev/vdfrunrender/network/](src/next/java/dev/vdfrunrender/network/) — 14 files
 
-Payload codecs, neutral scene/timeline bookkeeping, parameter catalogue, command/event server adapters.
+Payload codecs for VFX and for the four skill input channels, neutral scene/timeline bookkeeping, parameter catalogue, command/event server adapters.
 
 ```text
-EffectSpawn.java  NetworkParameters.java  SyncClientScene.java  SyncServerState.java
-VfxNetwork.java  VfxPayloads.java  VfxServerCommand.java  VfxServerEvents.java  VfxTimeline.java
+ChargedOrbPayloads.java  EffectSpawn.java  GravityOrbPayloads.java  LaserPayloads.java
+NetworkParameters.java  ProjectilePayloads.java  SweepPayloads.java  SyncClientScene.java
+SyncServerState.java  VfxNetwork.java  VfxPayloads.java  VfxServerCommand.java
+VfxServerEvents.java  VfxTimeline.java
 ```
 
-### [src/next/java/dev/vdfrunrender/render/](src/next/java/dev/vdfrunrender/render/) — 31 files
+### [src/next/java/dev/vdfrunrender/render/](src/next/java/dev/vdfrunrender/render/) — 53 files
 
-Vanilla render types, backend, culling/budgets, textures/flipbooks, geometry submission and specialized presentation renderers.
+Vanilla render types, backend, culling/budgets, textures/flipbooks, geometry submission, cleanup recovery and specialized presentation renderers.
 
 ```text
-AerodynamicVfxRenderer.java  AirTunnelRenderer.java  AttachedShockRenderer.java  BasicMeshes.java
-BasicGeometryRenderer.java  BasicGeometryTopology.java
-BasicRenderBackend.java  BeamBillboard.java  ContinuousSheathRenderer.java
-CountingVertexConsumer.java  CrescentArcRenderer.java  DynamicMeshRenderer.java  FlameBillboard.java
-FlipbookFrames.java  FlowCutRenderer.java  FluidSurfacePresentation.java  GeometryExtractor.java
-GpuFrameTimer.java  GroundCompressionRenderer.java  OrbEnergySurface.java
-ParametricBasicMesh.java  ParametricBasicMeshCache.java  ParticleMaterialFrames.java
-PlaybackRenderTypes.java  QuadricDomeRenderer.java  RenderBackend.java
-RenderBounds.java  RenderQuality.java  RenderVisibility.java  RibbonMesh.java
-TexturedSphereMesh.java
+AerodynamicVfxRenderer.java  AirTunnelRenderer.java  AttachedShockRenderer.java  BasicGeometryRenderer.java
+BasicGeometryTopology.java  BasicMeshes.java  BasicRenderBackend.java  BeamBillboard.java
+ContinuousSheathRenderer.java  CountingVertexConsumer.java  CrescentArcRenderer.java  CustomMeshRenderer.java
+DistortionGlState.java  DistortionRenderPipeline.java  DomeMeshCache.java  DynamicMeshRenderer.java
+ElectricArcFieldRenderer.java  FlameBillboard.java  FlipbookFrames.java  FlowCutRenderer.java
+FluidSurfacePresentation.java  GeometryExtractor.java  GpuFrameTimer.java  GpuParticleRenderer.java
+GroundCompressionRenderer.java  OrbEnergySurface.java  ParametricBasicMesh.java  ParametricBasicMeshCache.java
+ParticleFieldRenderer.java  ParticleMaterialFrames.java  PlaybackRenderTypes.java  ProceduralMeshRenderer.java
+QuadricDomeRenderer.java  RenderBackend.java  RenderBounds.java  RenderCleanupRunner.java  RenderQuality.java
+RenderVisibility.java  RibbonMesh.java  SplineMeshRenderer.java  SplineTopologyCountCache.java
+TexturedConeMesh.java  TexturedCubeMesh.java  TexturedDirectionalHullMesh.java  TexturedPyramidMesh.java
+TexturedSphereMesh.java  VfxBufferSource.java  VolumeRenderPipeline.java  VolumeSliceBatch.java
+VolumeSliceGlPass.java  VolumeSliceInput.java  VolumeSlicePayload.java  VolumeSubsetPolicy.java
 ```
 
 ### [src/next/java/dev/vdfrunrender/render/compute/](src/next/java/dev/vdfrunrender/render/compute/) — 1 files
@@ -385,18 +436,46 @@ Optional GL 4.3 simulation compute; capability/fallback/staged commits/barriers/
 Gl43ComputeBackend.java
 ```
 
-### [src/next/java/dev/vdfrunrender/runtime/](src/next/java/dev/vdfrunrender/runtime/) — 28 files
+### [src/next/java/dev/vdfrunrender/runtime/](src/next/java/dev/vdfrunrender/runtime/) — 32 files
 
 Definition/resource composition, instance/manager bridge, world attachments, particle features and specialized effect presentations.
 
 ```text
 AirTunnelPlayback.java  ArcProjectileFlight.java  AttachmentMotion.java  AttachmentTarget.java
-BeamBinding.java  EffectPose.java  FlightDocuments.java  FluidDroplet.java
-GroundCompressionPlayback.java  MotionPaths.java  MovingEffects.java  OrbEnergy.java
+BeamBinding.java  CustomMeshBaker.java  CustomMeshResources.java  EffectPose.java  FlightDocuments.java
+FluidDroplet.java  GroundCompressionPlayback.java  MotionPaths.java  MovingEffects.java  OrbEnergy.java
 ParticleCollisionQuery.java  ParticleCollisionQueryCache.java  ParticleFeatures.java  PointBeam.java
-ProjectileFlight.java  RibbonTrails.java  ShockwaveDome.java  TextureResources.java
-TransformAssembler.java  VdfAttachmentTransform.java  VdfDefinitionRegistry.java  VdfInstance.java
-VdfMeshDebugOverlay.java  VdfRuntimeManager.java  VisualTemplates.java  WakeSequencePlayback.java
+ProceduralMeshCache.java  ProceduralMeshData.java  ProjectileFlight.java  RibbonTrails.java
+ShockwaveDome.java  TextureResources.java  TransformAssembler.java  VdfAttachmentTransform.java
+VdfDefinitionRegistry.java  VdfInstance.java  VdfMeshDebugOverlay.java  VdfRuntimeManager.java
+VisualTemplates.java  WakeSequencePlayback.java
+```
+
+### [src/next/java/dev/vdfrunrender/gameplay/runtime/](src/next/java/dev/vdfrunrender/gameplay/runtime/) — 18 files
+
+Server-side Minecraft adapters for the `:gameplay` rules: one `*Runtime` per skill holding the engine and ticking it, a `*Sessions` map keyed by `MinecraftServer`, an `*Adapter` that reads entities and applies vanilla damage, plus `SkillCommand`, `GameplaySessions` and payload-facing client inputs of the same families. The server runs these every tick from `VfxServerEvents`; it does not run VFX playback. Not covered by an automated boundary task.
+
+```text
+ChargedOrbRuntime.java  ChargedOrbSessions.java  GameplaySessions.java  GravityOrbAdapter.java
+GravityOrbPullTicker.java  GravityOrbRuntime.java  GravityOrbSessions.java  LaserAdapter.java
+LaserRuntime.java  LaserSessions.java  ProjectileAdapter.java  ProjectileRuntime.java
+ProjectileSessions.java  SkillCommand.java  StrikeAdapter.java  SweepAdapter.java
+SweepRuntime.java  SweepSessions.java
+```
+
+### [src/gameplay/java/dev/vdfrunrender/gameplay/](src/gameplay/java/dev/vdfrunrender/gameplay/) — 38 files
+
+Pure Java skill rules; no Minecraft, no Core, no runtime dependency, so the whole module runs on a plain JVM in `tests/gameplay/java`. Each skill family is self-contained rather than sharing one interface: `Projectile*` (flight, blast, volley, launch gate, retirement, candidates, world query), `Laser*` (beam, cast, pulse, targets, damage), `Sweep*` (arc, cast, engine, targets), `ChargedOrb*`, `GravityOrb*`, `Area*`, plus the shared `GameplayEngine`/`StrikeSpec`/`StrikeOrdering` prototype, `PulseGate`, `SegmentBoxContact` and `LoadedBoundary`.
+
+```text
+AreaCandidate.java  AreaEligibility.java  AreaTargets.java  ChargedOrbCharge.java  ChargedOrbEngine.java
+ChargedOrbSpec.java  GameplayEngine.java  GravityOrbEngine.java  GravityOrbPull.java  GravityOrbSpec.java
+LaserBeam.java  LaserCandidate.java  LaserCast.java  LaserDamage.java  LaserEngine.java  LaserPulse.java
+LaserSpec.java  LaserTargets.java  LoadedBoundary.java  ProjectileBlast.java  ProjectileCandidates.java
+ProjectileFlight.java  ProjectileLaunchGate.java  ProjectileRetirement.java  ProjectileSpec.java
+ProjectileTuning.java  ProjectileVolley.java  ProjectileWorldQuery.java  PulseGate.java
+SegmentBoxContact.java  StrikeOrdering.java  StrikeSpec.java  SweepArc.java  SweepCandidate.java
+SweepCast.java  SweepEngine.java  SweepSpec.java  SweepTargets.java
 ```
 
 ## Resources, examples and tooling
@@ -426,6 +505,7 @@ powershell.exe -File dev.ps1 testgl  # logic + GL correctness gate (target GPU; 
 powershell.exe -File dev.ps1 build
 powershell.exe -File dev.ps1 run
 .\gradlew.bat :core:check --offline --no-daemon --console=plain --max-workers=1
+.\gradlew.bat :gameplay:check --offline --no-daemon --console=plain --max-workers=1
 .\gradlew.bat :runtime:runClient -PworldProbe --offline --no-daemon --console=plain --max-workers=1
 .\gradlew.bat :runtime:runClient -PpanelProbe --offline --no-daemon --console=plain --max-workers=1
 .\gradlew.bat :runtime:runClient -PburstProbe --offline --no-daemon --console=plain --max-workers=1
@@ -434,11 +514,13 @@ python tools/run-multiplayer-wake-probe.py
 python tools/run-wake-render-probe.py
 ```
 
-`test` = Core check (tests/boundary/coverage), runtime tests and runtime JAR.
-`build` = runtime JAR. `run` launches a client; launch alone is not a probe pass.
+`test` = Core check (tests/boundary/coverage), gameplay rule tests, runtime tests
+and runtime JAR. `testgl` adds `:runtime:testGl`. `build` = runtime JAR. `run`
+launches a client; launch alone is not a probe pass.
 Core coverage configuration is an 80% line threshold, not measured coverage here.
-Read [runrender-quality](.agents/skills/runrender-quality/SKILL.md) for hardcoded
-JDK/temp paths and required prepared classes/ModDev launch arguments/probe world.
+Read [runrender-quality](.agents/skills/runrender-quality/SKILL.md) and the selected
+launcher for checked JDK 21 discovery and required prepared classes, temporary
+paths, ModDev launch arguments and probe world.
 Reports go under `runtime/build/reports/`; inspect fresh host/guest/capture data.
 
 For the authored 512-particle CPU workload, use

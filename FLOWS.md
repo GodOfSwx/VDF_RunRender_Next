@@ -1,9 +1,23 @@
 # RunRender behavior flows
 
-Source-grounded traces, inspected 2026-10-23. Read only the relevant section after
-[DNA.md](DNA.md). `[VERIFIED]` below means source-confirmed; it does not prove
+Source-grounded traces, initially inspected 2026-10-23; targeted refresh
+2026-11-04 at HEAD `b01b60277d91250d5937aba1bf671274672be111` plus pre-existing
+modified/untracked source. Select the relevant section through
+[INDEX](docs/agent-memory/INDEX.md) and [REPO_MAP.md](REPO_MAP.md).
+`[VERIFIED]` below means source-confirmed; it does not prove
 correctness, suite status, or client behavior. [REPO_MAP.md](REPO_MAP.md) maps
 changes to focused tests and probes.
+
+Evidence/edge notation for this refresh: **D** = a direct call visible in a
+method body; **E** = NeoForge event registration/subscriber; **C** = registered
+callback/interface implementation; **R** = reflection. These are source traces,
+not runtime tracing or an AST call graph. Stable flow IDs: RR-FLOW-LOAD (§1),
+LOCAL (§2), TICK (§3), RENDER (§4), COMPUTE (§5), NETWORK (§6–7), UI (§8),
+CHECKPOINT (§9), MESH (§10). Their snapshot/date/status are this paragraph's
+metadata; status is **xác minh từ code** for the named refreshed gateways.
+Recheck when the section's entry, state owner, validation or output contract changes.
+Test links identify source assertions, not results. Older detailed numeric and
+repair-history claims retained below require task-specific rechecking.
 
 ## 1. Resource input -> usable definition
 
@@ -40,6 +54,33 @@ in [VdfRunRenderClient][client], then `prepare` / `apply`.
    textures and revision. `apply` retains previous valid definitions for IDs
    whose new version failed. It reconciles active instances against surviving IDs
    and logs load/error counts.
+
+Current mesh-resource branch (**D**, inside registry prepare/apply): `prepare`
+allocates a reload epoch, invalidates procedural cache revision, decodes and
+preflights custom OBJ resources, then builds procedural METABALL/SDF meshes via
+`buildProceduralMeshes` (async cache builders, joined before prepare returns).
+`apply` creates a production bake callback, binds custom meshes, validates against
+the candidate bindings and publishes under the reload-epoch guard. This mutates
+registry snapshot/bindings and procedural-cache state, not an active Core graph.
+`CustomMeshBaker` delegates to NeoForge OBJ loading/baking; the injected
+`CustomMeshBakePath` is a **C** edge, not proof of a physical bake in JUnit.
+Inspect [VdfDefinitionRegistry][registry] `prepare`, `apply`,
+`applyCustomMeshSnapshot`, `buildProceduralMeshes`, plus
+[CustomMeshResources](src/next/java/dev/vdfrunrender/runtime/CustomMeshResources.java),
+[CustomMeshBaker](src/next/java/dev/vdfrunrender/runtime/CustomMeshBaker.java) and
+[ProceduralMeshCache](src/next/java/dev/vdfrunrender/runtime/ProceduralMeshCache.java).
+Source checks: `CustomMeshProductionFlowTest`, `ProceduralMeshIntegrationTest`,
+`ProceduralMeshCacheTest`, `VdfResourceMappingTest` in `tests/next/java`.
+
+Admission is capability-dependent: shipped [caps] includes `GPU_PARTICLE`,
+CUSTOM_MESH, METABALL_MESH and SDF_MESH. Development
+`-PdistortionPreview` / `-PvolumePreview` add launch capabilities through
+`VdfDefinitionRegistry.launchCapabilities`; they do not change the manifest or
+enable VOLUME_FIELD_V2. Pass them through either entry point —
+`powershell.exe -File dev.ps1 run -Property distortionPreview=true` or
+`.\gradlew.bat :runtime:runClient -PdistortionPreview=true`. Read `validateInternal`,
+`VolumeSubsetPolicy` and the matching tests before claiming admission of a
+particular definition.
 
 Failure behavior: malformed/unsupported new resources get error entries; an
 invalid replacement can retain its last valid definition and texture metadata.
@@ -140,6 +181,13 @@ Entry: `VdfRunRenderClient.GameEvents.tick(ClientTickEvent.Post)`.
    [CorePhaseMachine][phase] coordinates clocks, component activation, emission,
    signals and transitions. Advancement is split at lifecycle boundaries and
    force-particle fixed-step boundaries.
+
+   This is a **D** facade call followed by **C** calls through the
+   `CorePhaseMachine.Runtime` implementation constructed by `PlaybackEngine`.
+   The callbacks process particle events and coordinate motion, optional
+   `CoreGpuParticlePlayback`, fluid and mesh boundaries. Authoritative mutation
+   includes phase clocks/status/visits, particle pools/RNG, event queue and solver
+   state. This is not a Minecraft event bus inside Core.
 6. [CoreParticleMotion][particle-motion] handles ordinary force integration;
    [CoreFluidSimulation][fluid] advances fluid per authored component over live
    particle intervals. [CoreMeshPlayback][mesh-playback] steps authored cloth and
@@ -266,6 +314,14 @@ fluid is scheduled per component. Deprecated
 `setComputeForceIntegrationActive` / `isComputeForceIntegrationActive` compatibility
 methods do not activate a global integration override.
 
+Do not merge the authored `GPU_PARTICLE` route with all compute APIs:
+`CoreGpuParticlePlayback` calls `GpuParticleSimulator.stepParticle` for its
+regular playback route. `GpuParticleSimulator.stepWithBackend` exposes another
+route to `ComputeRegistry.stepParticles`; production playback use of that
+overload was not established in this survey. Fluid's verified production path
+is `CoreFluidSimulation.advance` -> `ComputeRegistry.stepFluid` -> staged result
+validation/commit. See [RR-RISK-COMPUTE](docs/agent-memory/RISKS_AND_UNKNOWNS.md#rr-risk-compute).
+
 Read shader source, pack/commit code, barrier calls, fallback return values and
 tests as one change scope. CPU fallback is valid recovery but not evidence of a
 successful physical GPU dispatch. Registration is not evidence of acceleration.
@@ -313,6 +369,17 @@ Late join does not transfer the server's particle state: it transfers enough
 spawn/timeline input for local reconstruction. Equal seed, resources, historical
 parameters, placement inputs and simulation age are part of parity; network
 arrival time alone must not become simulation time.
+
+Edges: common mod registration -> payload-registration event is **E/C**;
+`VfxNetwork.register` -> codec/handler registration and server API -> scene state
+are **D**; installed consumer handlers -> `ClientVfxNetwork` are **C**.
+The server's VFX timeline ownership says nothing about where gameplay collision,
+trajectory or damage should be simulated. A gameplay field needs its own
+server-authoritative contract; the current server-side gameplay simulation lives
+in `src/next/java/dev/vdfrunrender/gameplay/runtime/` and is ticked from the same
+`VfxServerEvents` hook, but its payload contract is not designed yet. The active
+registrar uses protocol `"3"` and the `VfxPayloads` JavaDoc now says `Protocol 3`
+too — the earlier "Version 2" comment drift was fixed 2026-11-05.
 
 ## 7. Pause / resume / parameter changes / stop
 
@@ -376,6 +443,18 @@ applying state. Portable JSON export uses
 fingerprint; it refuses export for external surface-provider geometry. Do not
 assume serialization covers arbitrary native/platform resources.
 
+Separate diagnostic output (**D**): `CoreEffectInstance.Checkpoint.writeRawState`
+-> `PlaybackCheckpoint.writeRawState` ->
+[RawStateWriter](src/core/java/dev/archetype/vfx/core/playback/RawStateWriter.java).
+The `determinism-stream schema=3 capture=raw-typed` stream records immutable
+checkpoint state with raw typed bits; it is not durable checkpoint schema 10 and
+is not the hot-path frame output. `DeterminismBundleMain` and
+`tools/determinism_bundle.py` use this diagnostic surface; inspect
+`RawStateWriterTest` and `DeterminismBundleTest` before extending state families.
+`BufferCheckpoint.capture/restoreInto` uses **R** over public supported-buffer
+fields at checkpoint boundaries; do not mistake text references for direct
+field-by-field calls or assume newly added fields need no checkpoint review.
+
 [CoreCli][cli] supports validate/migrate/compile/simulate. Compile can analyze a
 target capability file and emit versioned IR; it is not a guarantee that Runtime
 renders the authored feature. Simulate runs Core and writes snapshot/particle /
@@ -418,10 +497,11 @@ Read [AGENTS.md](AGENTS.md) and the matching implementation before executing:
 
 | Affected behavior | Required evidence route |
 |---|---|
-| Java/runtime change | `powershell.exe -File dev.ps1 test` (logic gate, tag `gl` excluded); inspect test/report/JAR outcomes |
+| Java/runtime change | `powershell.exe -File dev.ps1 test` (logic gate: `:core:check`, `:gameplay:check`, `:runtime:test`, `:runtime:jar`; tag `gl` excluded); inspect test/report/JAR outcomes |
+| Gameplay rule change | `:gameplay:check` inside the same gate, plus the affected `tests/gameplay` case; no automatic boundary task guards this module |
 | Core boundary | `:core:verifyCoreBoundary` / `:core:check` through wrapper |
 | World/panel/burst behavior | corresponding `:runtime:runClient -P...Probe`, real observations |
-| Multiplayer replay | `python tools/run-multiplayer-probe.py`; at least 10 shared ticks and 10 fluid checkpoints |
+| Multiplayer replay | `python tools/run-multiplayer-probe.py`; inspect `validate_checkpoints` for common-tick and each required seed-group threshold, plus client-success validation |
 | Wake controls / late joins | `python tools/run-multiplayer-wake-probe.py`, fresh lifecycle evidence |
 | Wake rendering | `python tools/run-wake-render-probe.py`, fresh captures and telemetry |
 | CLOTH/ROD source bridge | Core mesh playback/frame tests plus Runtime `DynamicMeshIntegrationTest`; selected real-client render probe for visual claims |
@@ -429,9 +509,11 @@ Read [AGENTS.md](AGENTS.md) and the matching implementation before executing:
 | Allocation/performance | warmed-up comparable workload, hardware/backend/fallback recorded |
 | These Markdown files | source/path/symbol/inventory checks; no game launch needed |
 
-Python launchers currently need a machine-specific JDK, temp path, prepared
-classes/resources/Core bundle, ModDev argument files and a usable probe world /
-graphics environment. Read [runrender-quality][engineering-quality] before running.
+The inspected multiplayer, multiplayer-wake and wake-render launchers discover
+and validate JDK 21 through `tools/launcher_common.py::find_java_21`; they still
+need prepared classes/resources/Core bundle, ModDev argument files, writable
+temporary/report paths and a usable probe world/graphics environment.
+Read the selected script and [runrender-quality][engineering-quality] before running.
 Reports are under `runtime/build/reports/{multiplayer-probe,multiplayer-wake-probe,wake-render-probe}`.
 Old reports, compilation and CPU fallback cannot establish a fresh visual,
 network or physical-GPU success claim.

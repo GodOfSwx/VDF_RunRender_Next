@@ -11,14 +11,25 @@ Tài liệu này là kế hoạch thực hiện, chưa phải bằng chứng đ�
 mesh/tear/matrix trong `CORE_RUNTIME_REPAIR_IMPLEMENTATION_PLAN.md` vẫn có phạm
 vi riêng; ngân sách mesh 3 ms không tự áp cho fluid_drop.
 
+> **Tạm hoãn (2026-11-07):** người dùng tạm hoãn toàn bộ tối ưu hiệu năng, gồm fluid
+> và K1/K4; kế hoạch này giữ nguyên làm candidate, không chạy benchmark và không
+> tuyên bố đạt ngân sách trong phạm vi hiện tại.
+
 Stack hiện hành: Java 21, Minecraft 1.21.1, NeoForge 21.1.244, Gradle/JUnit 5.
 Không thêm framework hoặc thư viện profiling mới.
+
+Báo cáo người dùng ngày 2026-11-06: một instance `vdfrunrender:audit/fluid_drop`
+làm FPS giảm khoảng 20%. Đây là quan sát tay gần đúng, không có FPS tuyệt đối,
+không có phép đo kiểm soát và không rõ stage nào (runtime tick, prepare hay
+render) chịu trách nhiệm; không dùng nó làm baseline hay bằng chứng nhân quả.
+Các phép đo CPU headless chỉ đo `CoreEffectInstance.advance`, không phải FPS
+toàn world.
 
 ## 2. Điều đã biết và điều còn phải xác minh
 
 | Nội dung | Bằng chứng hiện có | Giới hạn kết luận |
 |---|---|---|
-| Core CPU đắt | Baseline gốc đã có ba process, mỗi process 800 tick warmup/600 tick đo asset 512 hạt; aggregate p95 theo tuổi sớm/giữa/cuối khoảng 32.50/30.26/18.77 ms | Đây là bản gốc; candidate gather chưa được nghiệm thu ba process không tranh tải |
+| Core CPU đắt | Baseline gốc đã có ba process, mỗi process 800 tick warmup/600 tick đo asset 512 hạt; aggregate p95 theo tuổi sớm/giữa/cuối khoảng 32.50/30.26/18.77 ms | Đây là bản gốc lịch sử. Ngày 2026-11-06 headless harness hiện hành đo lại F0 đóng băng (prepatch) và candidate hai lane trên cùng workload: candidate nhanh hơn ở sớm/giữa nhưng sớm và giữa vẫn vượt 5 ms; xem mục 3.2 |
 | Mesh nước nhẹ hơn | `liquid_surface_mesh_water` 128 hạt: median 1.47–3.21 ms trong cùng harness | Khác cả tham số vật lý và lifetime; chưa gồm dựng surface/render |
 | Hotspot nằm trong WCSPH CPU | JFR tập trung ở density, viscosity weights, forces all-pairs | Sampling chỉ xác định hotspot, không chứng minh allocation bằng 0 |
 | Nhiều lượt duyệt cặp | 512 hạt, trung bình 10.63 substep/tick ở probe; ba pass cặp/substep | Khoảng 4.17 triệu lượt kiểm tra cặp/tick, không phải 4.17 triệu cặp tương tác hợp lệ |
@@ -112,8 +123,49 @@ phép chia hay công thức trong lượt thử tiếp theo.
   nhận fallback metrics. Profile ngắn 12 lượt trong lúc máy có tải nền
   cho p95 median khoảng 12,4 ms ở gather và 13,3 ms ở bản hai pha đã lưu; gather
   có một outlier 22,9 ms. Cả hai vẫn vượt mục tiêu 5 ms, và số đo này chỉ để
-  định hướng vì CPU đang tranh tải; chưa có benchmark chấp nhận ba tiến trình.
-  Không nới ngân sách 5 ms, đổi asset, substeps hay vật lý để làm candidate pass.
+  định hướng vì CPU đang tranh tải. Không nới ngân sách 5 ms, đổi asset,
+  substeps hay vật lý để làm candidate pass.
+
+### 3.2 Trạng thái đo hiện hành: hai lane trong gather (headless, 2026-11-06)
+
+Lượt thử hiện hành chỉ đổi cách sắp xếp hai vòng lặp cặp trong
+`FluidParticleForceGatherPool.gatherParticle` thành hai lane độc lập, giữ nguyên
+thứ tự cộng trừ và mọi biểu thức float; không đổi vật lý, workload, worker hay
+bộ nhớ cặp. Nó không phải bản hai pha O(N²) đã bị loại ở trên và cũng không thay
+thế kết luận lịch sử đó.
+
+Đo bằng `tools/run-fluid-drop-cpu-benchmark.py` hiện có, ba tiến trình JVM độc lập
+cho mỗi phía (800 tick warmup/600 tick đo, 512 hạt, không profiler, không JFR),
+trên cùng workload. Cột F0 dưới đây là **lần chạy đối chứng cùng giờ dùng lại
+đúng lớp prepatch đã đóng băng**, không phải median của lần chạy gốc 19:44. Số là
+median của ba p50/p95 theo từng run, không phải percentile gộp mẫu:
+
+| Nhóm tuổi | F0 đối chứng p50 → candidate p50 | F0 đối chứng p95 → candidate p95 | Diễn giải |
+|---|---|---|---|
+| sớm 0,25–2 s | 6,3299 → 5,8071 ms (~8,3% thấp hơn) | 6,7779 → 6,4541 ms | vẫn > 5 ms |
+| giữa 2–6 s | 5,5166 → 5,0730 ms (~8,0% thấp hơn) | 6,5098 → 5,9783 ms | vẫn > 5 ms |
+| cuối 6–9,5 s | 3,2845 → 3,2395 ms | 4,3665 → 4,3289 ms | gain nhỏ/không thuyết phục |
+
+p95 từng run của candidate: sớm 6,1646–6,7232 ms; giữa 5,9602–6,1000 ms; cuối
+3,9844–4,3458 ms. Đối chứng cùng giờ không cho thấy hồi quy hệ thống rõ ở nhóm
+cuối; đây không phải bằng chứng nhân quả về nguyên nhân. Trạng thái age-band
+0,5/2/6/9/9,5 giây khớp bit với F0, và `advanceAllocatedBytes` bằng 0 chỉ trong
+các nhóm tuổi được chỉ định. Ngoài các nhóm tuổi đó, mọi run F0 gốc/đối chứng ghi
+6624 byte và mọi run candidate ghi 7232 byte (+608) tại đúng một tick spawn được
+đo (lifecycle 2, tick 0, tuổi 0,05 s, ngoài mọi nhóm tuổi); nguyên nhân chưa được
+khoanh định (không kết luận classloading/JIT/setup), nên không có tuyên bố zero
+cho toàn lifecycle.
+
+Giới hạn: đây là CPU headless của `CoreEffectInstance.advance`, không phải FPS
+trong world và không chứng minh đã hồi phục tụt FPS người dùng thấy. Sớm và giữa
+vẫn FAIL ngân sách 5 ms, nên fluid_drop chưa đóng. Tiêu chí 4× hình thức so với
+baseline gốc lịch sử không được tái chứng nhận bởi phép so sánh current-vs-current
+này; chạy candidate bằng harness mà không truyền baseline gốc sẽ ghi
+`overallGateStatus = INCOMPLETE` và exit 1, đúng như thiết kế — không đổi nhãn
+thành PASS và không miễn trừ cổng. Chẩn đoán JFR riêng chỉ định vị hotspot, không
+phải bằng chứng thời gian. Kiểm tra thực tế trong world vẫn để mở: launcher hiện
+sao chép `gameDirectory`/world, chưa có lần chạy world nào được xác minh cho bản
+vá này, và lần thử thực dụng sau này nên dùng run/world sẵn có của người dùng.
 
 ## 4. Bản đồ file và trách nhiệm
 

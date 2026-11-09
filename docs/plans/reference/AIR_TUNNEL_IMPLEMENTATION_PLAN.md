@@ -153,7 +153,7 @@ Viết test JSON ground qua VdfLoader hiện có; quan sát fail vì key ground 
 
 ### D — Probe/tools specialist
 
-Mở rộng SphereAerodynamicsRenderProbe và tools/run-sphere-aerodynamics-probe.py, giữ toàn bộ guard baseline/path/type và 18 test Python hiện tại. Giữ numeric-baseline.json và wake-config-telemetry.json như contract cũ; xuất ground-config-telemetry.json riêng.
+Mở rộng SphereAerodynamicsRenderProbe và tools/run-sphere-aerodynamics-probe.py, giữ toàn bộ guard baseline/path/type và các test Python hiện có của probe (đếm lại 2026-11-09: 34 `def test_` trong `tools/tests/test_sphere_aerodynamics_probe.py`, không phải 18 như bản gốc ghi). Giữ numeric-baseline.json và wake-config-telemetry.json như contract cũ; xuất ground-config-telemetry.json riêng.
 
 Ground telemetry bắt buộc: resolved 5 trường, width, timeScale, số lần sampler được gọi tại setup/sau setup, valid segments, ground/air deadlines, vertices/cost/bounds ở từng tuổi; metadata ảnh và pixel count thực. Cấu hình hoặc ảnh thiếu/sai phải làm launcher exit nonzero; thêm Python negative tests trước sửa verifier.
 

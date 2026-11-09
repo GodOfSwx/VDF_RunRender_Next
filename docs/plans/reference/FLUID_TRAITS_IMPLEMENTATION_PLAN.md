@@ -27,7 +27,7 @@ Tạo ba effect nước loãng, dầu sệt và slime sệt: phun cụm giọt c
 
 | Phần | Đã có | Điểm cần xử lý |
 |---|---|---|
-| [SphFluidSpec](../../../src/core/java/dev/archetype/vfx/core/SphFluidSpec.java) | 13 trường, closed schema; viscosity, surface_tension, WCSPH/PBF | Tái sử dụng cấu hình, không tạo LiquidSpec hay hệ cohesion song song |
+| [SphFluidSpec](../../../src/core/java/dev/archetype/vfx/core/SphFluidSpec.java) | 14 trường, closed schema; viscosity, surface_tension, WCSPH/PBF | Tái sử dụng cấu hình, không tạo LiquidSpec hay hệ cohesion song song |
 | [VdfComponentDecoder](../../../src/core/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java) | Đọc `emission.particle_simulation.fluid` | Giữ đây là vị trí authoring chuẩn của V1 |
 | [CoreFluidSimulation](../../../src/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java) | Mỗi component có spec/layout riêng; Core tích phân và commit trạng thái | Không chuyển ownership sang Runtime; accessor fluid đầu tiên của VdfInstance chỉ là diagnostics |
 | [CPU backend](../../../src/core/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java) | WCSPH và PBF đều dùng viscosity và surface tension | Không viết lại solver để thêm những đặc tính đã hoạt động |
@@ -35,7 +35,7 @@ Tạo ba effect nước loãng, dầu sệt và slime sệt: phun cụm giọt c
 | [BasicRenderBackend](../../../src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java) | `renderParticles` đã có nhánh SphereGeometry | Validator chưa mở cho sphere fluid thông thường |
 | [VdfDefinitionRegistry](../../../src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | Particle hiện dùng static billboard, hoặc energy inflow sphere có điều kiện | Thêm điều kiện riêng, có giới hạn cho fluid sphere; giữ nguyên điều kiện energy |
 | [ParticleFeatures](../../../src/next/java/dev/vdfrunrender/runtime/ParticleFeatures.java) | Sweep, bounce/slide, sự kiện collision và child effect | Bán kính sweep hiện dùng size×.5; cần đúng bán kính sphere mới. Adapter hiện có allocation cần đo riêng |
-| [FluidSurfaceMesh](../../../src/core/java/dev/archetype/vfx/core/FluidSurfaceMesh.java) | Có thuật toán và unit test | Chưa nối vào production renderer; ngoài phạm vi đợt này |
+| [FluidSurfaceMesh](../../../src/core/java/dev/archetype/vfx/core/FluidSurfaceMesh.java) | Có thuật toán và unit test | **Đã nối** (2026-11-09): `FluidSurfacePresentation` dựng `new FluidSurfaceMesh(capacity, spec)` và `BasicRenderBackend` giữ `Map<VdfInstance, FluidSurfaceSet>`; dòng cũ "chưa nối vào production renderer" chỉ đúng tại thời điểm lập kế hoạch |
 | [FluidSolidCoupler](../../../src/core/java/dev/archetype/vfx/core/FluidSolidCoupler.java) | Có thuật toán/test cloth/rod coupling | Chưa có production consumer; không mô tả thành tính năng đang chạy |
 
 `fluid_drop` đang đóng vai fixture lifecycle/multiplayer 512 billboard particles, rest_density=1000. Ví dụ geometry-level `fluid_droplet` dùng bộ số khác. **Giữ nguyên hai fixture đó**, tạo bộ mẫu mới có cùng nền số học để so sánh.

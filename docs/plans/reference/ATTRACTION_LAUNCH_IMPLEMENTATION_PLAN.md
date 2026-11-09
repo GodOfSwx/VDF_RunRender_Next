@@ -35,7 +35,7 @@ khi sửa; không tạo lại một hệ lực hoặc một bộ schema song son
 | Lõi | `charge_orb`, `charge_halo` | Mesh cầu và halo tại tâm, scale tăng trong lúc gom |
 | Phóng | `launch_head`, `launch_halo`, `launch_wake` | Đường LOCAL +Z, mặc định 14 block / 28 block/giây; wake chậm hơn đầu |
 | Test asset | `tests/next/java/dev/vdfrunrender/runtime/AttractionLaunchAssetsTest.java` | Gom, lớn lõi, chuyển phase, hướng xoay, phóng chậm và hết vòng đời |
-| Probe client | `tests/client/java/dev/vdfrunrender/render/AttractionLaunchRenderProbe.java` | Chụp 5 giai đoạn, đo co cụm, vị trí đầu và trail riêng của wake |
+| Probe client | `tests/client/java/dev/vdfrunrender/render/AttractionLaunchRenderProbe.java` | Chụp 6 giai đoạn (`gather`, `charge`, `release`, `launch`, `flight`, `expired` theo `STAGES` trong `tools/run-attraction-launch-probe.py`), đo co cụm, vị trí đầu và trail riêng của wake |
 | Launcher/verifier | `tools/run-attraction-launch-probe.py`, `tools/tests/test_attraction_launch_probe.py` | Chạy client thật, kiểm tra telemetry và đọc PNG |
 | Hướng dẫn | `../../guides/FORCE_FIELDS.md` | Schema, tham số, tọa độ, API và giới hạn hiện tại |
 
@@ -170,7 +170,7 @@ cần nêu bằng chứng trước khi thiết kế thêm lớp mới.
 Giữ các case default và góc camera cố định để so sánh trước/sau.
 Mở rộng probe/verifier khi có tiêu chí mới; không hạ các kiểm tra cũ chỉ để pass.
 
-- Giữ ảnh các giai đoạn gather, charge, launch, flight, expired.
+- Giữ ảnh các giai đoạn gather, charge, release, launch, flight, expired (`STAGES` của launcher có 6 mục).
 - Bổ sung capture sát release và một case charge dài hơn nếu cần để thấy bàn giao.
 - Dùng cùng camera ở các frame sát release để phân biệt nhảy hình với đổi góc nhìn.
 - Đếm geometry thực sự submit; lọc trail theo component thay vì dùng tổng ribbon.

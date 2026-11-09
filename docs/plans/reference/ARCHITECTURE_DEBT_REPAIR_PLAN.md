@@ -501,7 +501,8 @@ helper mapping. Không benchmark, không đưa timing vào tiêu chí đóng ki�
 ### P1 — phạm vi XY
 
 - capabilities.json có đủ 12 kinds; CoreCompiler và các material/emitter
-  guards giữ nguyên. RuntimeGeometrySupportTest hiện có 26 test.
+  guards giữ nguyên. RuntimeGeometrySupportTest hiện có 28 test (đếm lại 2026-11-09;
+bản trước ghi 26 ở dòng này, mâu thuẫn với 28 ở dòng 556).
 - P2 bổ sung route nối registry parse với resource ID, manager playDefinition,
   visibility, quality và production geometry emitters cho cả năm loại mới,
   ba blend màu và các render fraction. Đây là CPU recording path, không phải

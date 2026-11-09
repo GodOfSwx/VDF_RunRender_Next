@@ -1,12 +1,14 @@
 # VDF RunRender Next
 
 Java 21 / Minecraft 1.21.1 / NeoForge 21.1.244. Core sở hữu mô phỏng và replay;
-Runtime tích hợp Minecraft, resource, UI và rendering bằng shader vanilla.
+Gameplay sở hữu luật kỹ năng thuần Java; Runtime tích hợp Minecraft, resource,
+UI và rendering bằng shader vanilla.
 
-Source ứng dụng nằm trong `src/core/java`, `src/next/java` và
-`src/next/resources`. Unit tests nằm trong `tests/core`/`tests/next`, client
-probes trong `tests/client`; benchmark thực thi riêng ở `benchmarks/core` và
-`benchmarks/next`. `core/` và `runtime/` vẫn là hai Gradle project.
+Source ứng dụng nằm trong `src/core/java`, `src/gameplay/java`, `src/next/java`
+và `src/next/resources`. Unit tests nằm trong `tests/core`/`tests/gameplay`/
+`tests/next`, client probes trong `tests/client`; benchmark thực thi riêng ở
+`benchmarks/core` và `benchmarks/next`. `core/`, `gameplay/` và `runtime/` là ba
+Gradle project theo `settings.gradle`.
 
 ## Bắt đầu đọc
 
@@ -17,6 +19,19 @@ probes trong `tests/client`; benchmark thực thi riêng ở `benchmarks/core` v
 | [FLOWS.md](FLOWS.md) | Luồng nạp, tick, render, reload và mạng |
 | [REPO_MAP.md](REPO_MAP.md) | Tìm source theo nhiệm vụ và owner |
 | [CORE_AUDIT_SYNTHESIS.md](CORE_AUDIT_SYNTHESIS.md) | Trạng thái source, bằng chứng và giới hạn kết luận |
+| [docs/agent-memory/INDEX.md](docs/agent-memory/INDEX.md) | Điểm vào cho agent mới, snapshot và cách đọc bằng chứng |
+
+## Gameplay
+
+| Tài liệu | Vai trò |
+|---|---|
+| [Cái gì ở đâu](docs/plans/WHERE_THINGS_LIVE.md) | Bản đồ ba khu vực `:gameplay` / cầu nối runtime / render, và quy trình thêm một loại kỹ năng |
+| [Kiến trúc gameplay engine](docs/plans/GAMEPLAY_ENGINE_ARCHITECTURE.md) | Thiết kế **đích**; dòng "đối chiếu working tree" mô tả trạng thái cũ hơn source hiện tại |
+
+Hai tài liệu sau **không** mô tả repo này — đọc cảnh báo đầu file trước khi dùng:
+[EXTERNAL_ARCHITECT_BRIEF.md](docs/plans/EXTERNAL_ARCHITECT_BRIEF.md) (brief gửi
+kiến trúc sư ngoài) và [GAMEPLAY_ENGINE_DEFECTS.md](docs/plans/GAMEPLAY_ENGINE_DEFECTS.md)
+(audit một project khác trên ổ đĩa, không phải RunRender).
 
 ## Kế hoạch đang theo
 
@@ -34,6 +49,7 @@ hoặc source class tồn tại không tự chứng minh visual, hiệu năng ho
 - [Khí động học, wake và phản ứng mặt đất](docs/guides/AERODYNAMICS.md).
 - [Force fields và gom/phóng](docs/guides/FORCE_FIELDS.md).
 - [Fluid traits, giọt và surface](docs/guides/FLUID_TRAITS.md).
+- [Tham chiếu schema VDF](docs/guides/VDF_SCHEMA.md) — field hợp lệ theo từng decoder, hai dạng tài liệu, và các bẫy đã gặp thật.
 
 ## Thiết kế và baseline tham chiếu
 
@@ -55,12 +71,13 @@ powershell.exe -File dev.ps1 build
 powershell.exe -File dev.ps1 test
 ```
 
-`test` là logic gate; `testgl` chỉ chạy GL correctness, loại tag `benchmark`.
-`powershell.exe -File dev.ps1 benchmark` chạy benchmark Runtime một cách tường
-minh; không được gọi ngầm từ hai gate trên. `dev.ps1 core` và IntelliJ “Core
-Logic Tests” đều chạy `:core:check` (unit, boundary, coverage và allocation).
-Xem AGENTS trước khi chạy client hoặc probe. Giữ nguyên worlds và server list
-của môi trường đang dùng.
+`test` là logic gate, chạy `:core:check`, `:gameplay:check`, `:runtime:test` và
+`:runtime:jar`, loại tag `gl` và `benchmark`. `testgl` thêm `:runtime:testGl` cho
+GL correctness. `powershell.exe -File dev.ps1 benchmark` chạy benchmark Runtime
+một cách tường minh; không được gọi ngầm từ hai gate trên. `dev.ps1 core` và
+IntelliJ “Core Logic Tests” đều chạy `:core:check` (unit, boundary, coverage và
+allocation). Xem AGENTS trước khi chạy client hoặc probe. Giữ nguyên worlds và
+server list của môi trường đang dùng.
 
 Tài liệu trong `.agents/skills/` thuộc các skill, được giữ cùng package của
 chúng. `.tmp/` chứa backup, handoff và bằng chứng tạm; đã nằm trong `.gitignore`

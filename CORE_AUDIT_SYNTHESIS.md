@@ -21,6 +21,12 @@ không phải hằng số của dự án. Git bắt đầu từ baseline hiện 
 khôi phục lịch sử trước baseline để xác nhận “code gốc”, “chỉ sửa một file”,
 một lần revert, hay lý do giữ một implementation.
 
+Tài liệu `docs/audit/CORE_AUDIT_REPORT.md` (audit chỉ-đọc-source ngày 2026-11-08)
+đã được **bỏ khỏi cây tài liệu** ngày 2026-11-09: phần lớn mục trong đó đã được
+vá sau thời điểm ghi, và §8 của nó dán lại code trùng với bản vá sẵn có. Bản gốc
+được giữ ở `.tmp/backups/core-audit-report-20261109/` (đã gitignore) để tra cứu,
+không phải nguồn trạng thái. Danh mục đang mở nằm ở trang này.
+
 ## Những hành vi có regression bảo trì
 
 [DesignAnomalyInvestigationTest][investigation] có tám test, với phạm vi sau:
@@ -195,9 +201,12 @@ section_morph, texture metric, adaptive+d dynamic control points — với
 diagnostic từng field, và trần 65.536 vertex màu/component gồm caps (policy
 Runtime). Đường dữ liệu đọc sample Core đã evaluate (splineControlPoints +
 presentation channels); template cache LRU theo geometry; frame state sở hữu
-theo component-row; count provider truyền tham số (không ThreadLocal). Logic
-gate mới nhất (2026-10-25, `:core:check` + `:runtime:test` --rerun-tasks):
-Core 1.507 test + Runtime 816 test, 0 lỗi/skip, exit 0, 18/18 task thực thi.
+theo component-row; count provider truyền tham số (không ThreadLocal). Số liệu
+logic gate của lượt G4 (2026-10-25, `:core:check` + `:runtime:test`
+--rerun-tasks) là **lịch sử**: Core 1.507 test + Runtime 816 test, 0 lỗi/skip,
+exit 0, 18/18 task thực thi. Không tái lập được từ working tree hiện tại và
+không được trích như trạng thái hiện hành — tree hiện có thêm module `:gameplay`
+và số test đã khác (đọc XML `build/test-results` mới nhất thay vì con số này).
 KHÔNG claim zero-allocation cho đường spline (chỉ verified quality planning
 với provider bound trên scene không spline = 0B; spline-path chưa đo riêng).
 Client visual chưa kiểm.
@@ -232,17 +241,21 @@ Các gói G6 nghiệm thu LOGIC (không claim visual/FPS/zero-alloc đã đo):
   [VolumeOptics]. Runtime nối [VolumeSubsetPolicy], [VolumeSliceInput],
   [VolumeSliceBatch], [VolumeSlicePayload], [VolumeRenderPipeline] và
   [VolumeSliceGlPass] với quality, bounds, registry và [BasicRenderBackend]. Batch
-  dựng một common U/V/Z lattice, cộng `sigma`/`j` của các row rồi tích phân mỗi
-  node/slab một lần; đếm chính xác vertex, giới hạn work/payload/scratch/issued
-  vertices, và từ chối nguyên batch khi vượt guard. Pipeline tái dùng CPU storage;
-  GL pass cùng staging resources thuộc backend và được tạo khi cần. Submit dùng
+  dựng common U/V/Z lattice có LOD theo ngân sách, cộng `sigma`/`j` của các row
+  rồi tích phân mỗi node/slab một lần. Đường runtime giới hạn 16 component,
+  16.384 lượt density dự kiến và 32.768 đỉnh phát; giữ các row có khóa
+  `(instanceSequence, componentId)` nhỏ nhất nếu vượt capacity, không xóa cả batch.
+  Anchor của từng support được giữ khi vừa ngân sách; các support nhỏ vẫn có thể
+  bị lấy mẫu thưa khi toàn cảnh vượt ngân sách anchor. Các guard dữ liệu/camera
+  không hợp lệ vẫn từ chối batch. Pipeline tái dùng CPU storage; GL pass tải cả
+  hai tập thuộc tính một lần mỗi batch, rồi vẽ theo offset của từng lớp. GL pass
+  cùng staging resources thuộc backend và được tạo khi cần. Submit dùng
   vanilla `position_color` với float Color: far-to-near, attenuation (`alpha=1-T`)
   rồi emission (RGB kẹp LDR). Manifest vẫn tắt `volumeFieldV2` và không liệt kê
   `VOLUME_FIELD`, nên normal admission còn UNSUPPORTED. Preview dùng
-  `-PvolumePreview` trên client development. Chưa nghiệm thu trong world
-  Minecraft; ngày 2026-10-27 người dùng chọn bỏ qua vòng nghiệm thu client để
-  tiếp tục công việc. Đây là giới hạn bằng chứng, không phải visual PASS hoặc
-  quyết định bật capability production; không có kết luận zero-allocation hay FPS.
+  `-PvolumePreview` trên client development. Nghiệm thu trong world Minecraft
+  còn mở, gồm cảnh nhiều volume và chi phí frame thực tế. Không suy kết quả unit
+  hoặc GL offscreen thành visual PASS, zero-allocation hay FPS trong world.
 
 Đây là đường source có thật, không phải xác nhận đã hoàn tất mọi tiêu chí trong
 [kế hoạch mesh](docs/plans/reference/DYNAMIC_MESH_VANILLA_IMPLEMENTATION_PLAN.md). Coupled/rift/fracture,
@@ -267,12 +280,26 @@ WCSPH/PBF. Phải phân biệt checkpoint JSON bằng nhau với snapshot bit-id
 đã lưu trực tiếp, nên phép toán double ở endpoint có thể khác do làm tròn.
 Không chép số 207 suite/1408 test hay coverage của một phiên khác thành số hiện tại.
 
-Ba regression exact-zero cho particle, cloth và batch expression chạy trong
-`:core:allocationTest` không có JaCoCo; `:core:test` loại đúng ba method này,
-còn `:core:check` vẫn phụ thuộc cả hai task. Khi JVM hỗ trợ theo dõi allocation,
-assertion vẫn yêu cầu 0 byte; nếu không hỗ trợ, các method hiện trả về sớm.
-Việc tách coverage làm nhất quán điều kiện đo, chưa xác định nguyên nhân các
-lần allocation 680B/72B từng xuất hiện; cần kết quả đo mới để kết luận về chúng.
+Từ 2026-11-09, `dev.ps1 test`/`testgl` còn chạy `:gameplay:check` cho module
+`:gameplay` (luật kỹ năng thuần Java). Gate Core một mình **không** bao phủ module
+này, và `:gameplay` chưa có boundary task tự động tương tự `:core:verifyCoreBoundary`.
+Một lượt chỉ chạy `:core:check` không được trình bày như gate project đầy đủ.
+
+**Năm** regression exact-zero chạy trong `:core:allocationTest` không có JaCoCo:
+particle, cloth legacy, batch expression, và — từ 2026-11-09 — **hai solver V2**
+(`DynamicXpbdCloth`, `BranchingCosseratRod`). `:core:test` loại đúng năm method
+này, còn `:core:check` vẫn phụ thuộc cả hai task. Việc thêm V2 quan trọng vì
+V2 là đường production thật (`CoreMeshPlayback` → `V2ClothInstance`/`V2RodInstance`),
+trong khi cloth legacy chỉ còn là API công khai không có caller production: trước
+đó gate exact-zero chỉ canh đường không ai chạy. Lượt thêm V2 phát hiện **warmup
+10 frame là không đủ** — cửa sổ đo bắt được 168–216 byte cấp phát do mảng capacity
+lazy, tức test đang đo growth chứ không đo steady state; nâng warmup lên 10.000
+bước (bằng cloth legacy) và mở rộng cửa sổ đo lên 2.000 bước thì xanh. Đã kiểm
+độ nhạy bằng mutation: chèn `MUTATION_SINK = new int[4]` (allocation thoát khỏi
+hot path, không bị scalar replacement) làm gate đỏ với 64000 byte; hoàn nguyên
+thì xanh lại. Khi JVM không hỗ trợ theo dõi allocation, các method báo **SKIPPED**
+qua `Assumptions`, không trả về sớm im lặng. Nguyên nhân các lần allocation
+680B/72B trước đây vẫn chưa xác định; cần kết quả đo mới để kết luận về chúng.
 
 Trạng thái từng contract từng được liệt kê "còn mở" (đối chiếu 2026-10-24):
 
@@ -292,7 +319,10 @@ Trạng thái từng contract từng được liệt kê "còn mở" (đối chi
 
 Vẫn còn mở thực sự: quyết định coupled-pair snapshot (contract chưa tồn
 tại — là quyết định feature, không phải bug); nghiệm thu hình ảnh plane;
-K1/K3 và các nhánh theo bảng điều phối kế hoạch bàn giao. (Cách migration
+K1 và các nhánh theo bảng điều phối kế hoạch bàn giao. K3 đa nền tảng đã đóng
+do người dùng bỏ khỏi phạm vi ngày 2026-10-28; chỉ yêu cầu Windows, không ghi
+portability PASS. Raw-state capture tiếp tục theo
+[kế hoạch độc lập](docs/plans/RAW_STATE_CAPTURE_IMPLEMENTATION_PLAN.md). (Cách migration
 asset khi đổi range tear chỉ phát sinh NẾU range đổi — hiện tear đã đóng
 một conversion tại biên và không có đề đổi range nào đang mở.) Không âm
 thầm clamp/drop simulation steps hoặc thêm một epsilon chung để làm test

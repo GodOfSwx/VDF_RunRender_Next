@@ -239,9 +239,16 @@ After preparing the probe classes and client launch artifacts described in `AGEN
    - Particle `size` and `size_over_life` continue to change the effective droplet size. The validator checks every size-curve key and requires `geometries[].radius` × the largest key value $≤ 8.0$; the curve interpolation stays between its keys.
    - The solver `smoothing_radius` governs the neighborhood search radius for SPH force calculations.
 4. **Gravity:**
-   - Core fluid simulation uses fixed world-down gravity ($-9.81\text{ m/s}^2$).
+   - Production fluid đường CPU dùng gravity hướng xuống thế giới cố định ($-9.81\text{ m/s}^2$,
+     density-scaled) — hằng số này nằm trong `CpuFallbackComputeBackend`, **không** nằm trong
+     `SphFluidSolver`; bản thân solver không có số hạng gravity.
 5. **CPU Fallback Backend:**
-   - OpenGL compute kernels (`Gl43ComputeBackend`) currently accept only inviscid fluids ($\mu = 0, \sigma = 0$). Any authored fluid with $\mu > 0$ or $\sigma > 0$ automatically executes on the deterministic CPU SPH/PBF backend (`CpuFallbackComputeBackend`).
+   - OpenGL compute kernels (`Gl43ComputeBackend`) hiện chỉ nhận fluid **WCSPH, inviscid và
+     không surface tension** — điều kiện thật là
+     `solver() == WCSPH && surfaceTension() <= 0 && viscosity() <= 0`
+     (`Gl43ComputeBackend.supportsFluidSpec`). Nghĩa là PBF cũng bị loại, không chỉ fluid có
+     $\mu > 0$ hay $\sigma > 0$. Mọi trường hợp bị loại chạy trên backend CPU
+     (`CpuFallbackComputeBackend`).
 6. **Slime Model Scope:**
    - Slime in V1 is modeled as a viscous, cohesive droplet cluster. It does not include continuous viscoelastic sheet meshes, tensile stringing, or plastic shape retention.
 7. **Solid Contact Only:**

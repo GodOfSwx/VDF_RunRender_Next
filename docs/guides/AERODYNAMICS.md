@@ -198,15 +198,26 @@ Sau khi sửa resource pack đang bật:
 
 Server giữ timeline, lên lịch Start ở `level.getGameTime() + 2`, gửi Start/Stop/Control và hỗ trợ late join. Client tự mô phỏng/present effect; server không lấy mẫu terrain hay sinh geometry. Height/color ground có thể khác giữa các client, vì vậy không dùng ground mesh làm hash parity bắt buộc.
 
-Caller phải cấp TTL đủ cho tail muốn quan sát. Với range > 0, upper bound bảo thủ:
+Caller phải cấp TTL đủ cho tail muốn quan sát. Server chỉ **nâng** TTL caller đưa lên,
+không tự hạ: `ServerVfxPlayback.computeMovingLifetimeTicks` (nguồn: file cùng tên) trả về
+`max(requestedLifetimeTicks, minLifetime)` với
 
 ```text
-groundTail = ground.enabled && ground.opacity_scale > 0 ? ground.recovery_seconds : 0
-tailBound  = max(.01, wake_fade_end_after_flight_seconds, groundTail)
-minTTL     = ceil((range / speed + tailBound + .10) / .05) ticks
+// chỉ áp dụng khi WakeSequencePlayback.enabled(definition); nếu không, trả nguyên TTL caller
+wakeLifetime = parameters "wake_max_lifetime", fallback "max_lifetime", mặc định 0.5 (giây)
+flightDuration = pathLength / speed        // pathLength từ MotionPaths.between(distance, motion)
+minLifetime    = ceil((flightDuration + wakeLifetime + 0.1) / 0.05) ticks
 ```
 
-API nhận 1..1200 ticks; nếu upper bound vượt giới hạn, giảm thời gian effect hoặc thay cách phát phù hợp. Địa hình thực có thể không sinh ground, nhưng server không biết trước nên có thể giữ upper bound này. Caller TTL ngắn hoặc Stop chủ động có thể cắt effect trước natural completion; client không tự kéo dài retention của server.
+Không có số hạng `ground.recovery_seconds` và không có `wake_fade_end_after_flight_seconds`
+trong công thức; ground tail **không** được server cộng vào TTL, nên với ground bật lâu hơn
+wake, caller phải tự nâng TTL nếu muốn thấy hết dải ground. Bản trước của mục này mô tả một
+công thức không tồn tại trong source.
+
+API nhận 1..1200 ticks (`VfxPayloads.MAX_LIFETIME_TICKS`); nếu `minLifetime` vượt giới hạn,
+`computeMovingLifetimeTicks` ném `IllegalArgumentException` chứ không âm thầm cắt. Caller
+TTL ngắn hoặc Stop chủ động có thể cắt effect trước natural completion; client không tự kéo
+dài retention của server.
 
 ## Giới hạn và kiểm chứng
 

@@ -1,4 +1,10 @@
-param([ValidateSet('run','test','testgl','build','core','alloc','benchmark')][string]$Action='run')
+param(
+    [ValidateSet('run','test','testgl','build','core','alloc','benchmark')][string]$Action='run',
+    # Gradle property overrides, e.g. -Property distortionPreview=true,volumePreview=true.
+    # The build reads these to enable the opt-in preview capability (runtime/build.gradle);
+    # without this passthrough the only route was calling gradlew directly.
+    [string[]]$Property=@()
+)
 $ErrorActionPreference='Stop'
 $javaPath=$env:JAVA_HOME
 if (-not $javaPath -or -not (Test-Path -LiteralPath "$javaPath\bin\java.exe")) {
@@ -20,14 +26,15 @@ if ($env:JAVA_TOOL_OPTIONS) {
 # adds GL correctness on the target machine; timing requires explicit 'benchmark'.
 [string[]]$tasks=switch($Action){
     'run'    {@(':runtime:runClient')}
-    'test'   {@(':core:check',':runtime:test',':runtime:jar')}
-    'testgl' {@(':core:check',':runtime:test',':runtime:testGl',':runtime:jar')}
+    'test'   {@(':core:check',':gameplay:check',':runtime:test',':runtime:jar')}
+    'testgl' {@(':core:check',':gameplay:check',':runtime:test',':runtime:testGl',':runtime:jar')}
     'core'   {@(':core:check')}
     'alloc'  {@(':core:allocationTest')}
     'benchmark' {@(':runtime:benchmark')}
     'build'  {@(':runtime:jar')}}
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    & .\gradlew.bat @tasks --offline --no-daemon --console=plain --max-workers=1
+    [string[]]$props = @($Property | Where-Object { $_ -and $_.Trim() } | ForEach-Object { "-P$($_.Trim())" })
+    & .\gradlew.bat @tasks @props --offline --no-daemon --console=plain --max-workers=1
     if ($LASTEXITCODE -ne 0) {throw "Gradle failed with exit code $LASTEXITCODE"}
 } finally {Pop-Location}

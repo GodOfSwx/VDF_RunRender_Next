@@ -1,6 +1,6 @@
 # Kế hoạch sửa tận gốc Core và tích hợp Runtime
 
-**Phần thực thi tiếp theo:** [Mục 15 — đóng bốn hạng mục còn lại](#closure-plan).
+**Phần thực thi tiếp theo:** [Mục 15 — các hạng mục còn lại](#closure-plan).
 Các mục G0–G8 bên dưới giữ thiết kế gốc; Mục 15 dùng implementation sau các vòng
 sửa và là căn cứ ưu tiên cho đợt tiếp theo. Đây là kế hoạch, chưa phải xác nhận
 bốn hạng mục đã hoàn tất.
@@ -12,8 +12,15 @@ lượng hoặc danh sách “54 lỗi” của báo cáo cũ.
 
 Mục tiêu là thống nhất contract vật lý, làm rõ quyền sở hữu state/timeline,
 bảo vệ replay và tương thích dữ liệu, rồi mới giảm phần tự viết trùng có lợi.
-Không gộp toàn bộ solver, thay kiến trúc hai module hoặc viết lại renderer chỉ
+Không gộp toàn bộ solver, đổi kiến trúc module (hiện `core`, `gameplay`, `runtime`)
+hoặc viết lại renderer chỉ
 để đơn giản hóa tên lớp hay làm test xanh.
+
+**Điều chỉnh phạm vi ngày 2026-10-28:** người dùng đã bỏ K3 đa CPU/OS,
+chỉ yêu cầu Windows. K3 đóng do bỏ phạm vi, không phải portability PASS;
+các yêu cầu matrix trong thiết kế gốc không còn là gate release. Raw-state
+capture được lập kế hoạch độc lập tại
+[RAW_STATE_CAPTURE_IMPLEMENTATION_PLAN.md](RAW_STATE_CAPTURE_IMPLEMENTATION_PLAN.md).
 
 ## 1. Phạm vi, ràng buộc và kết quả cần đạt
 
@@ -167,17 +174,19 @@ ngưỡng kích hoạt. Cần test đơn vị và đầu-cuối cho cả hai tr�
    thành 100. Migration sang canonical phải có range hợp lệ được thiết kế hoặc
    báo không thể chuyển tự động. Áp tương tự các giá trị biên sau conversion.
 4. [CoreCheckpointCodec](../../src/core/java/dev/archetype/vfx/core/playback/CoreCheckpointCodec.java)
-   hiện ghi schema 9 và đọc 1–9. Chỉ tăng schema nếu layout/representation cần
+   đọc/ghi schema 10 và mang `executionRevision`; restore từ chối schema <10 với
+   `CORE_CHECKPOINT_REVISION` (trạng thái 2026-11-09). Chỉ tăng schema nếu
+   layout/representation cần
    đổi; thay công thức cần ruleset identity ngay cả khi layout không đổi. Mọi
    fixture cũ phải có kết quả rõ: restore hợp lệ, migration được hỗ trợ hoặc
    reject có lý do. Không hứa mọi schema cũ đều tiếp tục được mọi physics mới.
    Fingerprint mới bao gồm definition đã resolve, profile diễn giải và revision
    thực thi; checkpoint phải lưu/kiểm identity đó trước commit. Với checkpoint
    cũ không có revision: chỉ cho continuation nếu có mapping phiên bản nguồn
-   đáng tin và đường tương thích đã test; không suy từ schema 9/fingerprint JSON
+   đáng tin và đường tương thích đã test; không suy từ schema cũ (<10)/fingerprint JSON
    rằng luật khớp. Nếu không xác định được, reject rõ và cho restart từ asset.
 5. [VfxNetwork](../../src/next/java/dev/vdfrunrender/network/VfxNetwork.java)
-   hiện dùng registrar `"2"`. Thiết kế phát hiện client khác definition/ruleset
+   hiện dùng registrar `"3"` (protocol 3: execution-law revision). Thiết kế phát hiện client khác definition/ruleset
    trước replay chung; lựa chọn handshake/profile hoặc version bump theo thay
    đổi wire thực tế. Giữ payload và lịch server khi không cần đổi. Protocol 2
    tự nó không chứng minh hai client dùng cùng luật vật lý.
@@ -361,7 +370,8 @@ stretch/bend/topology; có phép đo workload đại diện trước/sau.
 **File:** `src/core/java/dev/archetype/vfx/core/definition/VdfComponentDecoder.java`,
 `definition/ParticleGeometryParser.java`,
 [ClothSpec](../../src/core/java/dev/archetype/vfx/core/ClothSpec.java),
-[RodSpec](../../src/core/java/dev/archetype/vfx/core/RodSpec.java), `ParticleForceField`.
+[RodSpec](../../src/core/java/dev/archetype/vfx/core/RodSpec.java), và nested record
+`Model.ParticleForceField` (trong `Model.java`; không có file `ParticleForceField.java` riêng).
 Helper typed decoder dự kiến là file mới; tên/vị trí chốt theo dependency Core.
 
 - Trước refactor, test cùng fixtures qua đủ bốn entrypoint: mọi loại field,
@@ -498,9 +508,13 @@ Multiplayer: ít nhất 10 shared ticks và 10 fluid checkpoints theo quy tắc 
 control/paused late join. Không dùng fluid parity để suy ra mesh parity.
 
 Dynamic mesh: giữ kiểm tra geometry/cull/wire/pause/expiry, scene đơn và mixed.
-Verifier hiện in mục tiêu `solveMsP95 <= 3 ms` nhưng chưa assert ngưỡng đó; nếu
-dùng làm acceptance phải sửa verifier và thêm negative fixture vượt budget
-thực sự trả fail. Target solve/publish/submit cần gắn hardware/workload; không
+Verifier **đã** assert ngưỡng: `tools/run-dynamic-mesh-probe.py` khai báo budget
+`solve 3.0 / publish 1.0 / submit 2.0 ms` và `require(summary["p95"] <= budget, …)`
+trả fail; negative fixture có trong `tools/test_dynamic_mesh_verifier.py`
+(`test_solve_budget_exceeded_fails`, `test_false_success_with_bad_budget_still_fails`).
+Trạng thái 2026-11-09. Report mới nhất (`runtime/build/reports/dynamic-mesh-probe/result.json`)
+có `solveBudgetMet=false` với p95 ≈13.85 ms → K1 tiếp tục FAIL, đúng như mục 15.
+Target solve/publish/submit cần gắn hardware/workload; không
 hứa mọi máy đạt số ms chưa đo. Thay đổi verifier là gói tools có test input/
 output/exit status, không chỉ sửa chuỗi báo cáo.
 
@@ -565,28 +579,29 @@ chưa biết khả năng môi trường thực thi.
 
 <a id="closure-plan"></a>
 
-## 15. Kế hoạch đóng bốn hạng mục còn lại
+## 15. Kế hoạch đóng các hạng mục còn lại
 
 ### 15.1 Mục tiêu và thứ tự triển khai
 
 Không mở lại các lỗi correctness đã đóng chỉ để đổi cấu trúc code. Đợt này
-tập trung đúng bốn đầu việc dưới đây; G7 tái sử dụng/refactor vẫn là tùy chọn.
+tập trung K1/K2/K4; K3 đã đóng do bỏ phạm vi đa nền tảng. G7 tái sử dụng/refactor
+vẫn là tùy chọn. Raw-state capture độc lập theo kế hoạch được liên kết ở đầu file.
 
 | Mã | Việc cần đóng | Điều kiện đóng bắt buộc |
 |---|---|---|
 | K1 | Hiệu năng scene hỗn hợp | Giữ nguyên workload chuẩn CPU; metric advance hiện hành p95 ≤3 ms, publish ≤1 ms; không đánh đổi vật lý để giảm thời gian |
 | K2 | Tear trong client thật | Fixture thực sự đi qua ngưỡng rách; topology, hình ảnh, control, checkpoint và cleanup đúng qua Core→Runtime→vanilla render |
-| K3 | Determinism đa CPU/OS | Cùng bundle/input/ruleset CPU cho state/hash khớp trên matrix tối thiểu Windows x86_64, Linux x86_64 và Linux ARM64 |
+| K3 | ĐÓNG — bỏ phạm vi đa CPU/OS theo người dùng 2026-10-28 | Chỉ hỗ trợ Windows; raw-state capture có kế hoạch riêng, không yêu cầu matrix |
 | K4 | Allocation render backend | Có phép đo steady-state tách khỏi capture/PNG; tổng Java allocation của measured backend call path đạt 0 byte; tách rõ native/driver và mọi claim hẹp hơn |
 
-Thứ tự: **H0 baseline → H1 chuẩn hóa phép đo → K4 → K1 → K2 → K3 → H2 tích hợp**.
-Chuẩn bị runner K3 có thể làm sớm; lần chạy matrix dùng để đóng việc phải sau
-thay đổi production cuối cùng. K4 đi trước K1 để profiling không lẫn allocation
-của công cụ chụp ảnh; K2 đi trước matrix cuối để dataset có cả tear/topology.
+Thứ tự: **H0 baseline → H1 chuẩn hóa phép đo → K4 → K1 → K2 → H2 tích hợp**.
+K4 đi trước K1 để profiling không lẫn allocation của công cụ chụp ảnh.
+K2 kiểm tear/topology trong client; không còn bước matrix đa nền tảng sau K2.
 Không chạy đồng thời benchmark, Gradle nặng và các client probe.
 
 Owner: Runtime/probe specialist phụ trách H1/K4/K2; Core/performance specialist
-phụ trách K1; Core/replay + tools phụ trách K3; QA xác nhận H0/H2 và từng cổng.
+phụ trách K1; Core/replay + tools phụ trách raw-state capture riêng; QA xác nhận
+H0/H2 và từng cổng.
 Thay đổi chung ở `CoreMeshPlayback`, solver, codec và runner phải bàn giao tuần
 tự. Nếu tối ưu đụng rendering, protocol hoặc luật vật lý, specialist tương ứng
 review trước khi đưa vào đợt tích hợp.
@@ -743,7 +758,11 @@ fail được candidate vượt ngưỡng. Không cam kết mức tăng FPS từ
 
 **Scope:** mở rộng `DynamicMeshRenderProbe`/launcher hiện có, thêm asset probe
 tách biệt dưới `src/next/resources/assets/vdfrunrender/vdf/test/` và
-regression Core/Runtime. Tên các asset/test mới là deliverable, chưa tồn tại.
+regression Core/Runtime. Trạng thái 2026-11-09: các deliverable này **đã tồn tại** —
+`vdf/test/mesh_tear.vdf.json`, `tests/client/.../render/MeshTearRenderProbe.java`,
+`tools/run-mesh-tear-probe.py`, `tools/tests/test_mesh_tear_probe.py`, và
+`runtime/build.gradle` đăng ký `meshTearProbe`. Việc còn mở là chạy probe trên
+source cuối và đọc kết quả, không phải tạo file.
 
 1. Thiết kế fixture cloth có pin/anchor motion hoặc force xác định tạo stretch
    đi qua authored ratio 1.5; lực, seed, dt và sample times cố định. Không gọi
@@ -784,57 +803,15 @@ verifier fail đúng lỗi. Core unit pass hay ảnh cloth vẫn nguyên không 
 Nếu sửa shared simulation, thêm case tear vào hai-client probe và so ít nhất
 10 checkpoint chung ở cả trước và sau tear, cùng paused late join sau tear.
 
-### 15.7 K3 — Gói kiểm chứng determinism đa môi trường
+### 15.7 K3 — Đã đóng do bỏ phạm vi đa nền tảng
 
-**Scope dự kiến:** runner Java thuần trong source set/test-tool phù hợp của
-Core, fixtures literal và launcher/compare tool dưới `tools/`; mở rộng các
-regression replay/math hiện có. Không kéo Minecraft/JOML/LWJGL vào Core.
+Người dùng xác nhận ngày 2026-10-28: chỉ cần Windows. Bỏ nghĩa vụ matrix
+Windows/Linux/ARM64; không suy từ quyết định này rằng portability đã được
+kiểm chứng. Giữ runner/bundle cho regression hữu ích trên Windows.
 
-1. Chuẩn bị bundle chạy bằng Java 21, gồm runner, đúng Core build, Gson và
-   fixtures/input facts; kèm SHA-256 và lệnh Windows/Linux. Không build lại
-   mỗi máy rồi giả định là cùng artifact. Nếu dùng CI, pin JDK/dependencies
-   và so artifact identity; repo hiện chưa có cấu hình `.github`, không coi
-   matrix đã sẵn hay tự chọn một dịch vụ có phí.
-2. Dataset bao phủ particle point/sphere, expression folding↔runtime,
-   stochastic force fields, cloth/rod, shear/tear, fluid WCSPH/PBF 16 hạt thực
-   seed 47001; thêm các seed hợp lệ 0/1/424242 và cận được schema cho phép.
-   Timeline có activation lệch lưới, partition khác nhau theo contract,
-   phase self-loop/on-off-on, parameter control, pause/seek/checkpoint/late join.
-3. Freeze world/collision/attachment facts theo event/tick trong input bundle;
-   không dùng world Minecraft ngẫu nhiên, wall clock hay input sinh bằng math
-   khác nhau trên từng máy để làm nguồn facts. CPU backend là profile exact;
-   GPU chạy profile khác và không được tính thay CPU portability.
-4. Ghi canonical state stream tại từng mốc: time/phase/RNG/counters, particle
-   state, mesh topology, solver state cần cho continuation, schema/revision.
-   Encode thứ tự trường/index xác định, UTF-8 và raw floating-point bits;
-   không hash identity object, timing diagnostics hoặc stringify theo locale.
-   Dùng state serializer đầy đủ; không bỏ trường authoritative chỉ để hash khớp.
-5. So digest và xuất first differing field/tick/component cùng bit pattern.
-   Negative test: đổi một input, seed, revision hoặc một bit state phải bị
-   phát hiện; report thiếu/corrupt/run sai identity phải fail. Exact comparison
-   không được âm thầm đổi sang epsilon. Math tolerance là bài kiểm accuracy
-   riêng, không thay thế guarantee bitwise.
-   Giữ reference golden có version/nguồn gốc được QA duyệt; các fixture toán
-   đơn giản còn có expected độc lập (analytic/reference), không chỉ hai instance
-   cùng sai nhưng khớp nhau. Không tự regenerate golden để hấp thụ mismatch;
-   mọi đổi golden phải đi cùng lý do contract/ruleset và review tác động.
-6. Matrix đóng việc tối thiểu: Windows x86_64 + Linux x86_64 + Linux ARM64,
-   Java 21 cùng vendor/patch/build tương ứng kiến trúc đã ghi. Mỗi cell chạy
-   cùng bundle ít nhất hai lần; so nội bộ và so chéo toàn dataset. Nếu thêm
-   claim vendor/JDK patch/macOS thì thêm cell tương ứng, không suy rộng.
-7. Nếu mismatch: khoanh first difference; phân biệt math, RNG consumption,
-   unordered traversal, timestep/reduction và input. Sửa tại owner với repro
-   độc lập. Với sin/cos, cân nhắc deterministic no-allocation implementation
-   hoặc profile guarantee hẹp hơn, có review accuracy/performance. Không đổi
-   sang `StrictMath` hàng loạt rồi bỏ qua allocation đã từng đo.
-8. Sau mọi thay đổi authoritative cuối cùng, chạy lại toàn bộ cell và gate
-   K1/K4 liên quan. Gói “đã chuẩn bị trên Windows” chỉ đóng runner, không đóng
-   portability. Nếu chưa có Linux/ARM64, ghi dependency môi trường còn mở,
-   cung cấp bundle/lệnh thu kết quả; không thay nó bằng hai client cùng máy.
-
-**Đạt K3:** matrix tối thiểu có raw outputs, exact hashes/state khớp và metadata
-cùng artifact/profile; diagnostic đủ tái hiện khác biệt. Chỉ miền đã kiểm chứng
-được công bố là portable. Không hứa toàn bộ JVM/hardware đều khớp từ ba cell.
+Việc tiếp theo là hoàn thiện raw-state capture, theo
+[kế hoạch độc lập](RAW_STATE_CAPTURE_IMPLEMENTATION_PLAN.md). Không cần
+mua môi trường, tạo CI/cloud, đổi Math/StrictMath hoặc chạy client cho việc đó.
 
 ### 15.8 H2 — Cổng đóng toàn đợt và bàn giao
 
@@ -842,7 +819,8 @@ cùng artifact/profile; diagnostic đủ tái hiện khác biệt. Chỉ miền 
    xác nhận Core check/allocation/boundary/coverage, runtime tests và JAR.
    Không dùng UP-TO-DATE làm bằng chứng red→green hay benchmark mới.
 2. Chạy mới các launcher hiện có theo behavior đổi; đọc prerequisites/tasks
-   trước khi launch. Lệnh dưới đây đã tồn tại, còn runner K3 là deliverable mới:
+   trước khi launch. Các launcher dưới đây đã tồn tại; không tự chạy client
+   cho công việc raw-state capture headless:
 
    ```powershell
    python tools/run-dynamic-mesh-probe.py
@@ -852,20 +830,21 @@ cùng artifact/profile; diagnostic đủ tái hiện khác biệt. Chỉ miền 
    ```
 
 3. QA đối chiếu actual diff, manifest/source identity, raw samples, captures,
-   hash host/guest và matrix. Kiểm failure/skip/fallback path; không chỉ đọc
+   hash host/guest và state replay trên Windows. Kiểm failure/skip/fallback path; không chỉ đọc
    `success=true`. CPU performance, allocation, real rendering, multiplayer
-   và portability có kết luận riêng.
+   có kết luận riêng; portability ngoài Windows không thuộc scope hiện tại.
 4. Bàn giao một bộ kết quả theo run ID dưới build reports: manifest, raw timing,
-   allocation attribution, JFR nếu dùng, ảnh/telemetry tear, matrix per-cell và
+   allocation attribution, JFR nếu dùng, ảnh/telemetry tear, state Windows và
    verifier exit status. Không rải thêm status/history Markdown; cập nhật mục
    này, DNA/guide liên quan theo implementation cuối.
-5. Chỉ ghi **4/4 đã đóng** khi cả K1–K4 đạt đúng scope. Với K4, nếu vanilla/
+5. Chỉ ghi **các gate còn nhận làm đã đạt** khi K1/K2/K4 đạt đúng scope; K3
+   ghi riêng là đóng do bỏ phạm vi. Với K4, nếu vanilla/
    driver còn allocation, thu hẹp claim bằng bằng chứng và giữ mục tiêu toàn
-   backend mở; không gộp vào “0 byte” của geometry CPU. Với K3, thiếu máy là
-   chưa kiểm chứng. Với K1, 14 ms vẫn là không đạt dù các suite correctness xanh.
+   backend mở; không gộp vào “0 byte” của geometry CPU. Với K1, 14 ms vẫn là
+   không đạt dù các suite correctness xanh.
 
 Mốc bàn giao kỹ thuật: H0/H1 cho harness đúng → K4 cho allocation có attribution
-→ K1 cho hiệu năng đạt → K2 cho tear thực → K3 cho matrix → H2 cho kiểm chứng
+→ K1 cho hiệu năng đạt → K2 cho tear thực → H2 cho kiểm chứng
 chung. Không cam kết số ngày hoặc mức tăng FPS chưa đo. Phương án tốt hơn được
 thử có giới hạn, so cùng fixtures/workload và cập nhật kế hoạch theo Mục 13;
 không kéo dài prototype vô hạn hay đổi mục tiêu để kết thúc sớm.
