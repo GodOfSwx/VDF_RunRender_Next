@@ -121,6 +121,12 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+
+// Production code must compile without javac lint warnings, matching :core. This module currently
+// produces none under -Xlint:all, so the flag costs nothing and stops the first one from landing.
+tasks.named('compileJava', JavaCompile) {
+    options.compilerArgs.addAll(['-Xlint:all', '-Werror'])
+}
 tasks.named('test') { useJUnitPlatform() }
 
 tasks.register('verifyGameplayBoundary', VerifyGameplayBoundaryTask) {
@@ -131,3 +137,4 @@ tasks.register('verifyGameplayBoundary', VerifyGameplayBoundaryTask) {
 }
 
 tasks.named('check') { dependsOn tasks.named('verifyGameplayBoundary') }
+

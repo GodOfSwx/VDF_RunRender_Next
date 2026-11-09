@@ -293,3 +293,16 @@ if (providers.gradleProperty('wakeRenderProbe').isPresent()) {
     neoForge.runs.client.jvmArgument('-Dvdfrunrender.wakeRenderProbe=true')
     neoForge.runs.client.programArguments.addAll('--quickPlaySingleplayer', 'probe-world', '--width', '640', '--height', '480')
 }
+// Warnings are visible here but do NOT fail the build, unlike :core and :gameplay. Eight remain:
+//   - seven deprecations inside Minecraft/NeoForge APIs: GuiGraphics.drawManaged (x3),
+//     EventBusSubscriber.Bus (x2), BakedModel.getQuads, TextureAtlas.LOCATION_BLOCKS;
+//   - one redundant int cast in VdfEffectBrowserScreen, which is NOT fixed on purpose: that file is
+//     hash-pinned in source-provenance.json under "panelAmendments" with a documented reason, and
+//     RuntimeBridgeTest enforces it. Rewriting the pin to silence a cast would launder a
+//     user-approved UI provenance record for a cosmetic gain.
+// Enabling -Werror would block every build until the upstream APIs are replaced, so the flag is
+// deliberately absent. Re-check with:
+//   .\gradlew.bat :runtime:compileJava --rerun-tasks   then grep "warning:"
+tasks.named('compileJava', JavaCompile) {
+    options.compilerArgs.addAll(['-Xlint:all'])
+}

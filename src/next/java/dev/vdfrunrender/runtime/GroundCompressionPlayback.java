@@ -210,7 +210,9 @@ public final class GroundCompressionPlayback {
                 int blockX = (int) Math.floor(x);
                 int blockZ = (int) Math.floor(z);
                 block.set(blockX, level.getMinBuildHeight(), blockZ);
-                if (!level.hasChunkAt(block)) return false;
+                // LevelReader.hasChunkAt(BlockPos) is deprecated; the chunk-source form is what the
+                // projectile and laser adapters already use, and it is not deprecated.
+                if (!level.getChunkSource().hasChunk(blockX >> 4, blockZ >> 4)) return false;
                 int surface = level.getHeight(terrainHeightmapType(), blockX, blockZ);
                 if (surface <= level.getMinBuildHeight()) return false;
                 block.set(blockX, surface - 1, blockZ);

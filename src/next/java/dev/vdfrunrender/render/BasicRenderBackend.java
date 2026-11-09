@@ -671,7 +671,7 @@ public final class BasicRenderBackend implements RenderBackend {
             float[] tint=materialFrames.tint(componentId);if(tint==null)continue;
             var output=buffer(buffers,wire?PlaybackRenderTypes.WIRE:PlaybackRenderTypes.fluidSurface(surfaces.blends[index]));
             long before=profiling?countedVertices.vertices():0;
-            float r=(float)(presentation.red()*tint[0]),g=(float)(presentation.green()*tint[1]),b=(float)(presentation.blue()*tint[2]);
+            float r=presentation.red()*tint[0],g=presentation.green()*tint[1],b=presentation.blue()*tint[2];
             float a=presentation.alpha()*tint[3];
             float[] data=mesh.vertices;
             double ox=presentation.renderOriginX()-camera.x,oy=presentation.renderOriginY()-camera.y,oz=presentation.renderOriginZ()-camera.z;
