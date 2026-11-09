@@ -69,6 +69,26 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   ai quyết định vị trí/va chạm/sát thương và payload mang state/input nào;
   theo server caller và consumer, xác nhận hành vi với người dùng khi contract còn mở.
 
+## RR-RISK-COUPLING
+
+- **Phạm vi/trạng thái:** Core playback; **chưa xác minh** — không có test canh.
+- **Nguồn đã xem:** `FluidSolidCoupler`, `FluidCouplingSpec`, `SoftBodySpec.couplingGroup`,
+  `HalfEdgeFluidSurface`, `CoreParticlePlayback` (fluid advance), `PlaybackEngine` (tick order).
+- **Nội dung:** `soft_body.coupling_group` và `fluid.coupling.group` đều decode được và
+  tồn tại trong spec, nhưng không chỗ nào trong `src/core/.../playback/` đọc chúng. Một
+  definition khai báo cặp group khớp nhau vẫn mô phỏng hai vật thể độc lập, không có
+  chẩn đoán. `FluidClothCouplingContractTest` **không** khóa hành vi này: case
+  `playbackDoesNotConsumeTheAuthoredCoupling` kết thúc bằng `assertTrue(true)`.
+- **Đã thử và thất bại:** nối `FluidSolidCoupler` vào tick (chèn giữa fluid advance và
+  `meshes.stepTo`) chạy được — đo 584 lần giải contact, 24 hạt, 976 tam giác —
+  nhưng cloth dịch chuyển **đúng 0.0**. Chưa tìm ra nguyên nhân (nghi constraint
+  projection hoặc contact state trong `DynamicXpbdCloth.step` ghi đè
+  `commitCoupling`). Toàn bộ wiring đã revert; không để lại code chưa chứng minh.
+- **Giải quyết/kiểm tra lại:** cần scenario phân biệt được coupled vs uncoupled bằng
+  vị trí cloth đo được, rồi mới nối lại. Bất kỳ thay đổi nào vào
+  `DynamicXpbdCloth.step()` ảnh hưởng **mọi** cloth V2, nên cần quyết định của người
+  dùng trước.
+
 ## RR-RISK-REPORTS
 
 - **Phạm vi/trạng thái:** verification/performance; **chưa xác minh** tình trạng

@@ -15,12 +15,42 @@ Not everything under `assets/vdfrunrender/vdf/` is a definition. Both shapes shi
 | Shape | Distinguishing keys | Validated by |
 |---|---|---|
 | Definition | `paths`, `geometries`, `materials`, `components`, `composition` | `VdfLoader.load` |
-| Template reference | `vdf_version`, `id`, `runrender` only | `VisualTemplates.reference`, then resolved against `assets/vdfrunrender/vfx_templates` before Core sees it |
+| Template reference | `vdf_version`, `id`, `runrender` only | `VisualTemplates.reference` for shape, then the named `runrender.template` must resolve to a file under `assets/vdfrunrender/vfx_templates` |
 
 A template reference is *not* loadable by `VdfLoader` — it has no `paths`, so it fails with
 `CORE_TYPE at paths: Array required`. That message reads like a broken asset but means "this file is
 a reference, not a definition". The shipped corpus currently holds 70 definitions and 13
 references, both counted by `AllShippedAssetsDecodeTest`; re-run it rather than quoting these.
+
+## Quick VDF versus extended VDF
+
+These are two different grammars and confusing them is the most common authoring error after the
+fluid trap below.
+
+**Extended VDF** is what `VdfLoader` accepts and what the tables in this document describe. A
+document is extended when it carries `paths`, `geometries`, `materials`, `components` and
+`composition` at the top level. That is the shape of everything under
+`assets/vdfrunrender/vdf/{test,gameplay,distortion_test,volume_test,audit}`.
+
+**Quick VDF** is the authoring shorthand. A document is Quick when it carries a `quick` object and
+no top-level `geometries`. It is expanded into the extended form before decoding. Two places care
+about the distinction:
+
+- `VisualTemplates` requires every resolved template target to be Quick:
+  `if (!source.has("quick")) throw invalid("Visual template must be Core Quick VDF: " + id)`
+  (`VisualTemplates.java:41`). A template that is extended **cannot** be used as a template target.
+- A patch document carries `runrender` and is itself only a reference: it must name a `template`,
+  and it may add `overrides` or `add_layers` (`VisualTemplates.java:14` declares those fields,
+  `:57` is where they are applied).
+
+`AllShippedAssetsDecodeTest` checks both rules: it walks `vfx_templates/`, asserts each file is
+either a Quick document (`quick`) or a patch (`runrender` + `template`), and asserts every template
+named by a shipped asset actually exists. Before that check existed, deleting a referenced template
+left the suite green and failed only in the game.
+
+What this document does **not** yet cover: the Quick VDF field tables themselves. They live in the
+`QuickVdf*Authoring` classes under `src/core/.../authoring/` and are a separate schema from the one
+below. Do not read the tables below as applying to a `quick` document.
 
 ## Top level
 
@@ -148,13 +178,25 @@ V2 rods additionally reject material torsion: `RodSpec` forbids
 into the specs. Nothing in `src/core/.../playback/` reads either one, so a definition that authors
 a matching pair still simulates the two bodies independently. There is no diagnostic for this.
 
-`FluidClothCouplingContractTest` pins the current behaviour so that wiring the coupler later is a
-deliberate change with a red test to update, rather than a silent behaviour change.
+**This is not locked by a test.** An earlier version of this document claimed
+`FluidClothCouplingContractTest` pins the behaviour; it does not. That file exists and its
+`couplingAuthoredOnBothSidesReachesTheDecodedSpecs` case genuinely asserts that both sides survive
+decoding, but the companion case ends in a bare `assertTrue(true)` and asserts nothing about
+playback. So a future change that starts applying the coupling would turn **no test red**. Treat the
+paragraph above as a statement about source read at writing time, not as a guarded contract.
+
+Making it guarded needs a discriminator that does not exist yet: a scenario where coupled and
+uncoupled playback produce measurably different cloth positions. An attempt during this work did
+wire the coupler into the tick and observed 584 contact resolutions, yet the cloth moved by exactly
+zero; the cause was not found and the wiring was reverted rather than left in place. See
+`docs/agent-memory/RISKS_AND_UNKNOWNS.md`.
 
 ## Verified against
 
 - `VdfLoader.load` on all 83 shipped assets: 70 definitions + 13 template references, 0 failures
   (`AllShippedAssetsDecodeTest`).
+- Every template named by a shipped asset resolves to a file under `vfx_templates/`
+  (`AllShippedAssetsDecodeTest.everyTemplateTargetResolves`).
 - Missing translations: 0 (`LangResourceCompletenessTest`).
 
 Any number in this document should be re-derived with the named test rather than quoted, because

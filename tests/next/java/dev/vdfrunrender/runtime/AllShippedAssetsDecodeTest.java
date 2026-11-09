@@ -1,5 +1,7 @@
 package dev.vdfrunrender.runtime;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import dev.archetype.vfx.core.CoreException;
 import dev.archetype.vfx.core.Model;
 import dev.archetype.vfx.core.VdfLoader;
@@ -12,7 +14,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,7 +40,12 @@ import static org.junit.jupiter.api.Assertions.*;
  *       before Core ever sees it.</li>
  * </ul>
  * Treating the second kind as a definition reports 13 phantom failures, so the shape is detected
- * and the reference validated by its own contract ({@code VisualTemplates.reference}).
+ * and the reference validated by its own contract.
+ *
+ * <p>A reference is not validated by shape alone: its {@code runrender.template} must resolve to a
+ * file that exists. Checking only the shape would pass a document pointing at a template somebody
+ * deleted, which fails at load time in the game with a message about a missing resource rather than
+ * about a broken asset.
  *
  * <p>This asserts decodability, not appearance: a definition that loads may still look wrong. It
  * is the cheapest check that catches the failure mode that actually shipped before — an asset
@@ -44,10 +54,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class AllShippedAssetsDecodeTest {
 
     private static final String ASSET_ROOT = "/assets/vdfrunrender/vdf";
+    private static final String TEMPLATE_ROOT = "/assets/vdfrunrender/vfx_templates";
 
-    private static List<Path> assetFiles() throws URISyntaxException, IOException {
-        URL root = AllShippedAssetsDecodeTest.class.getResource(ASSET_ROOT);
-        assertNotNull(root, "asset root not on the test classpath: " + ASSET_ROOT);
+    private static List<Path> filesUnder(String resourceRoot)
+            throws URISyntaxException, IOException {
+        URL root = AllShippedAssetsDecodeTest.class.getResource(resourceRoot);
+        assertNotNull(root, "resource root not on the test classpath: " + resourceRoot);
         try (Stream<Path> walk = Files.walk(Path.of(root.toURI()))) {
             return walk.filter(Files::isRegularFile)
                     .filter(p -> p.getFileName().toString().endsWith(".json"))
@@ -56,8 +68,37 @@ class AllShippedAssetsDecodeTest {
         }
     }
 
-    private static boolean isTemplateReference(com.google.gson.JsonObject json) {
+    private static List<Path> assetFiles() throws URISyntaxException, IOException {
+        return filesUnder(ASSET_ROOT);
+    }
+
+    private static boolean isTemplateReference(JsonObject json) {
         return json.has("runrender") && !json.has("geometries");
+    }
+
+    /**
+     * Template ids that have a backing file, derived from the directory contents.
+     *
+     * <p>{@code VisualTemplates.TEMPLATE_FILES} maps an id through a Minecraft
+     * {@code FileToIdConverter} with a {@code vfx_templates/} prefix and a {@code .json} suffix, so
+     * the file name IS the id. Reading the directory reproduces that mapping without needing the
+     * resource manager.
+     */
+    private static Set<String> availableTemplateIds() throws URISyntaxException, IOException {
+        Set<String> ids = new TreeSet<>();
+        for (Path file : filesUnder(TEMPLATE_ROOT)) {
+            String name = file.getFileName().toString();
+            ids.add(name.substring(0, name.length() - ".json".length()));
+        }
+        return ids;
+    }
+
+    private static String jsonString(JsonObject object, String field) {
+        var value = object.get(field);
+        assertNotNull(value, "missing field " + field);
+        assertTrue(value.isJsonPrimitive() && value.getAsJsonPrimitive().isString(),
+                "field " + field + " must be a string");
+        return value.getAsString();
     }
 
     @Test
@@ -65,20 +106,26 @@ class AllShippedAssetsDecodeTest {
         List<Path> files = assetFiles();
         assertFalse(files.isEmpty(), "no assets found under " + ASSET_ROOT);
 
+        Set<String> templates = availableTemplateIds();
         List<String> failures = new ArrayList<>();
         int definitions = 0, references = 0;
         for (Path file : files) {
             String text = Files.readString(file, StandardCharsets.UTF_8);
             try {
-                com.google.gson.JsonElement parsed =
-                        com.google.gson.JsonParser.parseString(text);
+                var parsed = JsonParser.parseString(text);
                 assertTrue(parsed.isJsonObject(), file.getFileName() + " is not a JSON object");
                 var json = parsed.getAsJsonObject();
                 if (isTemplateReference(json)) {
-                    // Validated against the reference contract, which is what the loader will do
-                    // once the template has been resolved. Resolving needs the Minecraft resource
-                    // manager, which a headless unit test does not have.
-                    dev.vdfrunrender.runtime.VisualTemplates.reference(json);
+                    VisualTemplates.reference(json);
+                    // Shape alone is not enough: the template this document names has to resolve,
+                    // otherwise the asset is dead on arrival in the game.
+                    JsonObject call = json.getAsJsonObject("runrender");
+                    String template = jsonString(call, "template");
+                    String bare = template.contains(":")
+                            ? template.substring(template.indexOf(':') + 1) : template;
+                    assertTrue(templates.contains(bare),
+                            file.getFileName() + " references missing template " + template
+                                    + "; available: " + templates);
                     references++;
                 } else {
                     Model.Definition definition = VdfLoader.load(text);
@@ -100,15 +147,60 @@ class AllShippedAssetsDecodeTest {
     }
 
     @Test
+    void everyTemplateTargetResolves() throws Exception {
+        // Separate from the corpus walk so a deletion of a referenced template names the template
+        // rather than surfacing as one line in a long failure list.
+        Set<String> templates = availableTemplateIds();
+        assertFalse(templates.isEmpty(), "no templates found under " + TEMPLATE_ROOT);
+
+        Set<String> referenced = new LinkedHashSet<>();
+        List<String> missing = new ArrayList<>();
+        for (Path file : assetFiles()) {
+            var json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            if (!isTemplateReference(json)) continue;
+            JsonObject call = json.getAsJsonObject("runrender");
+            if (!call.has("template")) continue;
+            String template = jsonString(call, "template");
+            referenced.add(template);
+            String bare = template.contains(":")
+                    ? template.substring(template.indexOf(':') + 1) : template;
+            if (!templates.contains(bare)) {
+                missing.add(file.getFileName() + " -> " + template);
+            }
+        }
+        assertTrue(missing.isEmpty(), "assets reference templates that do not exist: " + missing);
+        assertFalse(referenced.isEmpty(), "no template references were found to resolve");
+    }
+
+    @Test
+    void everyTemplateFileIsAQuickVdfDocument() throws Exception {
+        // VisualTemplates requires the resolved target to carry "quick"; a template without it
+        // fails only once a referencing asset is loaded in the game.
+        for (Path file : filesUnder(TEMPLATE_ROOT)) {
+            var json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            boolean isPatch = json.has("runrender");
+            assertTrue(isPatch || json.has("quick"),
+                    file.getFileName() + " is neither a patch (runrender) nor a Quick VDF document (quick)");
+            if (isPatch) {
+                // A patch must itself name a template, otherwise resolution has nothing to read.
+                JsonObject call = json.getAsJsonObject("runrender");
+                assertTrue(call.has("template"),
+                        file.getFileName() + " is a patch without a template field");
+            }
+        }
+    }
+
+    @Test
     void everyDefinitionIdIsUniqueAcrossTheShippedCorpus() throws Exception {
         // Two definitions sharing an id would make a lookup ambiguous at runtime, and nothing else
         // checks that because each asset test loads only its own file.
-        List<Path> files = assetFiles();
         java.util.Map<String, Path> seen = new java.util.HashMap<>();
         List<String> collisions = new ArrayList<>();
-        for (Path file : files) {
+        for (Path file : assetFiles()) {
             String text = Files.readString(file, StandardCharsets.UTF_8);
-            var json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+            var json = JsonParser.parseString(text).getAsJsonObject();
             if (isTemplateReference(json)) continue;
             String id = VdfLoader.load(text).id();
             Path previous = seen.putIfAbsent(id, file);
