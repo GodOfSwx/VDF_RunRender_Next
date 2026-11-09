@@ -1,0 +1,116 @@
+plugins { id 'java-library' }
+
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
+import org.gradle.api.tasks.TaskAction
+import java.util.jar.JarFile
+
+/**
+ * Enforces the :gameplay boundary that AGENTS.md describes but nothing checked.
+ *
+ * <p>:gameplay holds pure skill rules — cooldown, ordering, projectile flight, damage math — and must
+ * stay runnable on a plain JVM. It may therefore not reach for Minecraft, a loader, a renderer, the
+ * runtime adapters, or :core. That constraint was previously held by review alone, so a single
+ * convenient import could have dragged a platform dependency in unnoticed.
+ *
+ * <p>One wrinkle makes a naive prefix rule wrong: this module's own package IS
+ * {@code dev.vdfrunrender.gameplay}, which shares the prefix of the runtime it must not touch. The
+ * pattern therefore uses a negative lookahead so the package declaration and intra-module references
+ * pass while every sibling {@code dev.vdfrunrender.*} package fails.
+ */
+abstract class VerifyGameplayBoundaryTask extends DefaultTask {
+    private static final List<String> FORBIDDEN_CLASS_PREFIXES = [
+            'net/minecraft/', 'net/neoforged/', 'net/minecraftforge/', 'net/fabricmc/',
+            'org/lwjgl/', 'org/joml/', 'com/mojang/',
+            // :core and the runtime adapters; the module's own package is allowed below.
+            'dev/archetype/', 'dev/vdfrunrender/'
+    ]
+    /** Own package allowed; any other dev.vdfrunrender.* package is a violation. */
+    private static final java.util.regex.Pattern FORBIDDEN_PACKAGE_REFERENCE = java.util.regex.Pattern.compile(
+            '\\b(?:net\\.minecraft|net\\.neoforged|net\\.minecraftforge|net\\.fabricmc|org\\.lwjgl|org\\.joml|com\\.mojang)\\.'
+                    + '|\\bdev\\.archetype\\.'
+                    + '|\\bdev\\.vdfrunrender\\.(?!gameplay\\b)')
+
+    /** Classpath entries under dev/vdfrunrender/ that are this module's own output. */
+    private static final java.util.regex.Pattern OWN_OUTPUT = java.util.regex.Pattern.compile('dev/vdfrunrender/gameplay/.*')
+
+    @InputFiles
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract ConfigurableFileCollection getProductionSources()
+
+    @Classpath
+    abstract ConfigurableFileCollection getRuntimeArtifacts()
+
+    @TaskAction
+    void verifyBoundary() {
+        def violations = []
+        productionSources.files.each { sourceFile ->
+            sourceFile.eachLine('UTF-8') { line, lineNumber ->
+                if (FORBIDDEN_PACKAGE_REFERENCE.matcher(line).find()) {
+                    violations << "${sourceFile}: line ${lineNumber} references a forbidden package"
+                }
+            }
+        }
+
+        runtimeArtifacts.files.each { artifact ->
+            if (artifact.isDirectory()) {
+                artifact.eachFileRecurse { file ->
+                    if (file.isFile()) {
+                        def entryName = artifact.toPath().relativize(file.toPath()).toString().replace('\\', '/')
+                        if (isForbiddenEntry(entryName)) {
+                            violations << "runtime classpath directory ${artifact} contains forbidden package ${entryName}"
+                        }
+                    }
+                }
+            } else if (artifact.isFile() && (artifact.name.endsWith('.jar') || artifact.name.endsWith('.zip'))) {
+                new JarFile(artifact).withCloseable { jar ->
+                    def entries = jar.entries()
+                    while (entries.hasMoreElements()) {
+                        def entryName = entries.nextElement().name
+                        if (isForbiddenEntry(entryName)) {
+                            violations << "runtime artifact ${artifact.name} contains forbidden package ${entryName}"
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!violations.isEmpty()) {
+            throw new GradleException('Gameplay boundary violations:\n - ' + violations.join('\n - '))
+        }
+    }
+
+    private static boolean isForbiddenEntry(String entryName) {
+        if (OWN_OUTPUT.matcher(entryName).matches()) return false
+        FORBIDDEN_CLASS_PREFIXES.any { prefix -> entryName.startsWith(prefix) }
+    }
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+
+sourceSets {
+    main { java.srcDirs = [rootProject.file('src/gameplay/java')] }
+    test { java.srcDirs = [rootProject.file('tests/gameplay/java')] }
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.10.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+tasks.named('test') { useJUnitPlatform() }
+
+tasks.register('verifyGameplayBoundary', VerifyGameplayBoundaryTask) {
+    group = 'verification'
+    description = 'Rejects Minecraft, loader, renderer, :core and runtime adapter dependencies in :gameplay.'
+    productionSources.from(sourceSets.main.allJava)
+    runtimeArtifacts.from(configurations.runtimeClasspath)
+}
+
+tasks.named('check') { dependsOn tasks.named('verifyGameplayBoundary') }
