@@ -340,11 +340,18 @@ class TexturedSolidGlTest {
             // r=1, w=1 => envelope R=1.5, so U=.5+x/3, V=.5-y/3; start -90, sweep 180.
             var flat = new Model.ArcBladeGeometry(1, 1, -90, 180, 32, 1, 0, 0, 0, Model.GeometryPlane.XY);
             var thick = new Model.ArcBladeGeometry(1, 1, -90, 180, 32, 1, 0, 0, .2, Model.GeometryPlane.XY);
+            // Multi-band solid arcs: a single band makes the body and the caps coincide for some
+            // wrong formulas, so the count is only pinned properly above one band.
+            var thickTwoBands = new Model.ArcBladeGeometry(1, 1, -90, 180, 32, 2, 0, 0, .2, Model.GeometryPlane.XY);
+            var thickFourBands = new Model.ArcBladeGeometry(1, 1, -90, 180, 32, 4, 0, 0, .2, Model.GeometryPlane.XY);
+            // A tapered arc has no caps at all, so the cap term must drop out entirely.
+            var thickTapered = new Model.ArcBladeGeometry(1, 1, -90, 180, 32, 2, 0.2, 0.2, .2, Model.GeometryPlane.XY);
             double screenX = 4.0*((200+.5)/256)-2, screenY = 4.0*((127+.5)/256)-2;
             double expectedRed = 255*(.5+screenX/3), expectedGreen = 255*(.5-screenY/3);
-            for (var shape : new Model.ArcBladeGeometry[]{flat, thick}) {
-                String variant = shape.thickness() > 0 ? "thick" : "flat";
-                // Flat: single band S*B=32 quads. Thick: 2*S*B + 2*S + B*2 = 130 quads.
+            for (var shape : new Model.ArcBladeGeometry[]{flat, thick, thickTwoBands, thickFourBands, thickTapered}) {
+                String variant = (shape.thickness() > 0 ? "thick" : "flat")
+                        + "-b" + shape.widthSegments()
+                        + (shape.taperStart() == 0.0 && shape.taperEnd() == 0.0 ? "" : "-tapered");
                 int expectedVertices = arcBladeVertexCount(shape);
                 Vec3[] cameras = {new Vec3(0,0,4), new Vec3(0,0,-4)};
                 Matrix4f[] views = {new Matrix4f(), new Matrix4f().rotationY((float)Math.PI)};
@@ -478,12 +485,16 @@ class TexturedSolidGlTest {
     /**
      * Quad count the parametric mesh produces for an arc blade, in vertices.
      *
-     * <p>Mirrors {@code ParametricBasicMesh.arcCoordinate}: a flat band is
-     * {@code segments * bands} quads. A solid band adds a mirrored back face per band per segment,
-     * then a single pair of caps at the two ends — {@code bands * capEnds} quads in total, not per
-     * segment — where a cap exists only for a zero taper and is suppressed when the arc closes a
-     * full turn. Kept next to the assertion rather than inline so a change in the topology formula
-     * has one place to follow.
+     * <p>Mirrors {@code ParametricBasicMesh.arcCoordinate} exactly:
+     * a flat band is {@code segments * bands} quads; a solid band is
+     * {@code segments * (2 * bands + 2)} — a front face, a mirrored back face, and two axial side
+     * walls per band — plus {@code bands * capEnds} cap quads in total, where a cap exists only for
+     * a zero taper and is suppressed when the arc closes a full turn.
+     *
+     * <p>The side walls are part of the per-segment body, not of the caps. Writing the body as
+     * {@code segments * 4 * bands} happens to match for a single band and diverges for every other
+     * width: at segments=32, bands=2 the renderer emits 784 vertices and that formula asks for
+     * 1040.
      */
     private static int arcBladeVertexCount(Model.ArcBladeGeometry shape) {
         int segments = shape.arcSegments();
@@ -497,10 +508,8 @@ class TexturedSolidGlTest {
             endCaps = 0;
         }
         int capEnds = startCaps + endCaps;
-        // Four quads per segment bands: the front face, the mirrored back face, and the two
-        // axial side walls that close the band. Verified against the renderer's own count
-        // (130 quads for segments=32, bands=1: 32*4 body + 2 caps).
-        return (segments * 4 * bands + bands * capEnds) * 4;
+        int segmentStride = 2 * bands + 2;
+        return (segments * segmentStride + bands * capEnds) * 4;
     }
 
     private static void drawColoredArc(TextureTarget target, ShaderInstance shader, Model.ArcBladeGeometry shape,
