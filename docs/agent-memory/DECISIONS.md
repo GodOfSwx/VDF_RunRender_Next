@@ -20,18 +20,23 @@ trúc lớp. Các đoạn “Ràng buộc” cần đọc cùng nguồn quy tắ
 chi tiết nằm trong đó là bất biến. Trình tự chi tiết duy trì ở [FLOWS](../../FLOWS.md);
 owner/symbol duy trì ở [REPO_MAP](../../REPO_MAP.md).
 
-## RR-ARCH-CORE — Core và Runtime
+## RR-ARCH-CORE — Core, Gameplay và Runtime
 
 - **Phạm vi/nội dung:** Core định nghĩa và sở hữu tiến triển mô phỏng; Runtime
   cung cấp input Minecraft, quản lý instance và buffers trình bày, rồi render.
   Core-defined buffer không đồng nghĩa Core sở hữu instance của buffer trong Runtime.
+  `:gameplay` là module thứ ba: luật kỹ năng thuần Java (cooldown, thứ tự, bay của đạn,
+  toán sát thương), chạy trên JVM thường, không phụ thuộc Core/Runtime/Minecraft.
 - **Nguồn:** [core/build.gradle](../../core/build.gradle) `VerifyCoreBoundaryTask`,
+  [gameplay/build.gradle](../../gameplay/build.gradle) `VerifyGameplayBoundaryTask`,
   [CoreEffectInstance](../../src/core/java/dev/archetype/vfx/core/CoreEffectInstance.java),
   [PlaybackEngine](../../src/core/java/dev/archetype/vfx/core/playback/PlaybackEngine.java),
   [VdfInstance](../../src/next/java/dev/vdfrunrender/runtime/VdfInstance.java) `tick`, `prepareRender`;
   [AGENTS.md](../../AGENTS.md) Module boundaries.
-- **Ràng buộc:** boundary gate quét production references và runtime artifacts;
-  không đem Minecraft/loader/Mojang/LWJGL/JOML/runtime dependency vào Core.
+- **Ràng buộc:** boundary gate quét production references và runtime artifacts; không đem
+  Minecraft/loader/Mojang/LWJGL/JOML/runtime dependency vào Core. `:gameplay` có gate cùng
+  dạng, và nó cho phép package của chính module (`dev.vdfrunrender.gameplay`) nhưng từ chối
+  mọi sub-package — `dev.vdfrunrender.gameplay.runtime` là tầng adapter Minecraft và bị cấm.
   Lý do giữ độc lập được nêu trong quy tắc; lý do chi tiết của từng lớp chưa xác định.
 - **Kiểm tra lại:** đổi package/import/dependency, ownership tick hoặc snapshot bridge.
 
@@ -176,9 +181,13 @@ owner/symbol duy trì ở [REPO_MAP](../../REPO_MAP.md).
   Bảng lệnh, task wiring và giới hạn được duy trì tại
   [VERIFICATION_MAP](VERIFICATION_MAP.md#rr-verify-gates--chọn-gate-theo-claim).
 - **Nguồn:** [dev.ps1](../../dev.ps1), [core/build.gradle](../../core/build.gradle),
-  [runtime/build.gradle](../../runtime/build.gradle) sourceSets/test/testGl/benchmark,
-  [settings.gradle](../../settings.gradle). Lý do tách allocation khỏi JaCoCo được
-  comment build nêu: instrumentation làm đổi allocation quan sát được.
+  [gameplay/build.gradle](../../gameplay/build.gradle) (`verifyGameplayBoundary`, `-Xlint:all
+  -Werror`), [runtime/build.gradle](../../runtime/build.gradle) sourceSets/test/testGl/benchmark
+  (`-Xlint:all` không `-Werror`), [settings.gradle](../../settings.gradle),
+  [.github/workflows/build.yml](../../.github/workflows/build.yml). Lý do tách allocation khỏi
+  JaCoCo được comment build nêu: instrumentation làm đổi allocation quan sát được.
+  `:runtime:testGl` **không** nằm trong `:runtime:check` — chỉ `test` được gọi; xem chú thích
+  trong AGENTS.md.
 - **Kiểm tra lại:** source set, tags, discovery class, task dependencies hoặc
   coverage/allocation wiring đổi. Lệnh và tiêu chí nằm ở VERIFICATION_MAP.
 
