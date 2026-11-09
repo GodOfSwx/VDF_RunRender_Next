@@ -50,6 +50,7 @@ Source/config vẫn là nguồn chuẩn cho hành vi hiện tại; AGENTS là qu
 | Trình tự gọi, dữ liệu và vòng đời | [FLOWS](../../FLOWS.md) |
 | Invariant và hợp đồng cần bảo toàn | [DECISIONS](DECISIONS.md) |
 | Unknown, mâu thuẫn và điều kiện kiểm tra lại | [RISKS_AND_UNKNOWNS](RISKS_AND_UNKNOWNS.md) |
+| Provenance: cái gì còn kiểm được, cái gì là hồ sơ chết | [SOURCE_PROVENANCE_STATUS](SOURCE_PROVENANCE_STATUS.md) |
 | Chọn gate/probe và cách khảo sát phạm vi thay đổi | [VERIFICATION_MAP](VERIFICATION_MAP.md) |
 
 Trang khác chỉ tóm tắt đủ để điều hướng rồi dẫn sang trang chính; không sao chép
