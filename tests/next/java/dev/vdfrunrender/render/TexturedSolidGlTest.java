@@ -345,7 +345,7 @@ class TexturedSolidGlTest {
             for (var shape : new Model.ArcBladeGeometry[]{flat, thick}) {
                 String variant = shape.thickness() > 0 ? "thick" : "flat";
                 // Flat: single band S*B=32 quads. Thick: 2*S*B + 2*S + B*2 = 130 quads.
-                int expectedVertices = shape.thickness() > 0 ? (2*32 + 2*32 + 2) * 4 : 32 * 4;
+                int expectedVertices = arcBladeVertexCount(shape);
                 Vec3[] cameras = {new Vec3(0,0,4), new Vec3(0,0,-4)};
                 Matrix4f[] views = {new Matrix4f(), new Matrix4f().rotationY((float)Math.PI)};
                 for (int view = 0; view < cameras.length; view++) {
@@ -446,9 +446,14 @@ class TexturedSolidGlTest {
             // Camera at (0,8,0) with a 90-degree X rotation: the helper subtracts the camera first,
             // so world (0,0,+3.725) becomes view (0,-3.725,-8). Ortho(-5,5,-5,5) maps view Y
             // straight to the bottom-origin row.
+            // Derived from the shipped shape rather than hardcoded: the asset authors no
+            // "thickness", so the arc is a single flat band and the count is
+            // arcSegments * widthSegments quads. A literal here silently encodes one asset's
+            // numbers and fails the moment the asset legitimately changes.
+            int expectedArcVertices = arcBladeVertexCount(shape);
             drawColoredArc(target, shader, shape, color, new Vec3(0,8,0),
                     new Matrix4f().rotationX((float)(Math.PI/2)), new Matrix4f().ortho(-5,5,-5,5,.1f,30),
-                    976);
+                    expectedArcVertices);
             ByteBuffer pixels = pixels(target);
             int covered = 0;
             for (int at = 0; at < pixels.capacity(); at += 4) if (!isBackground(pixels, at)) covered++;
@@ -468,6 +473,34 @@ class TexturedSolidGlTest {
         } finally {
             if (target != null) target.destroyBuffers();
         }
+    }
+
+    /**
+     * Quad count the parametric mesh produces for an arc blade, in vertices.
+     *
+     * <p>Mirrors {@code ParametricBasicMesh.arcCoordinate}: a flat band is
+     * {@code segments * bands} quads. A solid band adds a mirrored back face per band per segment,
+     * then a single pair of caps at the two ends — {@code bands * capEnds} quads in total, not per
+     * segment — where a cap exists only for a zero taper and is suppressed when the arc closes a
+     * full turn. Kept next to the assertion rather than inline so a change in the topology formula
+     * has one place to follow.
+     */
+    private static int arcBladeVertexCount(Model.ArcBladeGeometry shape) {
+        int segments = shape.arcSegments();
+        int bands = shape.widthSegments();
+        boolean solid = shape.thickness() > 0.0;
+        if (!solid) return segments * bands * 4;
+        int startCaps = shape.taperStart() == 0.0 ? 1 : 0;
+        int endCaps = shape.taperEnd() == 0.0 ? 1 : 0;
+        if (shape.arcAngleDegrees() >= 360.0 && startCaps + endCaps == 2) {
+            startCaps = 0;
+            endCaps = 0;
+        }
+        int capEnds = startCaps + endCaps;
+        // Four quads per segment bands: the front face, the mirrored back face, and the two
+        // axial side walls that close the band. Verified against the renderer's own count
+        // (130 quads for segments=32, bands=1: 32*4 body + 2 caps).
+        return (segments * 4 * bands + bands * capEnds) * 4;
     }
 
     private static void drawColoredArc(TextureTarget target, ShaderInstance shader, Model.ArcBladeGeometry shape,
