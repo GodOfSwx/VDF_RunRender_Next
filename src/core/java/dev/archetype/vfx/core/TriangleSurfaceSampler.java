@@ -50,6 +50,50 @@ public final class TriangleSurfaceSampler {
     public int triangleCount(){return cdf.length;}
     public boolean matchesScale(double x,double y,double z){return sx==x&&sy==y&&sz==z;}
 
+    /**
+     * Diagnostic digest of the data that actually decides sampling output.
+     *
+     * <p>Triangle count and total area are not enough to identify a surface: translating the whole
+     * mesh keeps both identical while every spawned position changes. This folds the vertex
+     * positions, the index order, the per-vertex density and the sampling scale into one value, so
+     * a checkpoint comparator can tell two samplers apart without exposing the arrays.
+     *
+     * <p>Intended for on-demand diagnostics only; it walks the whole mesh and is not a hot path.
+     */
+    public String contentDigest() {
+        java.security.MessageDigest digest;
+        try {
+            digest = java.security.MessageDigest.getInstance("SHA-256");
+        } catch (java.security.NoSuchAlgorithmException unsupported) {
+            throw new IllegalStateException("SHA-256 is required for surface digests", unsupported);
+        }
+        // Fold each lane in its own raw bit form; no rounding through text.
+        java.nio.ByteBuffer vertexBytes = java.nio.ByteBuffer.allocate(vertices.length * 4);
+        for (float value : vertices) vertexBytes.putInt(Float.floatToRawIntBits(value));
+        digest.update(vertexBytes.array());
+        java.nio.ByteBuffer indexBytes = java.nio.ByteBuffer.allocate(indices.length * 4);
+        for (int value : indices) indexBytes.putInt(value);
+        digest.update(indexBytes.array());
+        java.nio.ByteBuffer densityBytes = java.nio.ByteBuffer.allocate(density.length * 8);
+        for (double value : density) densityBytes.putLong(Double.doubleToRawLongBits(value));
+        digest.update(densityBytes.array());
+        // The CDF is what sampling actually bisects, and it is built per selected region. Two
+        // vertex sets can share vertices, indices and density while a different region selection
+        // yields a different CDF and therefore different spawn positions.
+        java.nio.ByteBuffer cdfBytes = java.nio.ByteBuffer.allocate(cdf.length * 8);
+        for (double value : cdf) cdfBytes.putLong(Double.doubleToRawLongBits(value));
+        digest.update(cdfBytes.array());
+        java.nio.ByteBuffer scaleBytes = java.nio.ByteBuffer.allocate(32);
+        scaleBytes.putLong(Double.doubleToRawLongBits(sx));
+        scaleBytes.putLong(Double.doubleToRawLongBits(sy));
+        scaleBytes.putLong(Double.doubleToRawLongBits(sz));
+        scaleBytes.putLong(Double.doubleToRawLongBits(totalArea));
+        digest.update(scaleBytes.array());
+        StringBuilder hex = new StringBuilder(64);
+        for (byte b : digest.digest()) hex.append(String.format("%02x", b));
+        return hex.toString();
+    }
+
     /** Writes xyz, outward normal xyz, tangent xyz, uv into caller-owned eleven lanes. */
     public void sampleInto(long seed,long index,double[] out) {
         if(out==null||out.length<11)throw new IllegalArgumentException("Eleven surface frame lanes required");

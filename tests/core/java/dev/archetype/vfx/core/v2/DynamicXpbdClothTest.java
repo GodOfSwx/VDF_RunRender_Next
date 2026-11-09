@@ -168,23 +168,31 @@ class DynamicXpbdClothTest {
         cloth.addCollider(dev.archetype.vfx.core.v2.collision.V2ContinuousCollider.sphere(0, -1.5, 0, 0.4, 0.2, 0.5));
         cloth.addCollider(dev.archetype.vfx.core.v2.collision.V2ContinuousCollider.sphere(1.0, -1.0, 0, 0.3, 0.2, 0.5));
 
-        // Warm up for 10 frames to ensure all internal arrays are sized
-        for (int i = 0; i < 10; i++) {
+        // Warm up long enough for every lazy capacity array and every JIT specialization to
+        // settle. The legacy cloth gate uses 10_000 steps; 10 frames left the exact-zero window
+        // measuring capacity growth instead of steady state.
+        for (int i = 0; i < 10_000; i++) {
             cloth.step(0.016);
         }
 
         java.lang.management.ThreadMXBean threadBean = java.lang.management.ManagementFactory.getThreadMXBean();
-        if (threadBean instanceof com.sun.management.ThreadMXBean sunBean && sunBean.isThreadAllocatedMemorySupported()) {
+        if (threadBean instanceof com.sun.management.ThreadMXBean sunBean) {
+            // An unsupported counter must report SKIPPED, never a silent pass: a pass here
+            // would be read as "zero bytes measured" when nothing was measured.
+            org.junit.jupiter.api.Assumptions.assumeTrue(sunBean.isThreadAllocatedMemorySupported(),
+                    "Thread allocation tracking is unavailable on this JVM");
             sunBean.setThreadAllocatedMemoryEnabled(true);
             long threadId = Thread.currentThread().threadId();
 
             long startBytes = sunBean.getThreadAllocatedBytes(threadId);
-            for (int i = 0; i < 20; i++) {
+            for (int i = 0; i < 2000; i++) {
                 cloth.step(0.016);
             }
             long endBytes = sunBean.getThreadAllocatedBytes(threadId);
             long delta = endBytes - startBytes;
             assertEquals(0, delta, "Steady-state cloth simulation ticks with collisions must produce zero heap allocation");
+        } else {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
         }
     }
 

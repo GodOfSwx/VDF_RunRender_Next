@@ -181,4 +181,66 @@ class VoronoiFractureEngineTest {
         assertTrue(mesh.vertexCount > 4, "Mesh should have vertices for fragments");
         assertTrue(mesh.faceCount > 4, "Mesh should have faces for fragments");
     }
+
+    @Test
+    void testCapacityRejectionWhenMaxFragmentsIsOne() {
+        // maxFragments = 1: cannot host the minimum 2 fragments required for Voronoi fracture
+        VoronoiFractureEngine engine = new VoronoiFractureEngine(1, 10.0, 5.0, 0.0);
+        assertEquals(0, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 2, 42L));
+        assertEquals(0, engine.activeCount);
+    }
+
+    @Test
+    void testCapacityRejectionWhenPoolFullyExhausted() {
+        // Pool capacity = 2, spawn 2 fragments to fully exhaust capacity (0 slots left)
+        VoronoiFractureEngine engine = new VoronoiFractureEngine(2, 10.0, 5.0, 0.0);
+        assertEquals(2, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 2, 42L));
+        assertEquals(2, engine.activeCount);
+
+        // Next fracture request when 0 slots remaining must reject gracefully with 0
+        assertEquals(0, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 2, 43L));
+        assertEquals(2, engine.activeCount);
+    }
+
+    @Test
+    void testCapacityRejectionWhenSingleSlotRemaining() {
+        // Pool capacity = 3, spawn 2 fragments, leaving exactly 1 slot available
+        VoronoiFractureEngine engine = new VoronoiFractureEngine(3, 10.0, 5.0, 0.0);
+        assertEquals(2, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 2, 42L));
+        assertEquals(2, engine.activeCount);
+
+        // Next fracture request when only 1 slot remaining must reject gracefully with 0
+        assertEquals(0, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 2, 43L));
+        assertEquals(2, engine.activeCount);
+    }
+
+    @Test
+    void testClampingLowerBoundPreservedWhenCapacityAvailable() {
+        // When available >= 2, requestedCount <= 1 is clamped up to 2
+        VoronoiFractureEngine engine = new VoronoiFractureEngine(16, 10.0, 5.0, 0.0);
+        assertEquals(2, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 1, 42L));
+        assertEquals(2, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 0, 43L));
+        assertEquals(2, engine.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, -5, 44L));
+        assertEquals(6, engine.activeCount);
+    }
+
+    @Test
+    void testClampingUpperBoundPreservedWhenCapacityAvailable() {
+        // 1. Clamping to remaining capacity when requestedCount exceeds available
+        VoronoiFractureEngine engine16 = new VoronoiFractureEngine(16, 10.0, 5.0, 0.0);
+        assertEquals(16, engine16.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 20, 42L));
+        assertEquals(16, engine16.activeCount);
+
+        // 2. Clamping to 64 hard ceiling when requestedCount and available both exceed 64
+        VoronoiFractureEngine engine128 = new VoronoiFractureEngine(128, 10.0, 5.0, 0.0);
+        assertEquals(64, engine128.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 100, 42L));
+        assertEquals(64, engine128.activeCount);
+
+        // 3. Clamping to remaining slots when partially filled: capacity=16, 10 used, 6 available
+        VoronoiFractureEngine enginePartial = new VoronoiFractureEngine(16, 10.0, 5.0, 0.0);
+        assertEquals(10, enginePartial.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 10, 42L));
+        assertEquals(10, enginePartial.activeCount);
+        assertEquals(6, enginePartial.triggerFracture(0, 2, 0, 0, 1, 0, 1.0, 10, 43L));
+        assertEquals(16, enginePartial.activeCount);
+    }
 }

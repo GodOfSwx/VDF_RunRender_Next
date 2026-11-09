@@ -165,6 +165,16 @@ public final class CoreEffectInstance {
         public int particleSlotCapacity() { return state.particleSlotCapacity(); }
         public int pendingSignalCount() { return state.pendingSignalCount(); }
         public int pendingParticleEventCount() { return state.pendingParticleEventCount(); }
+
+        /**
+         * Writes a typed diagnostic capture of the state this checkpoint continues from.
+         *
+         * <p>Not the durable checkpoint format: floats and doubles keep their raw bits and
+         * integral values keep their own types, so the determinism comparator sees differences the
+         * normalized durable codec would hide. Callers own the buffer; no internal array is
+         * returned or exposed, and capturing cannot change a run.
+         */
+        public void writeRawState(Appendable out) { state.writeRawState(out); }
     }
 
     public FrameBuffer newFrameBuffer() { return engine.newFrameBuffer(); }

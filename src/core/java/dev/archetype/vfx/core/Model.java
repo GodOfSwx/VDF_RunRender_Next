@@ -522,6 +522,30 @@ public final class Model {
         public String id(){return id;} public String kind(){return kind;} public Space space(){return space;}
         public Vec3 start(){return start;} public Vec3 end(){return end;} public List<Segment> segments(){return segments;}
         public double turns(){return turns;} public boolean arcLength(){return arcLength;}
+        /**
+         * Diagnostic shape accessors for the raw-state comparator.
+         *
+         * <p>Two paths can share id/kind/space and still bend differently: a helix differs by
+         * centre, radii, height and axis, an arc by angle. These expose only read-only scalars and
+         * an immutable vector, so nothing mutable escapes, and they let the comparator see the
+         * geometry rather than only its name.
+         */
+        public Vec3 centerForDiagnostics(){return center;}
+        public double startRadiusForDiagnostics(){return startRadius;}
+        public double endRadiusForDiagnostics(){return endRadius;}
+        public double heightForDiagnostics(){return height;}
+        public double angleForDiagnostics(){return angle;}
+        public String axisForDiagnostics(){return axis;}
+        /**
+         * Remaining shape flags that change how the curve is evaluated.
+         *
+         * <p>A rotation-minimising frame or a closed loop evaluates the same control points
+         * differently, and dynamic control-point programs move them per tick, so a comparator
+         * that recorded only the points would treat two distinct paths as identical.
+         */
+        public boolean rotationMinimizingFramesForDiagnostics(){return rmf;}
+        public boolean closedForDiagnostics(){return closed;}
+        public List<VectorProgram> controlPointProgramsForDiagnostics(){return controlPointPrograms;}
         /** Retarget state for checkpoint codecs across Core packages; vectors are immutable. */
         public double resumeProgressForCheckpoint(){return resumeProgress;}
         public Vec3 heldPositionForCheckpoint(){return heldPosition;}
@@ -3370,6 +3394,12 @@ public final class Model {
     public record ClothGeometry(ClothSpec cloth) implements GeometrySpec {
         public ClothGeometry {
             Objects.requireNonNull(cloth, "cloth");
+            // Same contract as RodGeometry below. Before this guard a CLOTH geometry authored
+            // without "v2" was accepted (ClothSpec.parse defaults the flag to false) and then
+            // simulated by V2ClothInstance anyway, so the data claimed one solver and the engine
+            // ran another. There is no legacy cloth playback path to fall back to.
+            if (!cloth.v2()) throw new CoreException("CORE_CLOTH", "cloth.v2",
+                    "CLOTH geometry requires v2=true; the legacy XpbdClothSolver is a standalone API without a playback route");
         }
     }
 

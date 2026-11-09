@@ -109,7 +109,12 @@ dependencies {
 def allocationTestMethods = [
     'dev.archetype.vfx.core.ParticleSimulationTest.reusableParticleHotPathAllocatesNoHeapMemory',
     'dev.archetype.vfx.core.ClothDynamicsTest.zeroHeapAllocationDuringClothSimulation',
-    'dev.archetype.vfx.core.expression.BatchExpressionExtendedTest.testBatchExpressionSteadyStateZeroAllocation'
+    'dev.archetype.vfx.core.expression.BatchExpressionExtendedTest.testBatchExpressionSteadyStateZeroAllocation',
+    // V2 solvers: the production cloth/rod path. Asserted with the same exact-zero,
+    // uninstrumented measurement so these regressions carry the same weight as the
+    // legacy ones instead of running inside the JaCoCo-instrumented task.
+    'dev.archetype.vfx.core.v2.DynamicXpbdClothTest.testSteadyStateZeroAllocationDuringCollisionTicks',
+    'dev.archetype.vfx.core.v2.RodMaterialFrameRegressionTest.tensorSolvingAllocatesNoHeapAfterWarmup'
 ]
 tasks.named('test') {
     useJUnitPlatform()

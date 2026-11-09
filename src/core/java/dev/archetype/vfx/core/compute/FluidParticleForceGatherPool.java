@@ -219,7 +219,57 @@ final class FluidParticleForceGatherPool implements AutoCloseable {
         float particleVelocityY = velocityY[particle];
         float particleVelocityZ = velocityZ[particle];
 
-        for (int i = 0; i < particle; i++) {
+        // Two lanes expose the independent pair kernels to the JIT. Contributions are still applied in
+        // ascending partner order (lower lane first), so the accumulation order and every bit are unchanged.
+        int lowerLaneEnd = particle & ~1;
+        for (int i = 0; i < lowerLaneEnd; i += 2) {
+            float rx0 = positionX[i] - particleX;
+            float ry0 = positionY[i] - particleY;
+            float rz0 = positionZ[i] - particleZ;
+            float r20 = rx0 * rx0 + ry0 * ry0 + rz0 * rz0;
+            float rx1 = positionX[i + 1] - particleX;
+            float ry1 = positionY[i + 1] - particleY;
+            float rz1 = positionZ[i + 1] - particleZ;
+            float r21 = rx1 * rx1 + ry1 * ry1 + rz1 * rz1;
+            boolean hit0 = r20 < smoothingRadiusSquared && r20 > 1e-8f;
+            boolean hit1 = r21 < smoothingRadiusSquared && r21 > 1e-8f;
+            float fx0 = 0.0f;
+            float fy0 = 0.0f;
+            float fz0 = 0.0f;
+            float fx1 = 0.0f;
+            float fy1 = 0.0f;
+            float fz1 = 0.0f;
+            if (hit0) {
+                float r = (float) Math.sqrt(r20);
+                float hr = smoothingRadius - r;
+                float numerator = viscosityScale * hr;
+                float visc = numerator / densityProduct;
+                fx0 = 0.0f * rx0 + visc * (particleVelocityX - velocityX[i]);
+                fy0 = 0.0f * ry0 + visc * (particleVelocityY - velocityY[i]);
+                fz0 = 0.0f * rz0 + visc * (particleVelocityZ - velocityZ[i]);
+            }
+            if (hit1) {
+                float r = (float) Math.sqrt(r21);
+                float hr = smoothingRadius - r;
+                float numerator = viscosityScale * hr;
+                float visc = numerator / densityProduct;
+                fx1 = 0.0f * rx1 + visc * (particleVelocityX - velocityX[i + 1]);
+                fy1 = 0.0f * ry1 + visc * (particleVelocityY - velocityY[i + 1]);
+                fz1 = 0.0f * rz1 + visc * (particleVelocityZ - velocityZ[i + 1]);
+            }
+            if (hit0) {
+                sumX -= fx0;
+                sumY -= fy0;
+                sumZ -= fz0;
+            }
+            if (hit1) {
+                sumX -= fx1;
+                sumY -= fy1;
+                sumZ -= fz1;
+            }
+        }
+        if ((particle & 1) != 0) {
+            int i = particle - 1;
             float rx = positionX[i] - particleX;
             float ry = positionY[i] - particleY;
             float rz = positionZ[i] - particleZ;
@@ -238,7 +288,55 @@ final class FluidParticleForceGatherPool implements AutoCloseable {
             }
         }
 
-        for (int j = particle + 1; j < particleCount; j++) {
+        int upperLaneEnd = particleCount - ((particleCount - particle - 1) & 1);
+        for (int j = particle + 1; j < upperLaneEnd; j += 2) {
+            float rx0 = particleX - positionX[j];
+            float ry0 = particleY - positionY[j];
+            float rz0 = particleZ - positionZ[j];
+            float r20 = rx0 * rx0 + ry0 * ry0 + rz0 * rz0;
+            float rx1 = particleX - positionX[j + 1];
+            float ry1 = particleY - positionY[j + 1];
+            float rz1 = particleZ - positionZ[j + 1];
+            float r21 = rx1 * rx1 + ry1 * ry1 + rz1 * rz1;
+            boolean hit0 = r20 < smoothingRadiusSquared && r20 > 1e-8f;
+            boolean hit1 = r21 < smoothingRadiusSquared && r21 > 1e-8f;
+            float fx0 = 0.0f;
+            float fy0 = 0.0f;
+            float fz0 = 0.0f;
+            float fx1 = 0.0f;
+            float fy1 = 0.0f;
+            float fz1 = 0.0f;
+            if (hit0) {
+                float r = (float) Math.sqrt(r20);
+                float hr = smoothingRadius - r;
+                float numerator = viscosityScale * hr;
+                float visc = numerator / densityProduct;
+                fx0 = 0.0f * rx0 + visc * (velocityX[j] - particleVelocityX);
+                fy0 = 0.0f * ry0 + visc * (velocityY[j] - particleVelocityY);
+                fz0 = 0.0f * rz0 + visc * (velocityZ[j] - particleVelocityZ);
+            }
+            if (hit1) {
+                float r = (float) Math.sqrt(r21);
+                float hr = smoothingRadius - r;
+                float numerator = viscosityScale * hr;
+                float visc = numerator / densityProduct;
+                fx1 = 0.0f * rx1 + visc * (velocityX[j + 1] - particleVelocityX);
+                fy1 = 0.0f * ry1 + visc * (velocityY[j + 1] - particleVelocityY);
+                fz1 = 0.0f * rz1 + visc * (velocityZ[j + 1] - particleVelocityZ);
+            }
+            if (hit0) {
+                sumX += fx0;
+                sumY += fy0;
+                sumZ += fz0;
+            }
+            if (hit1) {
+                sumX += fx1;
+                sumY += fy1;
+                sumZ += fz1;
+            }
+        }
+        if (upperLaneEnd < particleCount) {
+            int j = particleCount - 1;
             float rx = particleX - positionX[j];
             float ry = particleY - positionY[j];
             float rz = particleZ - positionZ[j];

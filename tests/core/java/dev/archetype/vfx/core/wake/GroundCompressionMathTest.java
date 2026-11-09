@@ -67,4 +67,25 @@ class GroundCompressionMathTest {
         assertEquals(0.0, GroundCompressionMath.surfaceOffset(0.0, 1.0, 0.10, 0.0), 1e-12);
         assertEquals(base * 1.5, GroundCompressionMath.surfaceOffset(0.0, 1.0, 0.10, 1.5), 1e-12);
     }
+
+    @Test
+    void normalizeAgeRejectsNonPositiveOrNonFiniteRecovery() {
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(1.0, 0.0), 0.0);
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(0.0, 0.0), 0.0);
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(1.0, -1.0), 0.0);
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(1.0, Double.NaN), 0.0);
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(1.0, Double.POSITIVE_INFINITY), 0.0);
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(1.0, Double.NEGATIVE_INFINITY), 0.0);
+    }
+
+    @Test
+    void normalizeAgeFallsBackToZeroOnOverflow() {
+        // Positive subnormal recovery causes division overflow (TAIL_SECONDS / Double.MIN_VALUE -> +Inf)
+        // Sanitizer policy must return 0.0 rather than NaN (0 * Inf) or Infinity
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(0.0, Double.MIN_VALUE), 0.0);
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(1.0, Double.MIN_VALUE), 0.0);
+
+        // Extreme age causing multiplication overflow must fall back to 0.0 rather than Infinity
+        assertEquals(0.0, GroundCompressionMath.normalizeAge(Double.MAX_VALUE, 0.1), 0.0);
+    }
 }

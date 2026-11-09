@@ -11,6 +11,7 @@ public final class SplineMeshTemplate {
     private final double sampledLength;
     private final double[] parameters;
     private final double[] fixedControlPoints;
+    private final double startExtentX,startExtentY,endExtentX,endExtentY;
     private final boolean surfaceTexture;
     private final SplineSectionMorphPlan morph;
     private final double[] morphFactors;
@@ -66,6 +67,16 @@ public final class SplineMeshTemplate {
         }
         this.rings=rings;this.sides=sides;this.frames=frames.clone();this.sections=sections.clone();
         this.nodes=nodes.clone();this.uv=uv.clone();sideVertices=(rings-1)*sides*4;
+        double sx=0,sy=0,ex=0,ey=0;
+        for(int side=0;side<sides;side++){
+            sx=Math.max(sx,Math.abs(this.sections[side*2]));
+            sy=Math.max(sy,Math.abs(this.sections[side*2+1]));
+            int q=((rings-1)*sides+side)*2;
+            ex=Math.max(ex,Math.abs(this.sections[q]));
+            ey=Math.max(ey,Math.abs(this.sections[q+1]));
+        }
+        startExtentX=sx>0?sx:.5;startExtentY=sy>0?sy:.5;
+        endExtentX=ex>0?ex:.5;endExtentY=ey>0?ey:.5;
         double length=0;
         for(int ring=1;ring<rings;ring++) {
             int f=ring*12;
@@ -99,6 +110,38 @@ public final class SplineMeshTemplate {
         if(vertex<0 || vertex>=vertexCount() || dynamicFrames!=null && dynamicFrames.ringCount()!=rings)
             throw new IllegalArgumentException("Wave coordinate layout mismatch");
         return dynamicFrames!=null && vertex<sideVertices?(float)dynamicFrames.longitudinalUv[nodes[vertex]/sides]:uv[vertex*2+1];
+    }
+    /**
+     * Writes normalized PNG texture UVs into slots 6/7 only; legacy {@code uv}, deform and wave exports stay unchanged.
+     * Side U wraps within each ring (the last side maps to U=1, not 0), centerline V follows the prepared frame
+     * buffer's longitudinal coordinate (or the authored legacy V when {@code dynamicFrames} is null), and cap
+     * vertices use a planar half-UV normalized by the static endpoint section extents. This is neither metric
+     * surface UV, repeat/tiling nor scroll.
+     */
+    public void writeNormalizedTextureUvsInto(float[] interleaved,SplineFrameBuffer dynamicFrames) {
+        if(morph!=null)throw new IllegalArgumentException("Normalized texture UVs do not support section morph");
+        if(interleaved==null || interleaved.length<vertexCount()*8)
+            throw new IllegalArgumentException("Insufficient normalized UV destination");
+        if(dynamicFrames!=null && dynamicFrames.ringCount()!=rings)
+            throw new IllegalArgumentException("Spline frame layout mismatch");
+        for(int v=0;v<vertexCount();v++) {
+            int node=nodes[v],o=v*8;
+            if(v>=sideVertices) {
+                int capVertices=(nodes.length-sideVertices)/2;
+                boolean end=(v-sideVertices)>=capVertices;
+                double cx=end?endExtentX:startExtentX,cy=end?endExtentY:startExtentY;
+                if(node>=rings*sides){interleaved[o+6]=.5f;interleaved[o+7]=.5f;}
+                else {
+                    interleaved[o+6]=(float)(.5+.5*(sections[node*2]/cx));
+                    interleaved[o+7]=(float)(.5-.5*(sections[node*2+1]/cy));
+                }
+            } else {
+                int side=(v/4)%sides;
+                int corner=v&3;
+                interleaved[o+6]=(float)((side+(corner==1||corner==2?1:0))/(double)sides);
+                interleaved[o+7]=(float)(dynamicFrames!=null?dynamicFrames.longitudinalUv[node/sides]:uv[v*2+1]);
+            }
+        }
     }
     /** Array payload retained by this template, for cache budgeting. Excludes object headers. */
     public long retainedBytes() {

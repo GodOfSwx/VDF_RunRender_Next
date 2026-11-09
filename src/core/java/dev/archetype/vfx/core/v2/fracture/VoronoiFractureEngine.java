@@ -170,8 +170,11 @@ public final class VoronoiFractureEngine {
     public int triggerFracture(double impactX, double impactY, double impactZ,
                                double impulseX, double impulseY, double impulseZ,
                                double radius, int requestedCount, long seed) {
-        int count = Math.clamp(requestedCount, 2, Math.min(64, maxFragments - activeCount));
-        if (count <= 0) return 0;
+        int available = Math.min(64, maxFragments - activeCount);
+        if (available < 2) {
+            return 0;
+        }
+        int count = Math.clamp(requestedCount, 2, available);
         if (radius < 0.05) radius = 0.5;
 
         double impulseMag = Math.sqrt(impulseX * impulseX + impulseY * impulseY + impulseZ * impulseZ);

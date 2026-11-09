@@ -123,7 +123,12 @@ class RodMaterialFrameRegressionTest {
     }
     @Test void tensorSolvingAllocatesNoHeapAfterWarmup() {
         var bean=java.lang.management.ManagementFactory.getThreadMXBean();
-        if(!(bean instanceof com.sun.management.ThreadMXBean b) || !b.isThreadAllocatedMemorySupported()) return;
+        // Report SKIPPED rather than returning silently: an early return inside a test that is
+        // wired into the exact-zero gate would read as a pass with zero measured bytes.
+        org.junit.jupiter.api.Assumptions.assumeTrue(
+                bean instanceof com.sun.management.ThreadMXBean b && b.isThreadAllocatedMemorySupported(),
+                "Thread allocation tracking is unavailable on this JVM");
+        var b=(com.sun.management.ThreadMXBean)bean;
         b.setThreadAllocatedMemoryEnabled(true);
         var r=rod();r.posZ[2]=.3;
         for(int i=0;i<1000;i++) r.step(.01);

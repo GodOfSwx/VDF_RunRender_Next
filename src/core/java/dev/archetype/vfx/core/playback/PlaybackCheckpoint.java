@@ -39,6 +39,66 @@ public final class PlaybackCheckpoint {
     final CoreGpuParticlePlayback.State gpuParticleState;
 
 
+    /**
+     * Diagnostic-only checkpoint carrying mesh state, for exercising the raw-state writer.
+     *
+     * <p>Production checkpoints always come from a live {@link PlaybackEngine}. This constructor
+     * exists because some snapshot state (rod material frames) can only be produced through the
+     * physics API rather than a VDF document, so a writer regression cannot otherwise reach it.
+     * Everything outside the mesh section is left empty and is not claimed to be a valid
+     * continuation checkpoint.
+     */
+    PlaybackCheckpoint(CoreMeshPlayback.State meshState) {
+        this.meshState = meshState;
+        this.gpuParticleState = null;
+        this.surfaceProviders = Map.of();
+        this.definition = null; this.sourceJson = null; this.phaseId = "";
+        this.status = EffectStatus.RUNNING;
+        this.effectTime = 0; this.phaseTime = 0; this.phaseVisit = 0;
+        this.transitionCount = 0; this.parameterVersion = 0;
+        this.particleDroppedCount = 0; this.particleRandomSeed = 0;
+        this.particleEventQueue = null;
+        this.anchor = Model.Vec3.ZERO; this.anchorNormal = Model.Vec3.ZERO;
+        this.anchorDirection = Model.Vec3.ZERO;
+        this.lastSignal = null;
+        this.activeParameters = Map.of();
+        this.instancePaths = Map.of(); this.componentTargetPaths = Map.of();
+        this.transitionsTaken = List.of();
+        this.queuedSignals = List.of();
+        this.parameterValues = new double[0];
+        this.emissionOffsets = new double[0];
+        this.particleProcessedTotals = new double[0];
+        this.particlePoolCursors = new int[0];
+        this.particleFlipbookOffsets = new int[0];
+        this.particleTrailHeads = new int[0];
+        this.particleTrailCounts = new int[0];
+        this.particleTrailNextSampleIndices = new long[0];
+        this.particleTrailTimes = new double[0];
+        this.particleTrailX = new double[0];
+        this.particleTrailY = new double[0];
+        this.particleTrailZ = new double[0];
+        this.particleSpawnIndices = new long[0];
+        this.particlePhaseVisits = new long[0];
+        this.particleDeathReported = new boolean[0];
+        this.particleSpeedBelowReported = new boolean[0];
+        this.particleDistanceTravelled = new double[0];
+        this.particleBirthTimes = new double[0];
+        this.particleLifetimes = new double[0];
+        this.particleSegmentStartTimes = new double[0];
+        this.particleIntegratedTimes = new double[0];
+        this.particleInitialRotations = new double[0];
+        this.particleAngularVelocities = new double[0];
+        this.particleX0 = new double[0]; this.particleY0 = new double[0]; this.particleZ0 = new double[0];
+        this.particleVx0 = new double[0]; this.particleVy0 = new double[0]; this.particleVz0 = new double[0];
+        this.particleAx = new double[0]; this.particleAy = new double[0]; this.particleAz = new double[0];
+        this.particleDrags = new double[0];
+        this.particleForceX = new double[0]; this.particleForceY = new double[0]; this.particleForceZ = new double[0];
+        this.particleForceVx = new double[0]; this.particleForceVy = new double[0]; this.particleForceVz = new double[0];
+        this.particleSplineFractions = new double[0];
+        this.particleSplineAngles = new double[0];
+        this.particleSplineRadii = new double[0];
+    }
+
     // A private validated staging instance transfers its arrays; ordinary checkpoints always copy.
     PlaybackCheckpoint(PlaybackEngine instance,boolean copyArrays) {
         meshState=instance.meshes!=null?instance.meshes.saveState():null;
@@ -91,4 +151,13 @@ public final class PlaybackCheckpoint {
     public int pendingSignalCount() { return queuedSignals.size(); }
     public int pendingParticleEventCount() { return particleEventQueue==null?0:particleEventQueue.count; }
     public CoreGpuParticlePlayback.State gpuParticleState() { return gpuParticleState; }
+
+    /**
+     * On-demand diagnostic capture of continuation state in original types.
+     *
+     * <p>Reads this checkpoint only: it cannot advance, restore, or consume RNG state, and it
+     * exposes no internal array. The durable checkpoint codec is a different contract and is not
+     * used here, because it normalizes numbers this stream must preserve.
+     */
+    public void writeRawState(Appendable out) { RawStateWriter.write(this, java.util.Objects.requireNonNull(out, "out")); }
 }

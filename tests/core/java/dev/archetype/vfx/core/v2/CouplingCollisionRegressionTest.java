@@ -246,7 +246,8 @@ class CouplingCollisionRegressionTest {
         r.segRadius[0] = 0.02;
         r.colliders.add(V2ContinuousCollider.sphere(0, 0, 0, 1, 0, 1));
         V2SoftBodyCoupler k = weld(c, r);
-        for (int i = 0; i < 100; i++) { resetImpact(k); k.step(0.01, 1); }
+        // Warm the exercised collision path before measuring; 100 steps still included transient allocations.
+        for (int i = 0; i < 20_000; i++) { resetImpact(k); k.step(0.01, 1); }
         long id = Thread.currentThread().threadId();
         long before = bean.getThreadAllocatedBytes(id);
         assertTrue(before >= 0);

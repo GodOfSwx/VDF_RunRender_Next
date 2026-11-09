@@ -286,7 +286,8 @@ class BatchExpressionExtendedTest {
         var workspace = new BatchExpressionEvaluator.Workspace(program.maxStack());
 
         var threadBean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        if (!threadBean.isThreadAllocatedMemorySupported()) return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(threadBean.isThreadAllocatedMemorySupported(),
+                "Thread allocation tracking is unavailable");
         if (!threadBean.isThreadAllocatedMemoryEnabled()) threadBean.setThreadAllocatedMemoryEnabled(true);
         long threadId = Thread.currentThread().threadId();
 

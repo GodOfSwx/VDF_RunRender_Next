@@ -438,7 +438,8 @@ class ParticleSimulationTest {
         instance.newParticleEventBuffer();
         var frame=instance.newParticleFrameBuffer();
         var bean=(com.sun.management.ThreadMXBean)java.lang.management.ManagementFactory.getThreadMXBean();
-        if(!bean.isThreadAllocatedMemorySupported())return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation tracking is unavailable");
         bean.setThreadAllocatedMemoryEnabled(true);
         for(int i=0;i<12000;i++){instance.advance(0.001);instance.snapshotParticlesInto(frame);}
         long id=Thread.currentThread().threadId(),start=bean.getThreadAllocatedBytes(id);

@@ -23,6 +23,7 @@
       "id": "banner_cloth",
       "kind": "CLOTH",
       "cloth": {
+        "v2": true,
         "grid_width": 12,
         "grid_height": 12,
         "width": 2.4,

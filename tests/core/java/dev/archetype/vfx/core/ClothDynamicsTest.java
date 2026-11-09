@@ -309,7 +309,8 @@ public class ClothDynamicsTest {
     @Test
     void zeroHeapAllocationDuringClothSimulation() {
         var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemorySupported()) return;
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation tracking is unavailable");
         bean.setThreadAllocatedMemoryEnabled(true);
         long thread = Thread.currentThread().threadId();
 

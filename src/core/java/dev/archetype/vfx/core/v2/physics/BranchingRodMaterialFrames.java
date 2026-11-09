@@ -294,5 +294,53 @@ public final class BranchingRodMaterialFrames {
             restRelative=Arrays.copyOf(f.restRelative,j*4);enabled=Arrays.copyOf(f.enabled,s);pinned=Arrays.copyOf(f.pinned,s);bootstrapped=f.bootstrapped;
         }
         public long estimatedBytes() { return orientation.length*8L+previous.length*8L+angularVelocity.length*8L+stretchLambda.length*8L+restRelative.length*8L+enabled.length+pinned.length+1; }
+
+        /**
+         * Writes this material state into a caller-owned diagnostic sink.
+         *
+         * <p>{@link #restore(State)} reads these arrays back when a rod is restored, so the
+         * determinism comparator must be able to see them. Values are delivered one element at a
+         * time: handing the arrays themselves to the caller would let a diagnostic path mutate
+         * live checkpoint state through an otherwise private field. On-demand use only.
+         */
+        public void writeDiagnostics(DiagnosticSink sink) {
+            java.util.Objects.requireNonNull(sink, "sink");
+            writeDoubles(sink, "orientation", orientation);
+            writeDoubles(sink, "previous", previous);
+            writeDoubles(sink, "angularVelocity", angularVelocity);
+            writeDoubles(sink, "stretchLambda", stretchLambda);
+            writeDoubles(sink, "restRelative", restRelative);
+            writeBooleans(sink, "enabled", enabled);
+            writeBooleans(sink, "pinned", pinned);
+            sink.bool("bootstrapped", bootstrapped);
+        }
+
+        private static void writeDoubles(DiagnosticSink sink, String name, double[] values) {
+            sink.startDoubles(name, values.length);
+            for (int i = 0; i < values.length; i++) sink.doubleValue(name, i, values[i]);
+            sink.endDoubles(name);
+        }
+
+        private static void writeBooleans(DiagnosticSink sink, String name, boolean[] values) {
+            sink.startBooleans(name, values.length);
+            for (int i = 0; i < values.length; i++) sink.booleanValue(name, i, values[i]);
+            sink.endBooleans(name);
+        }
+    }
+
+    /**
+     * Minimal value-only sink so {@link State} can be captured without exposing its arrays.
+     *
+     * <p>Every element arrives as a scalar, so an implementation cannot retain or mutate the
+     * source storage.
+     */
+    public interface DiagnosticSink {
+        void startDoubles(String name, int count);
+        void doubleValue(String name, int index, double value);
+        void endDoubles(String name);
+        void startBooleans(String name, int count);
+        void booleanValue(String name, int index, boolean value);
+        void endBooleans(String name);
+        void bool(String name, boolean value);
     }
 }

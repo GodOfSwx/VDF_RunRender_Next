@@ -8,11 +8,21 @@ public final class GroundCompressionMath {
 
     private GroundCompressionMath() {}
 
-    /** Maps station age to normalized 2.50s reference time based on recoverySeconds. */
+    /**
+     * Maps station age to normalized 2.50s reference time based on recoverySeconds.
+     * <p>
+     * Returns 0.0 if {@code ageSeconds} or {@code recoverySeconds} are non-finite or non-positive.
+     * To guarantee that callers never receive {@code NaN} or {@code Infinity}, intermediate
+     * overflow (e.g. from subnormal {@code recoverySeconds} or extreme age values) falls back to 0.0.
+     * Note: Returning 0.0 upon overflow is an intentional fallback policy, not an exact mathematical
+     * normalization for extreme out-of-range inputs.
+     */
     public static double normalizeAge(double ageSeconds, double recoverySeconds) {
         if (!Double.isFinite(ageSeconds) || ageSeconds < 0.0) return 0.0;
+        if (!Double.isFinite(recoverySeconds) || recoverySeconds <= 0.0) return 0.0;
         if (recoverySeconds == TAIL_SECONDS) return ageSeconds;
-        return ageSeconds * (TAIL_SECONDS / recoverySeconds);
+        double normalized = ageSeconds * (TAIL_SECONDS / recoverySeconds);
+        return Double.isFinite(normalized) ? normalized : 0.0;
     }
 
     /** Returns the shared compression envelope for one point on the flight path. */
