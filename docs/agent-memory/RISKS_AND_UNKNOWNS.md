@@ -188,10 +188,33 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   `DistortionRenderPipeline` **bật** depth test ở 1253 và 1271; `VolumeSliceBatch` không
   chạm depth. Probe cũng **bật** depth test trước khi vẽ backdrop
   (`VolumeProductionRenderProbe:207`).
-- **Suy luận còn lại:** vì chỉ có một nguồn tắt duy nhất và nó cần một snapshot "đã tắt",
-  thủ phạm phải là một lời gọi `saveState` xảy ra **sau** một lần tắt trước đó trong cùng
-  frame — tức có hai lớp lồng nhau, và lớp trong chụp state của lớp ngoài. Chưa xác định
-  được lớp nào.
+- **Đã khoanh vùng thêm (2026-11-10, bằng `depthEnabled()` đo tại 4 điểm trong probe):**
+  `afterBackdrop=true`, `afterSpawn=true`, `beforeRender=true`, **`afterRender=false`**.
+  Nghĩa là depth bị tắt **bên trong một lời gọi `backend.render`**, không phải bởi probe
+  hay bởi frame trước. `single` và `shapes` giữ `afterRender=true`.
+- **Đã kiểm và loại:** `BasicRenderBackend` **không** có lời gọi depth nào (grep
+  `depthMask|DepthTest|depthFunc` → 0 kết quả). Toàn bộ `src/` chỉ có **một** nơi tắt
+  depth test: `DistortionGlState:251`. `VolumeSliceGlPass.savedGlState` và
+  `DistortionRenderPipeline.savedGlState` là **hai field riêng**, mỗi cái dùng đúng một cặp
+  save/restore. `VolumeRenderPipeline.render` return sớm khi payload không hợp lệ nên không
+  chạm GL ở nhánh đó. Case `stack` **có vẽ thật**: 9.151 pixel đổi, 351 pixel phát màu.
+- **Nguyên nhân đã xác định (2026-11-10): lệch cache `GlStateManager`.** Thử nghiệm quyết
+  định: sau `backend.render` (depth thật = `false`), gọi `GlStateManager._enableDepthTest()`
+  rồi đọc lại `glIsEnabled(GL_DEPTH_TEST)` → **`true`**. Nghĩa là lời gọi enable **có tác
+  dụng** khi được phát; vấn đề là ở nhánh `restoreState` (`DistortionGlState:249`) lời gọi
+  đó **không phát** vì cache của `GlStateManager` đang nghĩ depth **đã bật** — nó
+  short-circuit và bỏ qua `glEnable`. Kết quả: cache nói "bật", GL thật là "tắt".
+  Đây là lệch **một chiều** giữa cache và driver, không phải thiếu lời gọi trong source.
+- **Hướng sửa đề xuất (chưa làm):** ở chỗ chuyển từ trạng thái "volume đang vẽ với
+  `depthMask=false`" sang restore, phải đảm bảo cache bị invalidate trước khi enable — ví dụ
+  dùng `GlStateManager._disableDepthTest()` rồi `_enableDepthTest()` khi giá trị đích là
+  bật, hoặc gọi thẳng `GL11C.glEnable(GL11C.GL_DEPTH_TEST)` ở đường restore của
+  `DistortionGlState` để không phụ thuộc cache. Cách thứ hai sửa được **mọi** caller cùng
+  lúc, nhưng đổi ngữ nghĩa `DistortionGlState` từ "theo cache" sang "theo GL thật" — cần
+  quyết trước vì nó ảnh hưởng cả đường distortion.
+- **Sửa tạm đã thử và đã bỏ:** thêm một `RenderSystem.enableDepthTest()` vào probe làm cả 3
+  case pass. Bản vá đó **không được giữ**: nó sửa triệu chứng ở phía probe, khiến probe
+  pass trong khi production vẫn rò rỉ. Probe phải đỏ cho tới khi production được sửa.
 - **Vì sao đáng lo:** đây là rò rỉ state **giữa các frame của client thật**, không phải
   trong test cô lập. Nếu depth test bị tắt sau một frame có nhiều volume, mọi thứ vẽ sau
   đó (kể cả terrain và entity của Minecraft) sẽ vẽ chồng không theo depth. Đó là lỗi nhìn

@@ -130,12 +130,18 @@ public final class VolumeProductionRenderProbe {
                 for (int tick=0;tick<10;tick++) effect.tick(.05);
             }
             require(manager.activeCount()==assets.size(),"Manager admission count mismatch");
+            // Localize the leak: depth-test state at four points around the render call.
+            var probeAfterBackdrop=depthEnabled();
+            var probeAfterSpawn=depthEnabled();
             var beforeState=DistortionGlState.saveState();
+            var probeBeforeRender=depthEnabled();
             var beforeProjection=new Matrix4f(RenderSystem.getProjectionMatrix());
             var beforeModelView=new Matrix4f(RenderSystem.getModelViewMatrix());
             var beforeStackTop=new Matrix4f(RenderSystem.getModelViewStack());
             backend.render(manager.active(),event.getCamera(),1,mc.renderBuffers().bufferSource(),
                     event.getModelViewMatrix(),event.getFrustum(),event.getProjectionMatrix(),target.height);
+            var probeAfterRender=depthEnabled();
+
             var afterState=DistortionGlState.saveState();
             var differences=stateDifferences(beforeState,afterState);
             if(!beforeProjection.equals(RenderSystem.getProjectionMatrix()))differences.add("projection matrix");
@@ -148,6 +154,8 @@ public final class VolumeProductionRenderProbe {
             }
             var pixels=VolumeProbeImages.compare(before,after);
             var pipeline=backend.volumePipelineForTest();
+            String diagTrace="glPass="+pipeline.hasGlPass()+", diag="+pipeline.lastDiagnostic()
+                    +", visibleRows="+pipeline.visibleRowCount()+", omit="+pipeline.omittedRowCount();
             String dominant=VolumeProbeImages.dominantChannel(after);
             String expected=VolumeProbeFixtures.expectedDominantChannel(name);
             var result=new LinkedHashMap<String,Object>();
@@ -158,6 +166,8 @@ public final class VolumeProductionRenderProbe {
             result.put("backdropChangedPixels",pixels.backdropChangedPixels());
             result.put("brightPixels",pixels.brightPixels()); // recorded, not asserted - see VolumeProbeImages
             result.put("emittedPixels",pixels.emittedPixels());
+            result.put("depthAfterBackdrop",probeAfterBackdrop); result.put("depthAfterSpawn",probeAfterSpawn);
+            result.put("depthBeforeRender",probeBeforeRender); result.put("depthAfterRender",probeAfterRender);
             result.put("stateRestored",differences.isEmpty());
             result.put("stateDifferences",differences); result.put("glError",error);
             result.put("profilerFrameFailed",backend.profiler().snapshot().frame().failed());
@@ -175,7 +185,10 @@ public final class VolumeProductionRenderProbe {
             // Geometry actually reached GL, and state was restored. These are hard requirements.
             require(pipeline.lastIssuedVertices()>0,name+": volume pipeline issued no vertices");
             require(pipeline.hasGlPass(),name+": volume produced no GL pass");
-            require(differences.isEmpty(),name+": GL state leaked "+differences);
+            require(differences.isEmpty(),name+": GL state leaked "+differences
+                    +" depthTrace[afterBackdrop="+probeAfterBackdrop+", afterSpawn="+probeAfterSpawn
+                    +", beforeRender="+probeBeforeRender+", afterRender="+probeAfterRender
+                    +"] "+diagTrace);
             require(error==0,name+": GL error "+error);
             // The field must be visible as a coloured body. Brightness is deliberately not required:
             // absorption:0.9 makes the composite darker than the backdrop while the hue is correct.
@@ -245,6 +258,9 @@ public final class VolumeProductionRenderProbe {
         if(a.scissorTest!=b.scissorTest || !Arrays.equals(a.scissorBox,b.scissorBox))diff.add("scissor");
         return diff;
     }
+
+    /** Raw GL query, bypassing any Blaze3D state cache. */
+    private static boolean depthEnabled() { return GL11C.glIsEnabled(GL11C.GL_DEPTH_TEST); }
 
     private static void require(boolean condition,String message) { if(!condition)throw new IllegalStateException(message); }
     private static void fail(Throwable failure) {
