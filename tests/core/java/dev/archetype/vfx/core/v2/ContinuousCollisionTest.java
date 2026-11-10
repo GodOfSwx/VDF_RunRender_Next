@@ -578,7 +578,13 @@ class ContinuousCollisionTest {
             );
         }
 
-        com.sun.management.ThreadMXBean mx = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        var managementBean = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (!(managementBean instanceof com.sun.management.ThreadMXBean mx)
+                || !mx.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
+        }
+        mx.setThreadAllocatedMemoryEnabled(true);
         long threadId = Thread.currentThread().threadId();
         long before = mx.getThreadAllocatedBytes(threadId);
 
@@ -594,6 +600,7 @@ class ContinuousCollisionTest {
         }
 
         long after = mx.getThreadAllocatedBytes(threadId);
+        assertTrue(before >= 0L, "Allocation counter returned no reading");
         long allocated = after - before;
         assertEquals(0, allocated, "ContinuousCapsuleQuery must allocate 0 bytes during steady execution");
     }
@@ -689,7 +696,13 @@ class ContinuousCollisionTest {
             cloth.step(0.016);
         }
 
-        com.sun.management.ThreadMXBean mx = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        var managementBean = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (!(managementBean instanceof com.sun.management.ThreadMXBean mx)
+                || !mx.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
+        }
+        mx.setThreadAllocatedMemoryEnabled(true);
         long threadId = Thread.currentThread().threadId();
         long before = mx.getThreadAllocatedBytes(threadId);
 
@@ -698,6 +711,7 @@ class ContinuousCollisionTest {
         }
 
         long after = mx.getThreadAllocatedBytes(threadId);
+        assertTrue(before >= 0L, "Allocation counter returned no reading");
         long allocated = after - before;
         assertEquals(0, allocated, "DynamicXpbdCloth simulation with colliders must allocate 0 bytes during steady steps");
     }

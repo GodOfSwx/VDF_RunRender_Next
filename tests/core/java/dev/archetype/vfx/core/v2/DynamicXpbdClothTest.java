@@ -198,6 +198,30 @@ class DynamicXpbdClothTest {
 
     @Test
     void testContinuousClothSelfCollision() {
+        runContinuousClothSelfCollision();
+    }
+
+    @Test
+    void continuousClothSelfCollisionAllocatesNothingInSteadyState() {
+        var managementBean = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (!(managementBean instanceof com.sun.management.ThreadMXBean bean)
+                || !bean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
+        }
+        bean.setThreadAllocatedMemoryEnabled(true);
+        DynamicXpbdCloth cloth = runContinuousClothSelfCollision();
+        long threadId = Thread.currentThread().threadId();
+        long startBytes = bean.getThreadAllocatedBytes(threadId);
+        for (int i = 0; i < 20; i++) {
+            cloth.step(0.016);
+        }
+        long endBytes = bean.getThreadAllocatedBytes(threadId);
+        assertTrue(startBytes >= 0L, "Allocation counter returned no reading");
+        assertEquals(0, endBytes - startBytes, "Continuous self-collision must produce 0 heap bytes at steady state");
+    }
+
+    private static DynamicXpbdCloth runContinuousClothSelfCollision() {
         HalfEdgeMesh mesh = new HalfEdgeMesh(64, 64);
         int v0 = mesh.addVertex(-0.5, 0.5, 0.15, 0, 0, 1.0, false);
         int v1 = mesh.addVertex(0.5, 0.5, 0.15, 1, 0, 1.0, false);
@@ -227,17 +251,7 @@ class DynamicXpbdClothTest {
 
         assertTrue(sep >= 0.05, "Continuous self-collision must prevent sheets from penetrating through each other, got separation: " + sep);
 
-        java.lang.management.ThreadMXBean threadBean = java.lang.management.ManagementFactory.getThreadMXBean();
-        if (threadBean instanceof com.sun.management.ThreadMXBean sunBean && sunBean.isThreadAllocatedMemorySupported()) {
-            sunBean.setThreadAllocatedMemoryEnabled(true);
-            long threadId = Thread.currentThread().threadId();
-            long startBytes = sunBean.getThreadAllocatedBytes(threadId);
-            for (int i = 0; i < 20; i++) {
-                cloth.step(0.016);
-            }
-            long endBytes = sunBean.getThreadAllocatedBytes(threadId);
-            assertEquals(0, endBytes - startBytes, "Continuous self-collision must produce 0 heap bytes at steady state");
-        }
+        return cloth;
     }
 
     @Test

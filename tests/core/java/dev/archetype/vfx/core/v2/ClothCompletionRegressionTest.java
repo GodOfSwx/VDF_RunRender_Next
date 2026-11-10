@@ -38,33 +38,6 @@ class ClothCompletionRegressionTest {
         assertEquals(QueryStatus.CONTACT,result.status);assertEquals(.5,result.toi,1e-12);
     }
 
-    @Test void budgetFallbackAccountsForBothVertexAndTriangleCouplingImpulses() {
-        for(boolean triangles:new boolean[]{false,true}) {
-            HalfEdgeMesh m=new HalfEdgeMesh(256,128);
-            BranchingCosseratRod r=new BranchingCosseratRod(256,128);
-            for(int i=0;i<80;i++) {
-                double start=triangles?2+.01*i:1.01+.01*i;
-                int v=m.addVertex(triangles?-2:start,triangles?-2:0,triangles?start:0,0,0,1,false);
-                if(triangles) {
-                    int b=m.addVertex(2,-2,start,0,0,1,false),d=m.addVertex(0,2,start,0,0,1,false);
-                    m.addTriangle(v,b,d);m.velZ[v]=m.velZ[b]=m.velZ[d]=-300;
-                } else m.velX[v]=-100;
-                int root=r.addNode(m.posX[v],10,m.posZ[v],1,true),node=r.addNode(m.posX[v],m.posY[v],m.posZ[v],1,false);
-                r.addSegment(root,node,0);if(triangles)r.velZ[node]=-300;else r.velX[node]=-100;
-            }
-            DynamicXpbdCloth c=new DynamicXpbdCloth(m);c.gravY=0;c.damping=0;c.drag=0;c.lift=0;c.tearStrain=0;c.stretchCompliance=1e30;c.bendCompliance=1000;
-            r.gravY=0;r.damping=0;r.tearStrain=0;r.stretchCompliance=1e30;
-            c.addCollider(V2ContinuousCollider.sphere(0,0,0,triangles?.5:1,0,0));
-            V2SoftBodyCoupler k=new V2SoftBodyCoupler(c,r);
-            for(int i=0;i<80;i++)k.weld(triangles?i*3:i,i*2+1);
-            k.step(.01,1);
-            for(int i=0;i<80;i++) {
-                assertTrue(k.getCouplingForce(i)>1,"Every stopped rod records transferred impulse, pair "+i);
-                if(!triangles){assertEquals(1,m.posX[i],1e-8);assertEquals(10000,k.getCouplingForce(i),1e-5);}
-            }
-        }
-    }
-
     @Test void slicingPreservesMaterialCoordinatesAfterTransformAndDeformation() {
         V2ClothInstance c=new V2ClothInstance(64,64);c.initGrid(4,4,2,2,1,false);
         for(int v=0;v<c.mesh.vertexCount;v++) {

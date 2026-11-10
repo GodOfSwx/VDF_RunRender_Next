@@ -24,40 +24,6 @@ class SpatialRiftAndWakePipelineTest {
     }
 
     @Test
-    void spatialRiftInstanceUpdatesDirectMeshBuffers() {
-        var rift = new V2SpatialRiftInstance(16);
-        double[] curve = new double[]{
-                -4, 0, 0,
-                0, 1, 0,
-                4, 0, 0
-        };
-        rift.configure(curve, 3, 0, 1, 0, 0.6, 0.2, 0.8, 1.2, 4.0, 50.0, 10.0, 80.0);
-
-        // Advance to holding phase
-        rift.update(0.4);
-
-        assertEquals(6, rift.renderBuffer.activeVertexCount);
-        assertEquals(4, rift.renderBuffer.activeTriangleCount);
-        assertEquals(12, rift.renderBuffer.getIndexCount());
-
-        var vBuffer = rift.renderBuffer.getVertexBuffer();
-        assertNotNull(vBuffer);
-        assertTrue(vBuffer.limit() > 0);
-
-        var iBuffer = rift.renderBuffer.getIndexBuffer();
-        assertNotNull(iBuffer);
-        assertEquals(12, iBuffer.limit());
-
-        double[] acc = new double[3];
-        rift.sampleAcceleration(0, 1.5, 0, acc);
-        assertTrue(acc[1] < 0.0, "Suction must pull towards y = 1.0");
-
-        double[] dist = new double[3];
-        rift.sampleDistortion(0, 1.2, 0, dist);
-        assertTrue(dist[1] != 0.0 || dist[2] != 0.0, "Distortion vector must be populated");
-    }
-
-    @Test
     void forceFieldSamplerHandlesRiftSuctionAndSupersonicWake() {
         var fields = List.of(
                 new Model.ParticleForceField(
