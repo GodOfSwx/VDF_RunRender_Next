@@ -208,21 +208,24 @@ class ComputePipelineTest {
         clothLayout.packVertices(px, py, pz, px, py, pz, px, py, pz, invM, 16);
 
         java.lang.management.ThreadMXBean threadBean = java.lang.management.ManagementFactory.getThreadMXBean();
-        if (threadBean instanceof com.sun.management.ThreadMXBean sunBean && sunBean.isThreadAllocatedMemorySupported()) {
-            sunBean.setThreadAllocatedMemoryEnabled(true);
-            long threadId = Thread.currentThread().threadId();
-
-            // Warm up to ensure C2 JIT compilation completes before measurement
-            for (int i = 0; i < 2000; i++) {
-                ComputeRegistry.stepCloth(clothLayout, 0.01f, 2, -9.81f);
-            }
-
-            long startBytes = sunBean.getThreadAllocatedBytes(threadId);
-            for (int i = 0; i < 100; i++) {
-                ComputeRegistry.stepCloth(clothLayout, 0.01f, 2, -9.81f);
-            }
-            long endBytes = sunBean.getThreadAllocatedBytes(threadId);
-            assertEquals(0, endBytes - startBytes, "Compute step must allocate 0 bytes at steady state");
+        if (!(threadBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+        long threadId = Thread.currentThread().threadId();
+
+        // Warm up to ensure C2 JIT compilation completes before measurement
+        for (int i = 0; i < 2000; i++) {
+            ComputeRegistry.stepCloth(clothLayout, 0.01f, 2, -9.81f);
+        }
+
+        long startBytes = sunBean.getThreadAllocatedBytes(threadId);
+        for (int i = 0; i < 100; i++) {
+            ComputeRegistry.stepCloth(clothLayout, 0.01f, 2, -9.81f);
+        }
+        long endBytes = sunBean.getThreadAllocatedBytes(threadId);
+        org.junit.jupiter.api.Assertions.assertTrue(startBytes >= 0L, "Allocation counter returned no reading");
+        assertEquals(0, endBytes - startBytes, "Compute step must allocate 0 bytes at steady state");
     }
 }

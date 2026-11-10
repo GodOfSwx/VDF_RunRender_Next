@@ -145,14 +145,18 @@ class AerodynamicVisualDecayPowerTest {
         }
 
         var threadBean = java.lang.management.ManagementFactory.getThreadMXBean();
-        if (threadBean instanceof com.sun.management.ThreadMXBean sunBean) {
-            long before = sunBean.getCurrentThreadAllocatedBytes();
-            for (int i = 0; i < 10_000; i++) {
-                renderer.renderPulses(consumer, snapshot, camera, view, 1.0f, false, false, 8, 16);
-                renderer.renderPulses(consumer, snapshot, camera, view, 1.0f, false, true, 8, 16);
-            }
-            long after = sunBean.getCurrentThreadAllocatedBytes();
-            assertEquals(0L, after - before, "CrescentArcRenderer must allocate 0 bytes during steady-state decay evaluation");
+        if (!(threadBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+        long before = sunBean.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 10_000; i++) {
+            renderer.renderPulses(consumer, snapshot, camera, view, 1.0f, false, false, 8, 16);
+            renderer.renderPulses(consumer, snapshot, camera, view, 1.0f, false, true, 8, 16);
+        }
+        long after = sunBean.getCurrentThreadAllocatedBytes();
+        org.junit.jupiter.api.Assertions.assertTrue(before >= 0L, "Allocation counter returned no reading");
+        assertEquals(0L, after - before, "CrescentArcRenderer must allocate 0 bytes during steady-state decay evaluation");
     }
 }

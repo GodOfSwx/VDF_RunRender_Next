@@ -357,21 +357,24 @@ class WakeSequencePlaybackTest {
         }
 
         java.lang.management.ThreadMXBean mxBean = java.lang.management.ManagementFactory.getThreadMXBean();
-        if (mxBean instanceof com.sun.management.ThreadMXBean sunBean && sunBean.isThreadAllocatedMemorySupported()) {
-            sunBean.setThreadAllocatedMemoryEnabled(true);
-            long beforeBytes = sunBean.getCurrentThreadAllocatedBytes();
-
-            for (int i = 0; i < 1_000; i++) {
-                wake.prepareSubtick(0.03);
-                wake.sortBackToFront(camera);
-                wake.render(consumer, renderer, mesh, camera, view, 1.0, 1.0, 1.0f, false);
-            }
-
-            long afterBytes = sunBean.getCurrentThreadAllocatedBytes();
-            long allocated = afterBytes - beforeBytes;
-
-            assertEquals(0L, allocated, "Playback loop must allocate 0 bytes in steady state, but allocated: " + allocated);
+        if (!(mxBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+        long beforeBytes = sunBean.getCurrentThreadAllocatedBytes();
+
+        for (int i = 0; i < 1_000; i++) {
+            wake.prepareSubtick(0.03);
+            wake.sortBackToFront(camera);
+            wake.render(consumer, renderer, mesh, camera, view, 1.0, 1.0, 1.0f, false);
+        }
+
+        long afterBytes = sunBean.getCurrentThreadAllocatedBytes();
+        org.junit.jupiter.api.Assertions.assertTrue(beforeBytes >= 0L, "Allocation counter returned no reading");
+        long allocated = afterBytes - beforeBytes;
+
+        assertEquals(0L, allocated, "Playback loop must allocate 0 bytes in steady state, but allocated: " + allocated);
     }
 
     @Test

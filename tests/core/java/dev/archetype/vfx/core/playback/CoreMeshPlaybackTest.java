@@ -404,11 +404,14 @@ public class CoreMeshPlaybackTest {
 
     @Test
     void clothSimulationSteadyStateZeroAlloc() throws Exception {
-        var threadBean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
-        long threadId = Thread.currentThread().threadId();
-        if (threadBean.isThreadAllocatedMemorySupported()) {
-            threadBean.setThreadAllocatedMemoryEnabled(true);
+        var managementBean = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (!(managementBean instanceof com.sun.management.ThreadMXBean threadBean)
+                || !threadBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        long threadId = Thread.currentThread().threadId();
+        threadBean.setThreadAllocatedMemoryEnabled(true);
 
         String clothVdf = """
             {
@@ -496,7 +499,7 @@ public class CoreMeshPlaybackTest {
             inst.snapshotMeshInto(buffer);
         }
 
-        long before = threadBean.getThreadAllocatedBytes(threadId);
+        assertTrue(threadBean.getThreadAllocatedBytes(threadId) >= 0L, "Allocation counter returned no reading");
         long totalAlloc = 0;
         for (int i = 0; i < 500; i++) {
             long t0 = threadBean.getThreadAllocatedBytes(threadId);

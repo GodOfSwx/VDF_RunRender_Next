@@ -177,14 +177,18 @@ class ContinuousSheathRendererTest {
         }
 
         var threadBean = java.lang.management.ManagementFactory.getThreadMXBean();
-        if (threadBean instanceof com.sun.management.ThreadMXBean sunBean) {
-            long before = sunBean.getCurrentThreadAllocatedBytes();
-            for (int i = 0; i < 10_000; i++) {
-                renderer.renderSheath(consumer, polyline, 0.3, camera, view, 1.0f, false);
-                renderer.renderSheath(consumer, polyline, 0.3, camera, view, 1.0f, true);
-            }
-            long after = sunBean.getCurrentThreadAllocatedBytes();
-            assertEquals(0L, after - before, "ContinuousSheathRenderer must produce strictly 0 heap allocations");
+        if (!(threadBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+        long before = sunBean.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 10_000; i++) {
+            renderer.renderSheath(consumer, polyline, 0.3, camera, view, 1.0f, false);
+            renderer.renderSheath(consumer, polyline, 0.3, camera, view, 1.0f, true);
+        }
+        long after = sunBean.getCurrentThreadAllocatedBytes();
+        org.junit.jupiter.api.Assertions.assertTrue(before >= 0L, "Allocation counter returned no reading");
+        assertEquals(0L, after - before, "ContinuousSheathRenderer must produce strictly 0 heap allocations");
     }
 }

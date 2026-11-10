@@ -804,24 +804,27 @@ public class WakeSpawnCoordinatorTest {
         }
 
         ThreadMXBean mxBean = ManagementFactory.getThreadMXBean();
-        if (mxBean instanceof com.sun.management.ThreadMXBean sunBean && sunBean.isThreadAllocatedMemorySupported()) {
-            sunBean.setThreadAllocatedMemoryEnabled(true);
-            long beforeBytes = sunBean.getCurrentThreadAllocatedBytes();
-
-            // Run 1,000 active ticks
-            for (int i = 20_000; i < 21_000; i++) {
-                double startX = i * 2.0;
-                double endX = startX + 2.0;
-                coord.beginTick(0.05);
-                coord.addSegment(startX, 0, 0, endX, 0, 0, i * 0.05, (i + 1) * 0.05);
-                coord.endTick();
-            }
-
-            long afterBytes = sunBean.getCurrentThreadAllocatedBytes();
-            long allocated = afterBytes - beforeBytes;
-
-            // In steady state, hot loop must execute with zero heap allocations
-            assertEquals(0L, allocated, "Hot path tick/segment execution must allocate 0 bytes, but allocated: " + allocated);
+        if (!(mxBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+        long beforeBytes = sunBean.getCurrentThreadAllocatedBytes();
+
+        // Run 1,000 active ticks
+        for (int i = 20_000; i < 21_000; i++) {
+            double startX = i * 2.0;
+            double endX = startX + 2.0;
+            coord.beginTick(0.05);
+            coord.addSegment(startX, 0, 0, endX, 0, 0, i * 0.05, (i + 1) * 0.05);
+            coord.endTick();
+        }
+
+        long afterBytes = sunBean.getCurrentThreadAllocatedBytes();
+        org.junit.jupiter.api.Assertions.assertTrue(beforeBytes >= 0L, "Allocation counter returned no reading");
+        long allocated = afterBytes - beforeBytes;
+
+        // In steady state, hot loop must execute with zero heap allocations
+        assertEquals(0L, allocated, "Hot path tick/segment execution must allocate 0 bytes, but allocated: " + allocated);
     }
 }

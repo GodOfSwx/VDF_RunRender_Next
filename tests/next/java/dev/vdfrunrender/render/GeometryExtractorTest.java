@@ -133,18 +133,20 @@ class GeometryExtractorTest {
         }
 
         ThreadMXBean mxBean = ManagementFactory.getThreadMXBean();
-        if (mxBean instanceof com.sun.management.ThreadMXBean sunBean) {
-            assertTrue(sunBean.isThreadAllocatedMemorySupported());
-            sunBean.setThreadAllocatedMemoryEnabled(true);
-
-            long before = sunBean.getCurrentThreadAllocatedBytes();
-            for (int i = 0; i < 1_000; i++) {
-                extractor.extractFromTemplate("arrow", result);
-                extractor.extractFromAabb(0.5, 0.5, 1.0, result);
-            }
-            long after = sunBean.getCurrentThreadAllocatedBytes();
-            assertEquals(0L, after - before, "Steady-state extraction must produce strictly 0 heap bytes");
+        if (!(mxBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+
+        long before = sunBean.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 1_000; i++) {
+            extractor.extractFromTemplate("arrow", result);
+            extractor.extractFromAabb(0.5, 0.5, 1.0, result);
+        }
+        long after = sunBean.getCurrentThreadAllocatedBytes();
+        org.junit.jupiter.api.Assertions.assertTrue(before >= 0L, "Allocation counter returned no reading");
+        assertEquals(0L, after - before, "Steady-state extraction must produce strictly 0 heap bytes");
     }
 
     @Test

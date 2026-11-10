@@ -558,7 +558,13 @@ public class AerodynamicLiveIntegrationTest {
         var view = new Matrix4f();
         var camera = Vec3.ZERO;
 
-        var threadBean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var managementBean = ManagementFactory.getThreadMXBean();
+        if (!(managementBean instanceof com.sun.management.ThreadMXBean threadBean)
+                || !threadBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
+        }
+        threadBean.setThreadAllocatedMemoryEnabled(true);
         long threadId = Thread.currentThread().threadId();
 
         // Warm up JIT compiler (20,000 iterations to reach Tier 4 compilation)
@@ -590,6 +596,7 @@ public class AerodynamicLiveIntegrationTest {
             renderer.render(instance.aerodynamicMailbox, consumer, camera, view, 1.0f, false, 0.0, 0.0, 1.0);
         }
         long afterAlloc = threadBean.getThreadAllocatedBytes(threadId);
+        assertTrue(beforeAlloc >= 0L, "Allocation counter returned no reading");
 
         long totalAllocated = afterAlloc - beforeAlloc;
         assertEquals(0L, totalAllocated, "Mailbox publish-poll-render loop must allocate strictly 0 bytes on heap");
@@ -606,7 +613,13 @@ public class AerodynamicLiveIntegrationTest {
         var view = new Matrix4f();
         var camera = Vec3.ZERO;
 
-        var threadBean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
+        var managementBean = ManagementFactory.getThreadMXBean();
+        if (!(managementBean instanceof com.sun.management.ThreadMXBean threadBean)
+                || !threadBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
+        }
+        threadBean.setThreadAllocatedMemoryEnabled(true);
         long threadId = Thread.currentThread().threadId();
 
         // Warmup JIT compiler (20,000 iterations at dt = 0.0001s advances 2.0s into the 100s flight)
@@ -635,6 +648,7 @@ public class AerodynamicLiveIntegrationTest {
             renderer.render(instance.aerodynamicMailbox, consumer, camera, view, 1.0f, false);
         }
         long afterAlloc = threadBean.getThreadAllocatedBytes(threadId);
+        assertTrue(beforeAlloc >= 0L, "Allocation counter returned no reading");
 
         // Verify active workload conditions outside the measurement loop
         assertTrue(consumer.vertexCount > 0, "Renderer must actively emit vertices during the measurement window");

@@ -490,9 +490,8 @@ public class TemporalExpressionTest {
         var fb = inst.newFrameBuffer();
 
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemorySupported()) {
-            return;
-        }
+        org.junit.jupiter.api.Assumptions.assumeTrue(bean.isThreadAllocatedMemorySupported(),
+                "Thread allocation tracking is unavailable on this JVM");
         bean.setThreadAllocatedMemoryEnabled(true);
 
         long id = Thread.currentThread().threadId();
@@ -514,6 +513,7 @@ public class TemporalExpressionTest {
         }
         long allocated = bean.getThreadAllocatedBytes(id) - startBytes;
 
+        assertTrue(startBytes >= 0L, "Allocation counter returned no reading");
         assertEquals(0L, allocated, "advance() + snapshotInto() must have zero heap allocation during steady-state temporal expression evaluation");
     }
 

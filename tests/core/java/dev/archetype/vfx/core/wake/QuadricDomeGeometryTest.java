@@ -316,18 +316,21 @@ public class QuadricDomeGeometryTest {
         }
 
         ThreadMXBean mxBean = ManagementFactory.getThreadMXBean();
-        if (mxBean instanceof com.sun.management.ThreadMXBean sunBean && sunBean.isThreadAllocatedMemorySupported()) {
-            sunBean.setThreadAllocatedMemoryEnabled(true);
-            long beforeBytes = sunBean.getCurrentThreadAllocatedBytes();
-
-            for (int i = 0; i < 1000; i++) {
-                buffer.generateMesh(1.5, 1.0, 2.0, 0.4, 8, 16, 1.0f, 0.8f, 0.5f, 0.15f, 0.95f);
-            }
-
-            long afterBytes = sunBean.getCurrentThreadAllocatedBytes();
-            long allocated = afterBytes - beforeBytes;
-
-            assertEquals(0L, allocated, "Mesh generation on pre-allocated buffer must allocate 0 bytes, but allocated: " + allocated);
+        if (!(mxBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+        long beforeBytes = sunBean.getCurrentThreadAllocatedBytes();
+
+        for (int i = 0; i < 1000; i++) {
+            buffer.generateMesh(1.5, 1.0, 2.0, 0.4, 8, 16, 1.0f, 0.8f, 0.5f, 0.15f, 0.95f);
+        }
+
+        long afterBytes = sunBean.getCurrentThreadAllocatedBytes();
+        org.junit.jupiter.api.Assertions.assertTrue(beforeBytes >= 0L, "Allocation counter returned no reading");
+        long allocated = afterBytes - beforeBytes;
+
+        assertEquals(0L, allocated, "Mesh generation on pre-allocated buffer must allocate 0 bytes, but allocated: " + allocated);
     }
 }

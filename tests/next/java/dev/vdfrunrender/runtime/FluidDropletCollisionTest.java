@@ -441,7 +441,13 @@ class FluidDropletCollisionTest {
 
     @Test
     void steadyStateAllocationAuditOnHitAndNoHitPaths() throws Exception {
-        var bean = (com.sun.management.ThreadMXBean) java.lang.management.ManagementFactory.getThreadMXBean();
+        var managementBean = java.lang.management.ManagementFactory.getThreadMXBean();
+        if (!(managementBean instanceof com.sun.management.ThreadMXBean bean)
+                || !bean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
+        }
+        bean.setThreadAllocatedMemoryEnabled(true);
         var def = makeSphereDropletDef("SLIDE", 0.08, 1.0, 0.0, 0.2, 1.0, -2.0, 0, 0, -9.81, 0);
 
         // 1. No-hit path (free space, no collision query)
@@ -456,6 +462,7 @@ class FluidDropletCollisionTest {
             noHitManager.tick(0.05);
         }
         long noHitAlloc = bean.getCurrentThreadAllocatedBytes() - noHitBefore;
+        assertTrue(noHitBefore >= 0L && noHitAlloc >= 0L, "Allocation counter returned no reading");
         long noHitBytesPerTick = noHitAlloc / noHitTicks;
         // Verify steady-state tick on no-hit path has minimal allocation (reusable buffers)
         assertTrue(noHitBytesPerTick < 256, "No-hit steady-state tick must not allocate per-tick memory: " + noHitBytesPerTick + " bytes/tick");
@@ -474,6 +481,7 @@ class FluidDropletCollisionTest {
             hitManager.tick(0.05);
         }
         long hitAlloc = bean.getCurrentThreadAllocatedBytes() - hitBefore;
+        assertTrue(hitBefore >= 0L && hitAlloc >= 0L, "Allocation counter returned no reading");
         long hitBytesPerTick = hitAlloc / hitTicks;
         // Verify steady-state hit/slide path has bounded allocation
         assertTrue(hitBytesPerTick < 512, "Hit steady-state tick must have bounded allocation: " + hitBytesPerTick + " bytes/tick");

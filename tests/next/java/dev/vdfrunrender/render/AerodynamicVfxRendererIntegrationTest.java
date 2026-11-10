@@ -143,14 +143,18 @@ class AerodynamicVfxRendererIntegrationTest {
         }
 
         var threadBean = java.lang.management.ManagementFactory.getThreadMXBean();
-        if (threadBean instanceof com.sun.management.ThreadMXBean sunBean) {
-            long before = sunBean.getCurrentThreadAllocatedBytes();
-            for (int i = 0; i < 10_000; i++) {
-                renderer.render(mailbox, dummyConsumer, camera, view, 1.0f, false);
-                renderer.render(mailbox, dummyConsumer, camera, view, 1.0f, true);
-            }
-            long after = sunBean.getCurrentThreadAllocatedBytes();
-            assertEquals(0L, after - before, "AerodynamicVfxRenderer must produce strictly 0 heap allocations in steady-state");
+        if (!(threadBean instanceof com.sun.management.ThreadMXBean sunBean) || !sunBean.isThreadAllocatedMemorySupported()) {
+            org.junit.jupiter.api.Assumptions.abort("Thread allocation tracking is unavailable on this JVM");
+            return;
         }
+        sunBean.setThreadAllocatedMemoryEnabled(true);
+        long before = sunBean.getCurrentThreadAllocatedBytes();
+        for (int i = 0; i < 10_000; i++) {
+            renderer.render(mailbox, dummyConsumer, camera, view, 1.0f, false);
+            renderer.render(mailbox, dummyConsumer, camera, view, 1.0f, true);
+        }
+        long after = sunBean.getCurrentThreadAllocatedBytes();
+        org.junit.jupiter.api.Assertions.assertTrue(before >= 0L, "Allocation counter returned no reading");
+        assertEquals(0L, after - before, "AerodynamicVfxRenderer must produce strictly 0 heap allocations in steady-state");
     }
 }
