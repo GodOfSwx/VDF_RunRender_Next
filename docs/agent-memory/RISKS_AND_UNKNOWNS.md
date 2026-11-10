@@ -129,16 +129,24 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   `MeshBufferAllocationTest` ghim cả hai vế (non-mesh null, mesh vẫn nhận cặp); mutation khôi
   phục cấp phát vô điều kiện làm test đỏ ở `assertNull(previousMesh)`.
 
-- **Còn dư địa (chưa sửa):** effect **có** mesh vẫn nhận buffer dung lượng tối đa — 32 entry,
-  mỗi entry 16 KiB — dù chỉ dùng một vài mesh component. Một effect một-cloth trả 512 KiB/buffer
-  trong khi cần khoảng 16 KiB. Cấp phát theo `count` của `CoreMeshPlayback` sẽ cắt phần lớn
-  khoản này. Chưa làm vì `MeshFrameBuffer.Entry` là mảng cố định 32 và nhiều đường đọc dựa vào
-  `count()`; đổi kích thước là thay đổi contract, cần quyết trước.
+- **Đã sửa đợt hai (2026-11-10):** `PlaybackEngine.newMeshFrameBuffer()` gọi constructor
+  `MeshFrameBuffer(Definition)` — vốn đã tồn tại từ trước — thay vì constructor không tham số.
+  Buffer giờ cấp theo đúng số mesh component: một effect một-cloth nhận **1 entry (16 KiB)**
+  thay vì 32 entry (512 KiB), tức cặp buffer còn **32 KiB** thay vì **1 MiB** — tiết kiệm
+  **992 KiB/instance**. `MeshFrameBuffer.capacity()` expose phần đã reserve để đo được.
+  `MeshBufferAllocationTest` phủ ba dạng: 1 cloth → 1, 1 rod → 1, hai mesh → 2 và cả hai
+  publish. Ca hai-mesh là ca làm thay đổi này **an toàn** chứ không chỉ nhỏ hơn: `getOrCreate`
+  ném `CORE_MESH_FRAME` khi hết entry, nên buffer thiếu sẽ thành lỗi runtime.
 
-- **Giải quyết/kiểm tra lại:** phần lazy-allocate đã xong. Còn lại: (a) cấp phát buffer theo số
-  mesh component thay vì 32, và/hoặc (b) gắn `Cleaner` vào vòng đời instance (Core hiện không
-  được dùng LWJGL `memFree`). Đo lại: đọc `Entry()` cho hằng số, đếm `newMeshFrameBuffer()` tại
-  `VdfInstance.java`, và xác nhận `PlaybackEngine` vẫn chỉ là factory.
+- **Còn dư địa (chưa sửa):** mỗi `Entry` vẫn reserve cố định `(256, 512)` = 16 KiB khi tạo,
+  kể cả khi mesh thật nhỏ hơn. Với một entry thì 16 KiB là chấp nhận được; với nhiều entry
+  thì `ensureCapacity` chỉ tăng chứ không giảm. Và vẫn **không có `Cleaner`**: buffer thuộc
+  instance, chỉ được thu khi finalizer của `DirectByteBuffer` chạy.
+
+- **Giải quyết/kiểm tra lại:** lazy-allocate và sizing theo mesh count đều đã xong. Còn lại
+  duy nhất: gắn `Cleaner` vào vòng đời instance (Core hiện không được dùng LWJGL `memFree`).
+  Đo lại: đọc `Entry()` cho hằng số, `MeshFrameBuffer.capacity()` cho phần reserve, và xác
+  nhận `PlaybackEngine` vẫn chỉ là factory.
 
 ## RR-RISK-REPORTS
 
