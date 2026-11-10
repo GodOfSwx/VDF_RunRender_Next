@@ -90,8 +90,11 @@ jobs:
 
       # Headless: :runtime:test excludes the "gl" tag by convention, so no display is needed.
       # :runtime:jar is included because a packaging break is invisible to the test task.
-      - name: Runtime tests and JAR
-        run: ./gradlew :runtime:test :runtime:jar --no-daemon --console=plain --max-workers=1
+      # jacocoTestCoverageVerification enforces the line-coverage floor; it is listed explicitly
+      # rather than relying on :runtime:check, so this job cannot drift out of sync with the
+      # local gates in dev.ps1.
+      - name: Runtime tests, coverage floor and JAR
+        run: ./gradlew :runtime:test :runtime:jacocoTestCoverageVerification :runtime:jar --no-daemon --console=plain --max-workers=1
 
       - name: Publish test results
         if: always()

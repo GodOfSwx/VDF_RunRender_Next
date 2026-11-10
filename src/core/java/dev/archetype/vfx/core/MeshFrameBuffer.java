@@ -228,6 +228,15 @@ public final class MeshFrameBuffer {
 
     public int count() { return count; }
 
+    /**
+     * Number of mesh entries this buffer reserved, between 1 and 32.
+     *
+     * <p>Exposed so callers and tests can see the allocation decision: a buffer sized to a
+     * definition's mesh component count reserves that many entries instead of the maximum 32, and
+     * each entry costs 16 KiB of direct memory once its arrays are allocated.
+     */
+    public int capacity() { return entries.length; }
+
     public Entry entry(int index) {
         if (index < 0 || index >= count) {
             throw new IndexOutOfBoundsException("Mesh entry index " + index + " out of bounds [0, " + count + ")");

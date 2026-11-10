@@ -111,9 +111,9 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   thành `max(0, 1536 + 256) = 1792` int = **7.168 byte**. Vậy **16.384 byte/entry ≈ 16 KiB**,
   × 32 entry = **524.288 byte = 512 KiB** cho một `MeshFrameBuffer`.
 
-  Một `VdfInstance` tạo **hai** buffer (`previousMesh`, `currentMesh`,
-  `VdfInstance.java:215`) **vô điều kiện** — kể cả effect không có cloth/rod: **1 MiB direct
-  mỗi instance**, chưa tính phần tăng dung lượng khi mesh lớn hơn. 1.000 instance ≈ **1 GiB**.
+  Một `VdfInstance` tạo **hai** buffer (`previousMesh`, `currentMesh`) nhưng **chỉ khi
+  definition có mesh component** — xem mục "Đã sửa" bên dưới. Nếu có, cặp đó là **1 MiB
+  direct**, chưa tính phần tăng dung lượng khi mesh lớn hơn. 1.000 effect *có mesh* ≈ **1 GiB**.
 
   `PlaybackEngine` **không** giữ buffer nào: `newMeshFrameBuffer()` chỉ là factory trả
   `new MeshFrameBuffer()` (`PlaybackEngine.java:35`). Buffer thuộc về Runtime, nơi giữ cặp
@@ -121,15 +121,24 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   ra 96 KB — cả hai đều sai: sai chủ sở hữu, và bỏ `FLOATS_PER_VERTEX`, phép `*3` cho index,
   cùng phần `+256` đệm, nên thấp hơn thực tế **10 lần**.
 
-- **Cấp phát dư (chưa sửa):** hai buffer được tạo cho mọi effect dù chỉ mesh effect mới cần.
-  Effect không có `CLOTH`/`ROD`/mesh component vẫn trả 1 MiB. Đây là phần dễ sửa nhất và có
-  lẽ đáng ưu tiên nhất: tạo theo yêu cầu khi definition thực sự có mesh component.
+- **Đã sửa (2026-11-10):** effect không có mesh **không còn** cấp cặp buffer.
+  `CoreEffectInstance.hasMeshes()` expose `CoreMeshPlayback.hasMeshes()`, và `VdfInstance` gate
+  allocation theo đó. Đo trên corpus đang ship: **3/83** asset có `CLOTH`/`ROD`, nên **80 asset**
+  trước đây trả 1 MiB không dùng. Sửa kéo theo 4 chỗ `previousMesh.copyFrom` không null-check
+  (reset path, `collapseInterpolation`, `updateParameters`, một probe helper) — đều đã guard.
+  `MeshBufferAllocationTest` ghim cả hai vế (non-mesh null, mesh vẫn nhận cặp); mutation khôi
+  phục cấp phát vô điều kiện làm test đỏ ở `assertNull(previousMesh)`.
 
-- **Giải quyết/kiểm tra lại:** cần quyết định (a) lazy-allocate hai mesh buffer theo definition,
-  và/hoặc (b) gắn `Cleaner` vào vòng đời instance (Core hiện không được dùng LWJGL `memFree`).
-  Cả hai đổi contract vòng đời, nên cần quyết trước. Đo lại: đọc `Entry()` cho hằng số, đếm
-  `newMeshFrameBuffer()` tại `VdfInstance.java:215`, và xác nhận `PlaybackEngine` vẫn chỉ là
-  factory.
+- **Còn dư địa (chưa sửa):** effect **có** mesh vẫn nhận buffer dung lượng tối đa — 32 entry,
+  mỗi entry 16 KiB — dù chỉ dùng một vài mesh component. Một effect một-cloth trả 512 KiB/buffer
+  trong khi cần khoảng 16 KiB. Cấp phát theo `count` của `CoreMeshPlayback` sẽ cắt phần lớn
+  khoản này. Chưa làm vì `MeshFrameBuffer.Entry` là mảng cố định 32 và nhiều đường đọc dựa vào
+  `count()`; đổi kích thước là thay đổi contract, cần quyết trước.
+
+- **Giải quyết/kiểm tra lại:** phần lazy-allocate đã xong. Còn lại: (a) cấp phát buffer theo số
+  mesh component thay vì 32, và/hoặc (b) gắn `Cleaner` vào vòng đời instance (Core hiện không
+  được dùng LWJGL `memFree`). Đo lại: đọc `Entry()` cho hằng số, đếm `newMeshFrameBuffer()` tại
+  `VdfInstance.java`, và xác nhận `PlaybackEngine` vẫn chỉ là factory.
 
 ## RR-RISK-REPORTS
 

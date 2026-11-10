@@ -32,7 +32,15 @@ public final class PlaybackEngine {
 
 
     public FrameBuffer newFrameBuffer() { return presentation.newFrameBuffer(); }
-    public MeshFrameBuffer newMeshFrameBuffer() { return new MeshFrameBuffer(); }
+    /**
+     * Allocates a mesh frame buffer sized to this definition's mesh component count.
+     *
+     * <p>{@link MeshFrameBuffer} has had a {@code Definition} constructor that sizes itself to the
+     * actual cloth/rod count for some time, but this factory kept calling the no-argument one, which
+     * always reserves all 32 entries. An effect with one cloth paid 32 entries of 16 KiB instead of
+     * one — 512 KiB per buffer, 1 MiB for the interpolating pair.
+     */
+    public MeshFrameBuffer newMeshFrameBuffer() { return new MeshFrameBuffer(state.definition); }
     /** True when the definition has at least one cloth or rod component. */
     public boolean hasMeshes() { return this.meshes != null && this.meshes.hasMeshes(); }
     public void snapshotMeshInto(MeshFrameBuffer out) { meshes.snapshotMeshInto(out); }
