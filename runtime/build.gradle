@@ -63,8 +63,6 @@ sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 tasks.named('test') { useJUnitPlatform(); systemProperty 'runrender.next.project', rootProject.projectDir.absolutePath
     // Portable logic never selects GL contexts or performance measurements.
     useJUnitPlatform { excludeTags 'gl', 'benchmark' } }
-// Coverage reporting only: no verification task, no minimum thresholds, and the logic gate
-// does not depend on these reports. Core enforces thresholds; Runtime does not yet.
 jacoco { toolVersion = '0.8.13' }
 tasks.named('jacocoTestReport') {
     dependsOn tasks.named('test')
@@ -75,6 +73,28 @@ tasks.named('jacocoTestReport') {
 tasks.named('jacocoTestReport') {
     classDirectories.setFrom(sourceSets.main.output.classesDirs)
 }
+
+/**
+ * Coverage ratchet, not a target.
+ *
+ * <p>Measured 2026-11-10: 9316 of 13809 lines covered = 0.6746 over the 301 scoped classes. The
+ * floor is set just under that so a small refactor cannot trip it, and the job of this rule is to
+ * stop the figure falling, not to demand Core's 0.80 - Runtime is Minecraft-facing code where a
+ * large share of branches need a live client, and a rule nobody can satisfy gets disabled rather
+ * than fixed. Raise the number when the figure rises; never lower it to make a build pass.
+ */
+tasks.named('jacocoTestCoverageVerification', JacocoCoverageVerification) {
+    dependsOn tasks.named('test'), tasks.named('jacocoTestReport')
+    classDirectories.setFrom(tasks.named('jacocoTestReport').map { it.classDirectories })
+    sourceDirectories.setFrom(tasks.named('jacocoTestReport').map { it.sourceDirectories })
+    executionData.setFrom(tasks.named('jacocoTestReport').map { it.executionData })
+    violationRules {
+        rule {
+            limit { counter = 'LINE'; value = 'COVEREDRATIO'; minimum = 0.67 }
+        }
+    }
+}
+tasks.named('check') { dependsOn tasks.named('jacocoTestCoverageVerification') }
 def glCatalog = layout.buildDirectory.file('test-gl/discovered-classes.txt')
 def discoverGlTests = tasks.register('discoverGlTests', JavaExec) {
     dependsOn tasks.named('testClasses')
@@ -182,7 +202,7 @@ if (providers.gradleProperty('geometryPlaneProbe').isPresent()) {
 if (providers.gradleProperty('distortionProbe').isPresent()) {
     neoForge.runs.client.gameDirectory = rootProject.file('run-world-probe')
     neoForge.runs.client.jvmArgument('-Dvdfrunrender.distortionProbe=true')
-    neoForge.runs.client.programArguments.addAll('--username', 'VfxDistortionProbe', '--width', '1280', '--height', '800')
+    neoForge.runs.client.programArguments.addAll('--username', 'VfxDistProbe', '--width', '1280', '--height', '800')
     // IntelliJ/manual acceptance: reach the title screen and choose/create any world.
     // The automated launcher supplies quick-play explicitly after checking its world.
     if (!providers.gradleProperty('distortionProbeManual').isPresent()) {

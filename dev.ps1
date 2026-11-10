@@ -26,8 +26,8 @@ if ($env:JAVA_TOOL_OPTIONS) {
 # adds GL correctness on the target machine; timing requires explicit 'benchmark'.
 [string[]]$tasks=switch($Action){
     'run'    {@(':runtime:runClient')}
-    'test'   {@(':core:check',':gameplay:check',':runtime:test',':runtime:jar')}
-    'testgl' {@(':core:check',':gameplay:check',':runtime:test',':runtime:testGl',':runtime:jar')}
+    'test'   {@(':core:check',':gameplay:check',':runtime:test',':runtime:jacocoTestCoverageVerification',':runtime:jar')}
+    'testgl' {@(':core:check',':gameplay:check',':runtime:test',':runtime:jacocoTestCoverageVerification',':runtime:testGl',':runtime:jar')}
     'core'   {@(':core:check')}
     'alloc'  {@(':core:allocationTest')}
     'benchmark' {@(':runtime:benchmark')}

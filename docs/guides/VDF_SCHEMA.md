@@ -204,18 +204,32 @@ V2 rods additionally reject material torsion: `RodSpec` forbids
 into the specs. Nothing in `src/core/.../playback/` reads either one, so a definition that authors
 a matching pair still simulates the two bodies independently. There is no diagnostic for this.
 
-**This is not locked by a test.** An earlier version of this document claimed
-`FluidClothCouplingContractTest` pins the behaviour; it does not. That file exists and its
-`couplingAuthoredOnBothSidesReachesTheDecodedSpecs` case genuinely asserts that both sides survive
-decoding, but the companion case ends in a bare `assertTrue(true)` and asserts nothing about
-playback. So a future change that starts applying the coupling would turn **no test red**. Treat the
-paragraph above as a statement about source read at writing time, not as a guarded contract.
+`FluidClothCouplingContractTest` checks both decoded specs and compares the published cloth pose
+at each tick with and without authored coupling. The fixture must publish cloth triangles and
+produce live fluid within contact radius of a cloth triangle during the comparison. This captures
+the current playback behavior for that fixture. The test does not establish how the solver will
+respond when the coupler is connected. See
+[RR-RISK-COUPLING](../agent-memory/RISKS_AND_UNKNOWNS.md#rr-risk-coupling).
 
-Making it guarded needs a discriminator that does not exist yet: a scenario where coupled and
-uncoupled playback produce measurably different cloth positions. An attempt during this work did
-wire the coupler into the tick and observed 584 contact resolutions, yet the cloth moved by exactly
-zero; the cause was not found and the wiring was reverted rather than left in place. See
-`docs/agent-memory/RISKS_AND_UNKNOWNS.md`.
+## SPLINE_MESH: four fields are rejected, not ignored
+
+The Runtime admits SPLINE_MESH but refuses four features the renderer does not implement. Each
+rejection names the offending field, so the error is actionable rather than a silent no-op
+(`VdfDefinitionRegistry.java:179-191`):
+
+| Rejected | Condition | Message |
+|---|---|---|
+| `wave_amplitude` | `> 0`, or a dynamic program is present | "not wired into this renderer yet; author wave_amplitude=0" |
+| `section_morph` | non-empty | "requires a morph animation driver not yet ported; omit section_morph" |
+| metric texture | `texture_repeat_length > 0` or `texture_scroll_speed != 0` | "metric texture … is not implemented by this renderer yet; author texture_repeat_length=0" |
+| `adaptive_sampling` + dynamic control points | both present | "adaptive_sampling requires static control_points" |
+
+A fifth limit is a budget rather than a feature: more than 65.536 colour vertices (caps included) is
+refused, because that is the renderer's ceiling.
+
+These are gaps in feature support, not bugs, and they fail loudly at load. An author who writes one
+of those fields gets an error naming it; nothing is silently dropped. Treat the table as the current
+contract — if a field appears here it cannot be used in a shipped asset until the renderer changes.
 
 ## Verified against
 
