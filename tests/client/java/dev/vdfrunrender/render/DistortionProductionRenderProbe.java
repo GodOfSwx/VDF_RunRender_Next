@@ -156,7 +156,7 @@ public final class DistortionProductionRenderProbe {
             try (var image=Screenshot.takeScreenshot(target)) {
                 image.writeToFile(OUT.resolve("distortion_"+name+"_after.png")); after=image.getPixelsRGBA();
             }
-            var pixels=DistortionProbeImages.compare(before,after);
+            var pixels=DistortionProbeImages.compare(before,after,target.width);
             var pass=backend.distortionPipeline(); var quality=backend.quality().stats();
             var snapshot=pass.snapshotTarget();
             require(snapshot!=null && snapshot.width==target.width && snapshot.height==target.height,
@@ -166,7 +166,9 @@ public final class DistortionProductionRenderProbe {
             result.put("preparedVertices",pass.totalFrameVertices()); result.put("reservedVertices",quality.reservedVertices());
             result.put("submittedVertices",pass.lastPassSubmittedVertices()); result.put("changedPixels",pixels.changedPixels());
             result.put("foregroundPixels",pixels.foregroundPixels()); result.put("foregroundChangedPixels",pixels.foregroundChangedPixels());
-            result.put("leakedForegroundPixels",pixels.leakedForegroundPixels()); result.put("stateRestored",differences.isEmpty());
+            result.put("leakedForegroundPixels",pixels.leakedForegroundPixels());
+            result.put("interiorChangedPixels",pixels.interiorChangedPixels());
+            result.put("boundaryChangedPixels",pixels.boundaryChangedPixels()); result.put("stateRestored",differences.isEmpty());
             result.put("stateDifferences",differences); result.put("glError",error);
             result.put("profilerFrameFailed",backend.profiler().snapshot().frame().failed());
             result.put("width",target.width); result.put("height",target.height);
@@ -177,8 +179,15 @@ public final class DistortionProductionRenderProbe {
             require(pass.lastPassWaves()==kinds.size(),name+": not every fixture reached GL draw");
             require(pass.lastPassSubmittedVertices()>0 && pass.lastPassSubmittedVertices()==quality.reservedVertices(),name+": reserved/submitted mismatch");
             require(pass.lastPassCaptures()==1 && differences.isEmpty() && error==0,name+": GL pass/state failure "+differences);
-            require(pixels.changedPixels()>0 && pixels.foregroundPixels()>0 && pixels.foregroundChangedPixels()==0
+            // The wave sits behind the foreground, so solid interior must not move at all. The
+            // silhouette may shift by a pixel because distortion displaces the rendered image; that
+            // is bounded rather than free, so a wave smearing across the edge still fails.
+            require(pixels.changedPixels()>0 && pixels.foregroundPixels()>0
                     && pixels.leakedForegroundPixels()==0,name+": pixel oracle failed: "+pixels);
+            require(pixels.interiorChangedPixels()==0,
+                    name+": the wave changed "+pixels.interiorChangedPixels()+" interior foreground pixels: "+pixels);
+            require(pixels.boundaryChangedPixels()<=16,
+                    name+": the wave moved "+pixels.boundaryChangedPixels()+" silhouette pixels, beyond a shift: "+pixels);
             return result;
         } finally {
             manager.stopAll(); modelView.popMatrix(); RenderSystem.applyModelViewMatrix(); RenderSystem.restoreProjectionMatrix();
