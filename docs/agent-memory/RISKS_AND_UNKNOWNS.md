@@ -153,15 +153,37 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   giữa lúc instance bị bỏ tham chiếu và lúc native memory được trả lại. Phải đo trước khi kết
   luận — xem mục "Đo bộ nhớ" bên dưới.
 
-- **Đo bộ nhớ qua vòng đời (kế hoạch, chưa chạy):** lặp chu kỳ spawn → tick → kết thúc → bỏ
-  tham chiếu, giữ số effect sống đồng thời có giới hạn; ghi lại direct memory đã dùng, đỉnh,
-  và mức còn giữ sau mỗi chu kỳ. Chỉ khi số "còn giữ" tăng đơn điệu mới có cơ sở nói leak.
-  Tạo nhiều effect rồi giữ tất cả sống chỉ đo **sức chứa**, không chứng minh leak.
+- **Đã đo (2026-11-10):** `:core:directMemoryProbe` chạy 8 chu kỳ, mỗi chu kỳ spawn 32 effect
+  → tick 20 bước → `stop()` → bỏ hết tham chiếu → `System.gc()` bốn lần kèm chờ để Cleaner
+  kịp chạy, rồi đọc `BufferPoolMXBean` của pool `direct`. Kết quả: **giữ lại sau mỗi chu kỳ
+  luôn đúng 18.313 byte**, `delta = 0` ở cả profile mesh và particle. Đỉnh trong chu kỳ mesh
+  ~1,0–1,3 MB, tức **~38 KiB/effect** — khớp dự đoán 32 KiB/effect (1 entry 16 KiB × 2 buffer)
+  cộng phần buffer khác. Nghĩa là **không có leak được chứng minh** cho vòng đời này: direct
+  memory được trả lại sau khi effect kết thúc và mất tham chiếu.
+- **Giới hạn của phép đo:** chỉ một JVM, một kiểu asset mỗi profile, 32 effect đồng thời, và
+  phép đo dựa vào `System.gc()` nên nói về **khả năng thu hồi**, không nói về độ trễ dưới tải
+  thật. Muốn kết luận về production phải chạy trong client thật với nhiều loại effect.
 
 - **Giải quyết/kiểm tra lại:** lazy-allocate và sizing theo mesh count đều đã xong. Thứ tự
   đúng là **đo trước**, rồi mới quyết định có cần thêm cơ chế thu hồi tường minh. Không thêm
   `Cleaner` thủ công vào 7 class khi chưa có số đo cho thấy cần — JDK đã có sẵn, và thêm tầng
   quản lý thứ hai là thay đổi vòng đời không có bằng chứng hậu thuẫn.
+
+## RR-RISK-FLAKY-ALLOCATION
+
+- **Phạm vi/trạng thái:** Core tests; **đã quan sát, chưa sửa**.
+- **Nguồn:** `V2RodInstanceTest.testV2RodInstanceZeroAllocationDuringSteadyState`.
+- **Nội dung:** trong một lần chạy `:core:check` ngày 2026-11-10, test này đỏ với
+  `expected: <0> but was: <72>`. Ba lần chạy lại riêng đều PASS. Test đã có warmup đúng
+  (3 quiet batch × 2000 bước) nên nguyên nhân nhiều khả năng là JIT deoptimize hoặc
+  class-loading xảy ra **giữa** cửa sổ đo, không phải thiếu warmup.
+- **Vì sao đáng lo:** một test allocation flaky sẽ đỏ ngẫu nhiên trong CI, và phản xạ tự
+  nhiên là bỏ qua nó — lúc đó gate mất giá trị. Nhưng sửa bằng cách nới ngưỡng 0 thành
+  "ít hơn N byte" sẽ phá đúng hợp đồng mà test đang bảo vệ.
+- **Hướng kiểm tra lại:** ghi lại số lần đỏ trên nhiều lần chạy để biết tần suất thật; nếu
+  đủ thường xuyên, cân nhắc đo trên nhiều batch và assert **mọi** batch đều 0 thay vì một
+  cửa sổ dài, để lần deoptimize rơi vào batch nào cũng bị phát hiện thay vì làm hỏng cả
+  phép đo.
 
 ## RR-RISK-REPORTS
 

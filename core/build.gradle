@@ -159,6 +159,16 @@ tasks.register('allocationProbe', JavaExec) {
     mainClass = 'dev.archetype.vfx.core.AllocationProbe'
     workingDir = rootProject.file('tests/fixtures/core')
 }
+// Measures direct memory across repeated effect lifecycles. Not a test: the answer depends on GC
+// and Cleaner timing, so an assertion here would flake rather than inform.
+tasks.register('directMemoryProbe', JavaExec) {
+    group = 'verification'
+    description = 'Reports direct memory held after each spawn/tick/drop cycle.'
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.archetype.vfx.core.DirectMemoryLifecycleProbe'
+    workingDir = rootProject.projectDir
+}
 
 tasks.register('upgradeAllocationProbe', JavaExec) {
     dependsOn testClasses
