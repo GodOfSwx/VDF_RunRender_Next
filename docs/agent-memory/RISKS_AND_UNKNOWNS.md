@@ -86,6 +86,11 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   nhưng cloth dịch chuyển **đúng 0.0**. Chưa tìm ra nguyên nhân (nghi constraint
   projection hoặc contact state trong `DynamicXpbdCloth.step` ghi đè
   `commitCoupling`). Toàn bộ wiring đã revert; không để lại code chưa chứng minh.
+- **Cập nhật 2026-11-10:** `HalfEdgeFluidSurface` và `V2SoftBodyCoupler` đã bị **xoá** cùng
+  nhóm 6 class V2 orphan. `FluidSolidCoupler` **vẫn còn** (là API standalone công khai, có
+  test riêng). Nghĩa là nếu sau này nối coupling, phải có một `FluidCouplingSurface` mới
+  thay cho `HalfEdgeFluidSurface` đã mất — hoặc dựng lại nó từ `HalfEdgeMesh`. Đừng đọc các
+  kế hoạch cũ trỏ tới `HalfEdgeFluidSurface` như thể class đó còn.
 - **Quyết định hiện tại:** giữ mô phỏng fluid và cloth độc lập trong playback.
 
 ## RR-RISK-DIRECT-MEMORY
