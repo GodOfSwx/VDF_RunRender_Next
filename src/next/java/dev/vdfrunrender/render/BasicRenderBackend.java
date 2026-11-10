@@ -1,5 +1,6 @@
 package dev.vdfrunrender.render;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.vdfrunrender.diagnostics.VfxProfiler;
 import dev.vdfrunrender.diagnostics.VfxProfiler.Stage;
 import dev.archetype.vfx.core.*;
@@ -10,6 +11,7 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.opengl.GL11C;
 import java.util.*;
 /** Basic colored geometry and CPU-reference particles; uploads stay on the render thread. */
 public final class BasicRenderBackend implements RenderBackend {
@@ -557,6 +559,19 @@ public final class BasicRenderBackend implements RenderBackend {
         }submissionNanos+=profiler.elapsed(submitStart);long flushStart=profiler.start();
         // Indexed flush: same order and same endBatch/profiler.flush calls, no iterator allocation.
         for(int i=0,count=passTypes.size();i<count;i++){buffers.endBatch(passTypes.get(i));profiler.flush();}
+        // endBatch applies the RenderType's own state shards and its clearRenderState does not put the
+        // depth enable back. Vanilla callers re-establish whatever they need before their next draw;
+        // this backend owns the state for the whole pass, so it has to do the same here.
+        //
+        // Measured before this line existed: rrnext_opaque flushed with depth_test[<=] and
+        // write_mask[writeColor=true, writeDepth=true], and GL_DEPTH_TEST came out of endBatch disabled.
+        // The volume pass then captured an already-disabled state, faithfully restored it, and every
+        // later draw in the frame ran with depth testing off. The volume probe reported this as a
+        // leak in the volume path; the loss actually happened one flush earlier, in the opaque stage.
+        RenderSystem.enableDepthTest();
+        GL11C.glEnable(GL11C.GL_DEPTH_TEST);
+        RenderSystem.depthMask(true);
+        GL11C.glDepthMask(true);
         flushNanos+=profiler.elapsed(flushStart);}
         profiler.record(Stage.SUBMIT,submissionNanos);profiler.record(Stage.FLUSH,flushNanos);
         clearPassTypes();
