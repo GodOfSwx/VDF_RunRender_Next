@@ -79,7 +79,7 @@ dẫn radial fields của particle. Chưa tự chọn 8, 16 hoặc 64 làm defau
 | Normalize lồng vẫn bị bỏ qua âm thầm | Bác bỏ cho code hiện tại: compiler từ chối rõ ràng bằng `CORE_EXPR_NORMALIZE_NESTED` |
 | Scratch static dùng chung giữa instance | Bác bỏ: [PlaybackEngine][engine] dùng các mảng scratch `private final` của từng instance |
 | Public checkpoint alias mảng live | Bác bỏ cho đường công khai: `checkpoint()` dùng `new PlaybackCheckpoint(this,true)`; `false` thuộc staging riêng khi decode JSON, xem [restore][restore] |
-| Coupler bỏ quên toàn bộ vận tốc rod | Bác bỏ cách kết luận từ riêng nhánh else: [CoupledCollisionWorkspace][coupled-collision] giải va chạm rồi copy cả vị trí và vận tốc tuyến tính về rod; muốn kết luận về vận tốc góc phải có repro riêng |
+| Coupler bỏ quên toàn bộ vận tốc rod | Bác bỏ cách kết luận từ riêng nhánh else: `CoupledCollisionWorkspace` (source snapshot before its removal) giải va chạm rồi copy cả vị trí và vận tốc tuyến tính về rod; muốn kết luận về vận tốc góc phải có repro riêng |
 | `1000.0f` nhân vận tốc fluid | Bác bỏ: [FluidComputeLayout][fluid-layout] ghi giá trị này vào thành phần density; velocity được pack riêng |
 | CPU fallback và SPH dùng hai EOS tuyến tính/Tait khác nhau | Bác bỏ: [SphFluidSolver][sph] và đường WCSPH full-spec của [CPU backend][cpu] đều dùng áp suất tuyến tính, khác biệt float/double hoặc solver vẫn cần kiểm tra riêng |
 | `catch(Throwable)` trả true giả để bỏ qua lỗi compute | Bác bỏ mô tả đó: [ComputeRegistry][registry] bắt `RuntimeException`/`LinkageError`, dùng staging và gọi CPU fallback; không có bằng chứng mọi failure bị báo success giả |
@@ -175,13 +175,17 @@ Runtime compile against Core và nhúng `dev/archetype/vfx/core/**` qua
 `coreBundle`/`unpackCore` trong [runtime/build.gradle](runtime/build.gradle).
 Core mesh owner tạo cloth/rod V2, snapshot vào buffer trung lập; Runtime giữ hai
 mesh frame rồi submit triangles bằng shader vanilla. [Manifest production][capabilities]
-hiện công bố 19 geometry kinds — 7 gốc (BILLBOARD,
+hiện công bố 21 geometry kinds — 7 gốc (BILLBOARD,
 SPHERE, CUBE, DIRECTIONAL_HULL, RIBBON, CLOTH, ROD) + 5 basic port (PYRAMID, CONE,
 ANNULUS, ARC_BLADE, RING_SHELL, 2026-10-24) + SPLINE_MESH (G4, 2026-10-25) +
 CUSTOM_MESH (G6-A) + PARTICLE_FIELD (G6-B) + ELECTRIC_ARC_FIELD (G6-C) +
-GPU_PARTICLE (G6-D, Subset 1) + METABALL_MESH (G6-E) + SDF_MESH (G6-F).
-`DISTORTION_WAVE` và `VOLUME_FIELD` vẫn vắng khỏi manifest; `distortionVectorBuffer`
-và `volumeFieldV2` đều false, nên normal admission vẫn từ chối hai geometry này.
+GPU_PARTICLE (G6-D, Subset 1) + METABALL_MESH (G6-E) + SDF_MESH (G6-F) +
+DISTORTION_WAVE (G6-G) + VOLUME_FIELD (G6-H).
+`DISTORTION_WAVE` và `VOLUME_FIELD` **đã có** trong manifest kể từ 2026-11-10, cùng
+`distortionVectorBuffer=true`, nên normal admission nhận cả hai geometry kind.
+`volumeFieldV2` vẫn `false`: đó là feature flag riêng của đường volume V2, không phải
+điều kiện để `VOLUME_FIELD` được admit. Trước 2026-11-10 hai kind này vắng khỏi manifest
+và normal admission từ chối chúng; câu đó giờ đã cũ.
 Đây là trạng thái capability, không phải bằng chứng hai đường source còn ở giai đoạn
 thiết kế: G6-G có logic đã được nghiệm thu ngoài client và opt-in dev preview; G6-H
 đã có đường source được nối qua Core/Runtime nhưng chưa qua nghiệm thu Minecraft.
@@ -367,7 +371,6 @@ source tích hợp nhưng vẫn bị capability tắt và chờ nghiệm thu Min
 [BasicRenderBackend]: src/next/java/dev/vdfrunrender/render/BasicRenderBackend.java
 [capabilities]: src/next/resources/assets/vdfrunrender/capabilities.json
 [restore]: src/core/java/dev/archetype/vfx/core/playback/CoreCheckpointRestore.java
-[coupled-collision]: src/core/java/dev/archetype/vfx/core/v2/physics/CoupledCollisionWorkspace.java
 [fluid-layout]: src/core/java/dev/archetype/vfx/core/compute/FluidComputeLayout.java
 [sph]: src/core/java/dev/archetype/vfx/core/SphFluidSolver.java
 [cpu]: src/core/java/dev/archetype/vfx/core/compute/CpuFallbackComputeBackend.java
