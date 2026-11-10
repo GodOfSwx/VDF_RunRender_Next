@@ -169,6 +169,30 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   `Cleaner` thủ công vào 7 class khi chưa có số đo cho thấy cần — JDK đã có sẵn, và thêm tầng
   quản lý thứ hai là thay đổi vòng đời không có bằng chứng hậu thuẫn.
 
+## RR-RISK-MACH-PIXEL-ORACLE
+
+- **Phạm vi/trạng thái:** real-client rendering; **lỗi đã tái hiện, chưa xử lý**.
+- **Nguồn:** `python tools/run-distortion-probe.py` trên RTX 3050 Ti / NVIDIA 32.0.16.1714,
+  2026-11-10.
+- **Nội dung:** case `mach` của distortion probe fail ở oracle pixel. Oracle yêu cầu
+  `foregroundChangedPixels == 0` (distortion không được đổi pixel của vật thể tiền cảnh,
+  vì nó nằm sau ở depth 12.5), nhưng đo được **2 pixel** đổi trên 26.800 pixel tiền cảnh.
+  `ring` và `rift` đều pass sạch (`fgChanged = 0`).
+- **Không phải hồi quy do bật admission mặc định.** Các lần chạy **trước** commit `463a9e3`
+  (21:05) đã fail cùng case. Chuỗi đo được: 07:13 → `0`, 07:16 → `28`, 22:22 → `2`,
+  22:58 → **`2`** (hai lần liên tiếp giống hệt, `changedPixels` cũng trùng `670`).
+- **`2` tái hiện được, không phải dao động.** Hai lần chạy cuối cho cùng một con số và cùng
+  số pixel đổi, nên đây là trạng thái **xác định** của cấu hình hiện tại, không phải nhiễu.
+  Lần `28` và `0` là ngoại lệ — có thể do build khác nhau giữa các lần chạy sáng nay.
+- **Vì sao đáng lo:** `0` pixel đã từng xuất hiện, nghĩa là oracle **có thể pass** mà không
+  có gì thay đổi — nó không phải một cổng ổn định. Và `2` là biên của ngưỡng trên 26.800
+  pixel, nên câu hỏi đúng là "2 pixel này là gì", không phải "làm sao ép về 0".
+- **Hướng kiểm tra lại:** xác định 2 pixel đó nằm ở đâu (biên silhouette? một texel của
+  distortion tự nó là foreground?). Nếu là biên silhouette thì oracle đang đòi hỏi điều
+  không thể — rasterization biên có thể lệch 1 pixel giữa hai lần vẽ. Nếu là texel thật
+  trong vùng foreground thì đó là artifact renderer và phải sửa renderer, không phải oracle.
+  Đừng nới ngưỡng trước khi biết pixel nằm ở đâu.
+
 ## RR-RISK-FLAKY-ALLOCATION
 
 - **Phạm vi/trạng thái:** Core tests; **đã quan sát, chưa sửa**.
