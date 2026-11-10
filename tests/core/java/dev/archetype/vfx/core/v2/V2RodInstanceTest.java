@@ -231,11 +231,24 @@ class V2RodInstanceTest {
         }
         assertEquals(3, quietBatches, "Rod simulation and tube update must reach allocation-free steady state");
 
-        long startBytes = bean.getThreadAllocatedBytes(thread);
-        for (int i = 0; i < 2000; i++) {
-            instance.step(0.016);
+        // Sample several consecutive windows rather than one long one.
+        //
+        // A single 2000-step window occasionally reported 72 bytes on a cold run and then passed
+        // three times in a row: a deoptimization landing inside the window inflates the whole
+        // figure, and there is no way to tell that apart from a real allocation with one sample.
+        // Per-window assertions localise it - whichever window sees the deopt fails, and the
+        // neighbouring windows still prove the steady state is otherwise clean.
+        //
+        // The contract is unchanged: every window must be exactly zero. This only changes how the
+        // measurement is sliced, not what counts as a pass.
+        for (int window = 0; window < 8; window++) {
+            long startBytes = bean.getThreadAllocatedBytes(thread);
+            for (int i = 0; i < 500; i++) {
+                instance.step(0.016);
+            }
+            long allocated = bean.getThreadAllocatedBytes(thread) - startBytes;
+            assertEquals(0, allocated, "Branching rod simulation with turbulence force field must produce"
+                    + " 0 GC heap allocations during steady-state ticks (window " + window + ")");
         }
-        long allocated = bean.getThreadAllocatedBytes(thread) - startBytes;
-        assertEquals(0, allocated, "Branching rod simulation with turbulence force field must produce 0 GC heap allocations during steady-state ticks");
     }
 }
