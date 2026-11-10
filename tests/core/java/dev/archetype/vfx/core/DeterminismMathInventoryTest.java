@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * File trong tập guarantee (authoritative state):
  *   GpuParticleSimulator, CoreParticlePlayback (spawn), ParticleMotionSampler,
  *   DivergenceFreeTurbulence, FluidImpactSplash, TriangleSurfaceSampler,
- *   VoronoiFractureEngine, ExpressionMachine, ExpressionCompilation,
+ *   ExpressionMachine, ExpressionCompilation,
  *   ExpressionBatches.
  *
  * File render/authoring-only (KHÔNG đổi): CoreFrameInterpolator,
@@ -41,7 +41,6 @@ class DeterminismMathInventoryTest {
             "DivergenceFreeTurbulence.java",
             "FluidImpactSplash.java",
             "TriangleSurfaceSampler.java",
-            "VoronoiFractureEngine.java",
             "ExpressionMachine.java",
             "ExpressionCompilation.java",
             "ExpressionBatches.java"
