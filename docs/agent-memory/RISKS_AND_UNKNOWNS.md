@@ -169,6 +169,41 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   `Cleaner` thủ công vào 7 class khi chưa có số đo cho thấy cần — JDK đã có sẵn, và thêm tầng
   quản lý thứ hai là thay đổi vòng đời không có bằng chứng hậu thuẫn.
 
+## RR-RISK-VOLUME-DEPTH-LEAK
+
+- **Phạm vi/trạng thái:** real-client rendering; **lỗi tái hiện được 3/3 lần, chưa sửa**.
+- **Nguồn:** `python tools/run-volume-probe.py` trên RTX 3050 Ti, 2026-11-10. Probe mới
+  (`VolumeProductionRenderProbe`) — trước đó VOLUME_FIELD chưa từng được render trong test nào.
+- **Nội dung:** case `stack` (hai volume chồng nhau, `overlap` + `occlusion_cube`, spacing
+  0.8) fail với `GL state leaked [depth[test true->false, mask true->true, func 515->515]]`.
+  Cụ thể: **`GL_DEPTH_TEST` bị tắt và không được bật lại**. `single` (một sphere) và
+  `shapes` (sphere + cylinder cách nhau 6 block) đều **pass** — cùng scene, cùng backend,
+  cùng oracle. Nghĩa là điều kiện kích hoạt là **nhiều volume chồng nhau**, không phải
+  volume nói chung.
+- **Đã loại trừ (kiểm bằng grep toàn `src/next`):** chỉ có **một** lời gọi
+  `_disableDepthTest()` trong toàn bộ production code — `DistortionGlState.java:251`, nhánh
+  `else` khi `state.depthTest == false`. Nghĩa là depth test chỉ bị tắt khi ai đó **chụp
+  state lúc nó đã tắt**, rồi restore lại đúng giá trị đã chụp. `VolumeSliceGlPass` lưu state
+  ở dòng 105 **trước** `try` (113) và khôi phục trong `finally` (196), đúng thứ tự.
+  `DistortionRenderPipeline` **bật** depth test ở 1253 và 1271; `VolumeSliceBatch` không
+  chạm depth. Probe cũng **bật** depth test trước khi vẽ backdrop
+  (`VolumeProductionRenderProbe:207`).
+- **Suy luận còn lại:** vì chỉ có một nguồn tắt duy nhất và nó cần một snapshot "đã tắt",
+  thủ phạm phải là một lời gọi `saveState` xảy ra **sau** một lần tắt trước đó trong cùng
+  frame — tức có hai lớp lồng nhau, và lớp trong chụp state của lớp ngoài. Chưa xác định
+  được lớp nào.
+- **Vì sao đáng lo:** đây là rò rỉ state **giữa các frame của client thật**, không phải
+  trong test cô lập. Nếu depth test bị tắt sau một frame có nhiều volume, mọi thứ vẽ sau
+  đó (kể cả terrain và entity của Minecraft) sẽ vẽ chồng không theo depth. Đó là lỗi nhìn
+  thấy được, không phải chi tiết nội bộ.
+- **Giới hạn của phát hiện:** probe đo state **quanh một lần gọi `backend.render`**, nên nó
+  chứng minh state sai sau lần gọi đó. Nó **không** chứng minh state đó còn sai ở frame sau
+  trong gameplay thật — cần chạy client bình thường với hai volume chồng nhau và quan sát.
+- **Hướng kiểm tra lại:** đặt breakpoint/log tại `VolumeSliceGlPass.restoreState` và đọc
+  `glIsEnabled(GL_DEPTH_TEST)` ngay sau đó, rồi lại sau `backend.render` trả về. Nếu đúng
+  sau restore mà sai sau `render`, thủ phạm nằm giữa hai điểm đó — nhiều khả năng ở nhánh
+  distortion (`distortionPipeline.renderPass`) chạy **sau** volume trong cùng frame.
+
 ## RR-RISK-MACH-PIXEL-ORACLE
 
 - **Phạm vi/trạng thái:** real-client rendering; **lỗi đã tái hiện, chưa xử lý**.
