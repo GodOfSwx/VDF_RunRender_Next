@@ -93,13 +93,15 @@ Do not claim a fixed suite duration without measuring it. This workspace has a `
 
 ### What CI covers, and what it cannot
 
-`.github/workflows/build.yml` runs two jobs. `rules` runs `:core:check` and `:gameplay:check` — pure JVM work needing only Maven Central. `runtime` runs `:runtime:test` and `:runtime:jar`, which need `net.neoforged.moddev` to download Minecraft and NeoForge on first run.
+`.github/workflows/build.yml` runs three jobs. `rules` runs `:core:check` and `:gameplay:check` — pure JVM work needing only Maven Central. `runtime` runs `:runtime:test`, the coverage floor and `:runtime:jar`, which need `net.neoforged.moddev` to download Minecraft and NeoForge on first run. `gl` runs `:runtime:testGl` on a runner labelled `[self-hosted, gpu]`, only on `main` or by manual dispatch.
 
-CI does **not** run the GL-tagged tests, the benchmarks, or any client probe: those need a GPU and a prepared probe world, and a green check from them would mean nothing. Rendering, shader-pack compatibility, multiplayer parity and visual behaviour still require the local probe commands in the table above. A green CI run is evidence about compilation, unit behaviour, boundary rules and packaging — not about what the player sees.
+That third job is the one that would have caught the arc-vertex bug, but it carries a caveat worth knowing: on a repository with no GPU runner, it stays **queued** rather than failing. A queued job is not a pass — check that it actually ran before citing it, or the coverage looks better than it is.
+
+CI does **not** run the benchmarks or any client probe: those need a launcher, a prepared probe world and a frame buffer, and a green check from them would mean nothing. Rendering appearance, shader-pack compatibility and multiplayer parity still require the local commands in the table above. A green CI run is evidence about compilation, unit behaviour, boundary rules and packaging — not about what the player sees.
 
 **`:runtime:testGl` is not part of `:runtime:check`.** The check task depends only on `test`, so the GL-tagged correctness tests run only when someone asks for them explicitly — via `dev.ps1 testgl` or `:runtime:testGl`. A real failure sat there undetected: `TexturedSolidGlTest` expected 976 vertices for an arc the renderer builds with 128. Green `:runtime:check` therefore says nothing about GL correctness. Run `:runtime:testGl` on the target GPU before claiming render behaviour is verified.
 
-**No gate looks at pixels except the rendering probes.** `dev.ps1 probe` is the only command in this repository that renders a real client and compares screenshots. Both probes were failing until 2026-11-11 and nothing noticed: the distortion probe had been red on a wrong criterion, and no volume probe existed at all, so a depth-state leak in `BasicRenderBackend` went unseen while 3299 unit tests, the coverage floors and both CI jobs stayed green. Every render change should run `dev.ps1 probe`; a probe passing means pixels changed as expected, not that the effect looks right.
+**No gate looks at pixels except the rendering probes.** `dev.ps1 probe` is the only command in this repository that renders a real client and compares screenshots. Both probes were failing until 2026-11-11 and nothing noticed: the distortion probe had been red on a wrong criterion, and no volume probe existed at all, so a depth-state leak in `BasicRenderBackend` went unseen while 3299 unit tests, the coverage floors and every CI job stayed green. Every render change should run `dev.ps1 probe`; a probe passing means pixels changed as expected, not that the effect looks right.
 
 ## Reporting
 

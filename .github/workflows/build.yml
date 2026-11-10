@@ -1,19 +1,22 @@
 name: build
 
-# Two jobs, because they have different requirements and different failure meaning.
+# Three jobs, because they have different requirements and different failure meaning.
 #
 #   rules  - Core and Gameplay. Needs only Maven Central: Gson and JUnit. No Minecraft, no
 #            NeoForge, no GPU. This is the gate that must be green on every push.
 #   runtime - the Minecraft integration. Needs `net.neoforged.moddev` to fetch Minecraft and
 #            NeoForge artifacts on first run, so it costs minutes of download and is the part
 #            most likely to fail for reasons unrelated to a code change.
+#   gl      - GL-tagged correctness tests. Needs a real GPU, so it runs only on a self-hosted
+#            runner labelled `gpu` and only when asked for: on main, or by manual dispatch.
 #
-# Keeping them separate means a NeoForge outage or a slow artifact mirror does not hide whether
-# the simulation and rule tests passed.
+# Keeping them separate means a NeoForge outage, or a machine with no GPU, does not hide whether
+# the simulation, the rules, or the shader-facing code passed.
 #
-# What this workflow does NOT do: run the GL-tagged tests, the benchmarks, or any client probe.
-# Those need a GPU and a prepared probe world; running them here would produce a green check
-# that says nothing about rendering. See AGENTS.md for the probe commands that run locally.
+# What this workflow does NOT do: run the client probes or the benchmarks. A probe needs a launcher,
+# a prepared world and a frame buffer; a runner that fakes those would produce a green check that
+# says nothing about rendering. See AGENTS.md - `dev.ps1 probe` is the
+# only command in the repository that looks at pixels, and it stays local on purpose.
 
 on:
   push:
@@ -110,5 +113,49 @@ jobs:
         with:
           name: vdfrunrender-jar
           path: runtime/build/libs/*.jar
+          if-no-files-found: warn
+          retention-days: 7
+
+  # GL correctness on real hardware. This is the job that would have caught the arc-vertex bug:
+  # TexturedSolidGlTest expected 976 vertices where the renderer builds 128, and every other gate
+  # stayed green because :runtime:check does not run the GL-tagged tests.
+  #
+  # It runs only where a GPU exists. `runs-on: [self-hosted, gpu]` targets a runner registered with
+  # both labels. If no such runner exists the job stays queued instead of failing, which keeps a
+  # correct push from going red over missing hardware - but it also means "no result" must not be
+  # read as "passed". Check the job actually ran before citing it.
+  #
+  # Deliberately NOT on every pull request: a GL job that sits queued on a fork PR is noise, and the
+  # GL path changes rarely enough that main plus manual dispatch is proportionate.
+  gl:
+    name: GL correctness (GPU runner)
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      # No --offline here: a self-hosted runner keeps its own Gradle cache, and pinning offline
+      # would fail on a machine that has never built this project.
+      - name: GL-tagged correctness tests
+        run: ./gradlew :runtime:testGl --no-daemon --console=plain --max-workers=1
+
+      - name: Publish GL test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gl-test-results
+          path: runtime/build/test-results/testGl/*.xml
           if-no-files-found: warn
           retention-days: 7

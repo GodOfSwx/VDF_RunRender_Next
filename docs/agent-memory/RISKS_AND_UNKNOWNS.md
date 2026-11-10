@@ -312,45 +312,57 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-REPORTS
 
-- **Phạm vi/trạng thái:** verification/performance; **chưa xác minh** tình trạng
-  test/coverage/visual/network/allocation hiện tại. **Xác minh bằng chạy** chỉ cho
-  việc file report có sẵn khi đọc metadata ngày 2026-11-04.
-- **Nguồn:** `core/build/test-results/{test,allocationTest}`,
-  `runtime/build/test-results/{test,testGl}` và
-  `{core,runtime}/build/reports/jacoco/test/jacocoTestReport.xml` tồn tại khi kiểm kê.
-  Không nhập số test, tỷ lệ coverage hoặc kết quả từ các XML đó vào bộ nhớ.
-- **Nội dung:** report có thể thuộc source/task/filter khác; file mtime gần đây
-  cũng không chứng minh suite đầy đủ cho working tree đang phân tích.
-  Visual/GPU/shader-pack/network/performance không được suy ra từ unit/compile.
-- **Giải quyết/kiểm tra lại:** trước mọi pass claim, chạy gate/probe phù hợp trên
-  source cuối, xem exit/result, skip/fallback/filter và artifact mới. Dùng
-  [VERIFICATION_MAP](VERIFICATION_MAP.md), không cite report cũ thay thực thi mới.
+- **Phạm vi/trạng thái:** verification/performance; **đã đóng 2026-11-11** — không còn là
+  risk mở, mà là một quy tắc thường trực.
+- **Nội dung (giữ nguyên, vẫn đúng):** report có thể thuộc source/task/filter khác; mtime
+  gần đây không chứng minh suite đầy đủ cho working tree đang phân tích.
+  Visual/GPU/shader-pack/network/performance **không** suy ra được từ unit/compile.
+- **Vì sao đóng:** điều risk này cảnh báo đã xảy ra đúng như vậy và được sửa trong phiên
+  này. Trong lúc 3.299 test + 2 ngưỡng coverage + 2 job CI đều xanh, hai lỗi thị giác vẫn
+  tồn tại: probe distortion đỏ vì **tiêu chí sai**, và **không có probe volume nào** nên
+  rò rỉ depth trong `BasicRenderBackend` không ai thấy. Nguyên nhân là coi report xanh của
+  tầng unit là bằng chứng cho tầng pixel.
+- **Quy tắc thay thế (đã thi hành, không chỉ ghi):**
+  `powershell.exe -File dev.ps1 probe` là lệnh **duy nhất** trong repo render client thật
+  và so ảnh. Mọi thay đổi render phải chạy nó. Trước mọi pass claim: chạy gate/probe trên
+  source cuối, đọc exit/result/skip/filter và artifact mới. Xem
+  [VERIFICATION_MAP](VERIFICATION_MAP.md); không cite report cũ thay thực thi mới.
 
 ## RR-RISK-HISTORY
 
-- **Phạm vi/trạng thái:** tài liệu/solver branches; **chưa xác minh** lý do lịch sử.
-- **Nguồn:** DNA §§9, 15, 40, 54–55; REPO_MAP core/v2 route matrix;
-  `docs/plans/`, `CORE_AUDIT_SYNTHESIS.md`, `source-provenance.json`.
-- **Nội dung:** các quyết định P7/P8 “KEEP”, repair dates, benchmark và số liệu
-  trong tài liệu cũ là historical claims. Lượt này giữ lại nội dung đó, không coi
-  việc tồn tại class/test hoặc checkbox là proof đã nghiệm thu. Cloth/rod regular
-  bridge có caller; không mở rộng kết luận sang coupled/rift/fracture API chỉ vì
-  cùng package. Legacy/TypeScript consumer absence chưa được tái audit đầy đủ.
-- **Giải quyết/kiểm tra lại:** task chạm standalone/legacy API cần tìm caller theo
-  nhiều cách và đọc quyết định gốc; khi cần rationale phải đối chiếu history/owner.
-  Không xóa public compatibility surface chỉ từ một text search.
+- **Phạm vi/trạng thái:** tài liệu/solver branches; **đã đóng 2026-11-11** — câu hỏi mở
+  mà nó nêu đã được trả lời bằng dữ kiện.
+- **Nội dung gốc (vẫn đúng như quy tắc):** quyết định P7/P8 “KEEP”, repair dates, benchmark
+  và số liệu trong tài liệu cũ là **historical claims**. Không coi việc tồn tại class/test
+  hoặc checkbox là bằng chứng đã nghiệm thu. Legacy/TypeScript consumer chưa audit đầy đủ.
+- **Đã trả lời:** mệnh đề “cloth/rod regular bridge có caller, nhưng không mở rộng kết luận
+  sang coupled/rift/fracture” giờ **không còn áp dụng** — cả bốn API đó đã bị xoá. Kiểm
+  ngày 2026-11-11: `V2CoupledClothRodInstance`, `V2SpatialRiftInstance`,
+  `VoronoiFractureEngine`, `V2SoftBodyCoupler` đều **0 file**, và chỉ còn **2 tham chiếu**,
+  cả hai nằm trong javadoc lịch sử của `RiftCutRegressionTest` và `V2ClothInstanceTest`
+  giải thích test nào đã port từ đâu — cố ý, không phải caller.
+  `V2ClothInstance`/`DynamicXpbdCloth` (đường cloth production) vẫn có caller.
+  `VoronoiFractureEngine` khôi phục được từ Git (`git cat-file -e HEAD:...` → OK, 674 dòng).
+- **Quy tắc giữ lại:** task chạm standalone/legacy API phải tìm caller theo nhiều cách và
+  đọc quyết định gốc; khi cần rationale thì đối chiếu history/owner. Không xoá public
+  compatibility surface chỉ từ một text search.
 
 ## RR-RISK-SURVEY-LIMITS
 
-- **Phạm vi/trạng thái:** toàn repo; **chưa xác minh** ngoài gateways đã chọn.
-- **Nguồn đã xem:** build, entry/owner/caller và focused tests trong REPO_MAP/FLOWS.
-- **Nội dung:** chưa chứng minh mọi numerical formula, solver option, hot-path
-  allocation, GL branch/cleanup, vật liệu/UV hoặc cross-platform determinism.
-  Chưa xác minh resolved dependency/JAR boundary, release/deployment/rollback.
-  Chưa xác nhận agent khác đã đọc bộ nhớ hoặc có server-memory retrieval.
-- **Giải quyết/kiểm tra lại:** mở rộng khảo sát theo nhiệm vụ; dùng direct source,
-  semantic tooling nếu phiên sau có, rồi fresh tests/probes. Xem RR-META-TOOLS
-  trước khi dựa vào công cụ được gọi tên trong tài liệu.
+- **Phạm vi/trạng thái:** toàn repo; **đóng một phần 2026-11-11** — phần đo được thì đã
+  đo, phần còn lại là tuyên bố phạm vi trung thực chứ không phải việc cần làm.
+- **Đã đo trong phiên (2026-11-11):** số test từng suite (3.299), coverage dòng
+  (core 90,2% / ngưỡng 0,80; runtime 67,4% / ngưỡng 0,67), kích thước code (84.914 dòng
+  src, test:src 1,25), direct memory qua 8 chu kỳ (`delta=0`), và **hành vi pixel thật**
+  qua hai probe client. GL branch/cleanup: `:runtime:testGl` 35/35 trên RTX 3050 Ti.
+- **Vẫn chưa chứng minh (giữ nguyên, không nên suy ra):** mọi numerical formula,
+  mọi solver option, hot-path allocation ngoài 5 method trong `:core:allocationTest`,
+  vật liệu/UV, **cross-platform determinism** (chưa chạy 2 client khác microarchitecture),
+  resolved dependency/JAR boundary, release/deployment/rollback.
+- **Quy tắc giữ lại:** mở rộng khảo sát theo nhiệm vụ; dùng direct source, semantic tooling
+  nếu có, rồi fresh tests/probes. Xem RR-META-TOOLS trước khi dựa vào công cụ được gọi tên
+  trong tài liệu. Danh sách “vẫn chưa chứng minh” ở trên **không** phải nợ kỹ thuật cần
+  trả — đó là ranh giới của những gì đã kiểm.
 
 ## Drift tài liệu đã xử lý — RR-DOC-DRIFT
 
