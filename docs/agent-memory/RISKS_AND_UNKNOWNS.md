@@ -95,15 +95,19 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-DIRECT-MEMORY
 
-- **Phạm vi/trạng thái:** Core + Runtime; **rủi ro thật, chưa xử lý** — không có test canh.
+- **Phạm vi/trạng thái:** Core + Runtime; **chưa đo, chưa kết luận**. Đã có test ghim quyết
+  định cấp phát (`MeshBufferAllocationTest`), nhưng chưa có đo vòng đời nên chưa biết có leak
+  hay không.
 - **Nguồn đã xem:** `MeshFrameBuffer`, `ComputeBufferLayout`, `DynamicMeshRenderBuffer`,
   `DynamicTubeRenderBuffer`, `QuadricDomeMeshBuffer`, `DistortionGlState`,
   `DistortionRenderPipeline`, `VolumeSliceGlPass`, `PlaybackEngine`, `CoreEffectInstance`.
-- **Nội dung:** 12 site `ByteBuffer.allocateDirect`, **0** cơ chế release (`Cleaner`, `free()`,
-  `invokeCleaner`, `Unsafe` — tìm cả bốn cách, không có kết quả). Direct buffer không được
-  JVM heap quản lý nên chỉ thu khi finalizer của `DirectByteBuffer` chạy, mà điều đó không
-  được đảm bảo. Mỗi đường thì đều là field khởi tạo một lần, không phải allocate mỗi frame —
-  vấn đề là số instance, không phải tần suất.
+- **Nội dung:** 12 site `ByteBuffer.allocateDirect`. Không có lời gọi `Cleaner`/`free()`/
+  `invokeCleaner`/`Unsafe` **trong source của repo này**, nhưng điều đó **không** có nghĩa là
+  không có cơ chế thu hồi: OpenJDK luôn gắn một `jdk.internal.ref.Cleaner` nội bộ cho
+  `DirectByteBuffer` (đã kiểm bằng reflection trên JDK 21.0.12: field `cleaner` kiểu
+  `jdk.internal.ref.Cleaner` có mặt trên mọi `allocateDirect`). Việc cần xác định là **thời
+  điểm** nó chạy, không phải sự tồn tại của nó. Mỗi đường đều là field khởi tạo một lần, không
+  phải allocate mỗi frame — vấn đề là số instance sống đồng thời, không phải tần suất.
 - **Số đo (2026-11-10, tính từ code — chưa đo bằng profiler):**
   `MeshFrameBuffer.Entry()` mặc định `this(256, 512)`, rồi `ensureCapacity` mới là nơi tính
   dung lượng thật: `reqVertFloats = 256 * FLOATS_PER_VERTEX(8) = 2048`, capacity thành
@@ -140,13 +144,22 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 - **Còn dư địa (chưa sửa):** mỗi `Entry` vẫn reserve cố định `(256, 512)` = 16 KiB khi tạo,
   kể cả khi mesh thật nhỏ hơn. Với một entry thì 16 KiB là chấp nhận được; với nhiều entry
-  thì `ensureCapacity` chỉ tăng chứ không giảm. Và vẫn **không có `Cleaner`**: buffer thuộc
-  instance, chỉ được thu khi finalizer của `DirectByteBuffer` chạy.
+  thì `ensureCapacity` chỉ tăng chứ không giảm.
 
-- **Giải quyết/kiểm tra lại:** lazy-allocate và sizing theo mesh count đều đã xong. Còn lại
-  duy nhất: gắn `Cleaner` vào vòng đời instance (Core hiện không được dùng LWJGL `memFree`).
-  Đo lại: đọc `Entry()` cho hằng số, `MeshFrameBuffer.capacity()` cho phần reserve, và xác
-  nhận `PlaybackEngine` vẫn chỉ là factory.
+- **Chưa chứng minh leak.** Việc thiếu lời gọi release trong source **không** phải bằng chứng
+  rò rỉ, vì `Cleaner` của JDK vẫn tồn tại và GC vẫn kích hoạt nó. Điều chưa biết là **độ trễ**
+  giữa lúc instance bị bỏ tham chiếu và lúc native memory được trả lại. Phải đo trước khi kết
+  luận — xem mục "Đo bộ nhớ" bên dưới.
+
+- **Đo bộ nhớ qua vòng đời (kế hoạch, chưa chạy):** lặp chu kỳ spawn → tick → kết thúc → bỏ
+  tham chiếu, giữ số effect sống đồng thời có giới hạn; ghi lại direct memory đã dùng, đỉnh,
+  và mức còn giữ sau mỗi chu kỳ. Chỉ khi số "còn giữ" tăng đơn điệu mới có cơ sở nói leak.
+  Tạo nhiều effect rồi giữ tất cả sống chỉ đo **sức chứa**, không chứng minh leak.
+
+- **Giải quyết/kiểm tra lại:** lazy-allocate và sizing theo mesh count đều đã xong. Thứ tự
+  đúng là **đo trước**, rồi mới quyết định có cần thêm cơ chế thu hồi tường minh. Không thêm
+  `Cleaner` thủ công vào 7 class khi chưa có số đo cho thấy cần — JDK đã có sẵn, và thêm tầng
+  quản lý thứ hai là thay đổi vòng đời không có bằng chứng hậu thuẫn.
 
 ## RR-RISK-REPORTS
 
