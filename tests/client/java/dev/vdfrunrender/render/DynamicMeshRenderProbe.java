@@ -2462,6 +2462,10 @@ public final class DynamicMeshRenderProbe {
         }
 
         private static long meshVertices(VdfInstance instance) {
+            // A definition with no cloth/rod component allocates no MeshFrameBuffer at all, so this
+            // field is legitimately null. Reporting 0 keeps the metadata meaningful for those
+            // effects instead of throwing.
+            if (instance.currentMesh == null) return 0L;
             long total = 0L;
             for (int i = 0; i < instance.currentMesh.count(); i++) {
                 total += instance.currentMesh.entry(i).activeVertexCount();

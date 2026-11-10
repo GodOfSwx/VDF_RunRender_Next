@@ -212,7 +212,12 @@ public final class VdfInstance {
         core=CoreEffectInstance.create(definition,new Model.Vec3(position.x,position.y,position.z),pose,parameters);
         core.setParticleRandomSeed(seed);previous=core.newFrameBuffer();current=core.newFrameBuffer();
         previousParticles=core.newParticleRenderBuffer();currentParticles=core.newParticleRenderBuffer();trails=core.newParticleTrailBuffer();
-        previousMesh=core.newMeshFrameBuffer();currentMesh=core.newMeshFrameBuffer();
+        // 1 MiB of direct memory for the pair (two 512 KiB buffers), so only allocate it when the
+        // definition can actually publish a mesh. Every reader already null-checks both fields:
+        // DynamicMeshRenderer (lines 61, 108, 156), RenderBounds (421, 426) and RenderQuality (300).
+        if (core.hasMeshes()) {
+            previousMesh=core.newMeshFrameBuffer();currentMesh=core.newMeshFrameBuffer();
+        }
         interpolator=new CoreFrameInterpolator(Math.max(1,definition.components().size()));
         previousParticleIndex=new ParticleFrameIndex(previousParticles.age.length);currentParticleIndex=new ParticleFrameIndex(currentParticles.age.length);
         wakeScratch0=core.newFrameBuffer();wakeScratch1=core.newFrameBuffer();wakeScratchSub=core.newFrameBuffer();
@@ -318,7 +323,7 @@ public final class VdfInstance {
             absDist
         ) : null;
         core.startInto(current);core.snapshotParticleRenderInto(currentParticles);core.snapshotParticleTrailsInto(trails);core.snapshotMeshInto(currentMesh);
-        core.snapshotInto(previous);core.snapshotParticleRenderInto(previousParticles);previousMesh.copyFrom(currentMesh);
+        core.snapshotInto(previous);core.snapshotParticleRenderInto(previousParticles);if(previousMesh!=null&&currentMesh!=null)previousMesh.copyFrom(currentMesh);
         attachment=target==null?null:new AttachmentMotion(target,mode,position,currentParticles.age.length,pose.basis);
         ribbons=definition.components().values().stream().anyMatch(c->definition.geometries().get(c.geometry()).spec() instanceof RibbonGeometry)?new RibbonTrails(definition):null;
         AirTunnelSpec airTunnelSpec = (resolvedAeroSpec != null && resolvedAeroSpec.airTunnel() != null)
@@ -872,7 +877,7 @@ public final class VdfInstance {
     public double gpuCurrOriginZ(int i) { return gpuCurrOriginZ != null && i < gpuCurrOriginZ.length ? gpuCurrOriginZ[i] : 0; }
     private void captureIfDirty() { if (gpuRenderStateDirty) captureGpuParticleRenderState(); }
     void markGpuRenderStateDirty() { gpuRenderStateDirty = true; }
-    public void collapseInterpolation(){core.snapshotInto(previous);core.snapshotParticleRenderInto(previousParticles);core.snapshotMeshInto(previousMesh);if(currentMesh!=null)previousMesh.copyFrom(currentMesh);if(attachment!=null)attachment.collapse();if(ribbons!=null)ribbons.collapseInterpolation();if(beamBinding!=null)beamBinding.collapse();prepare();
+    public void collapseInterpolation(){core.snapshotInto(previous);core.snapshotParticleRenderInto(previousParticles);if(previousMesh!=null)core.snapshotMeshInto(previousMesh);if(currentMesh!=null&&previousMesh!=null)previousMesh.copyFrom(currentMesh);if(attachment!=null)attachment.collapse();if(ribbons!=null)ribbons.collapseInterpolation();if(beamBinding!=null)beamBinding.collapse();prepare();
         // G6-D (review vòng 2 việc 3): collapse đồng bộ GPU render snapshot —
         // prev = curr = playback hiện hành (loại trôi nội suy giữa 2 mốc).
         syncGpuRenderStateFromPlayback();}
@@ -915,7 +920,7 @@ public final class VdfInstance {
         return false;
     }
     public void updateParameters(Map<String,Double> parameters){
-        collapseInterpolation();core.updateParameters(parameters);core.snapshotInto(current);core.snapshotParticleRenderInto(currentParticles);core.snapshotParticleTrailsInto(trails);core.snapshotMeshInto(currentMesh);previousMesh.copyFrom(currentMesh);
+        collapseInterpolation();core.updateParameters(parameters);core.snapshotInto(current);core.snapshotParticleRenderInto(currentParticles);core.snapshotParticleTrailsInto(trails);core.snapshotMeshInto(currentMesh);if(previousMesh!=null&&currentMesh!=null)previousMesh.copyFrom(currentMesh);
         if(attachment!=null)attachment.capture(previousParticles,currentParticles,previousParticleIndex);
         collapseInterpolation();
     }

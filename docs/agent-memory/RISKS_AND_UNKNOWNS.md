@@ -30,8 +30,8 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   `launchCapabilities`, `validateInternal`, `prepare`, `apply`;
   [capabilities.json](../../src/next/resources/assets/vdfrunrender/capabilities.json);
   [VolumeSubsetPolicy](../../src/next/java/dev/vdfrunrender/render/VolumeSubsetPolicy.java).
-- **Nội dung:** source render path có thể tồn tại trong khi shipped admission chưa
-  bật; distortion/volume có launch preview flags. SPLINE_MESH metric repeat/scroll
+- **Nội dung:** manifest mặc định mở distortion và Volume S1. Volume V2 là
+  capability riêng đang tắt. SPLINE_MESH metric repeat/scroll
   hiện bị guard từ chối, khác normalized texture path. Custom/procedural bindings
   phải đi cùng definition qua retention; đừng giữ definition cũ với binding mới sai spec.
 - **Marker audit:** pattern `\b(TODO|FIXME|HACK|XXX|WORKAROUND|NOT IMPLEMENTED)\b`
@@ -71,23 +71,22 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-COUPLING
 
-- **Phạm vi/trạng thái:** Core playback; **chưa xác minh** — không có test canh.
+- **Phạm vi/trạng thái:** Core playback. Đã kiểm hành vi hiện tại trên một fixture có
+  cloth và fluid.
 - **Nguồn đã xem:** `FluidSolidCoupler`, `FluidCouplingSpec`, `SoftBodySpec.couplingGroup`,
-  `HalfEdgeFluidSurface`, `CoreParticlePlayback` (fluid advance), `PlaybackEngine` (tick order).
+  `CoreParticlePlayback` (fluid advance), `PlaybackEngine` (tick order).
 - **Nội dung:** `soft_body.coupling_group` và `fluid.coupling.group` đều decode được và
   tồn tại trong spec, nhưng không chỗ nào trong `src/core/.../playback/` đọc chúng. Một
   definition khai báo cặp group khớp nhau vẫn mô phỏng hai vật thể độc lập, không có
-  chẩn đoán. `FluidClothCouplingContractTest` **không** khóa hành vi này: case
-  `playbackDoesNotConsumeTheAuthoredCoupling` kết thúc bằng `assertTrue(true)`.
+  chẩn đoán. `FluidClothCouplingContractTest` so pose cloth ở từng tick giữa hai bản
+  fixture có và không có coupling. Test yêu cầu cloth có tam giác và ít nhất một hạt
+  fluid sống đi vào bán kính tiếp xúc của một tam giác trong khoảng so sánh.
 - **Đã thử và thất bại:** nối `FluidSolidCoupler` vào tick (chèn giữa fluid advance và
   `meshes.stepTo`) chạy được — đo 584 lần giải contact, 24 hạt, 976 tam giác —
   nhưng cloth dịch chuyển **đúng 0.0**. Chưa tìm ra nguyên nhân (nghi constraint
   projection hoặc contact state trong `DynamicXpbdCloth.step` ghi đè
   `commitCoupling`). Toàn bộ wiring đã revert; không để lại code chưa chứng minh.
-- **Giải quyết/kiểm tra lại:** cần scenario phân biệt được coupled vs uncoupled bằng
-  vị trí cloth đo được, rồi mới nối lại. Bất kỳ thay đổi nào vào
-  `DynamicXpbdCloth.step()` ảnh hưởng **mọi** cloth V2, nên cần quyết định của người
-  dùng trước.
+- **Quyết định hiện tại:** giữ mô phỏng fluid và cloth độc lập trong playback.
 
 ## RR-RISK-DIRECT-MEMORY
 
@@ -100,15 +99,32 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   JVM heap quản lý nên chỉ thu khi finalizer của `DirectByteBuffer` chạy, mà điều đó không
   được đảm bảo. Mỗi đường thì đều là field khởi tạo một lần, không phải allocate mỗi frame —
   vấn đề là số instance, không phải tần suất.
-- **Số đo (2026-11-10):** `MeshFrameBuffer.Entry()` mặc định `this(256, 512)`, mỗi entry
-  `256*4 + 512*4 = 3072` byte; 32 entry mặc định = **98.304 byte ≈ 96 KB** direct cho mỗi
-  `MeshFrameBuffer`. `PlaybackEngine` giữ đúng một cái, và `CoreEffectInstance` tạo engine
-  mỗi instance. 1.000 effect instance ≈ **93,8 MB** direct; 10.000 ≈ **937,5 MB**.
-- **Giải quyết/kiểm tra lại:** cần `Cleaner` (hoặc `MemoryUtil.memFree` nếu chấp nhận LWJGL
-  trong Core — hiện Core không được phép) gắn vào vòng đời instance, hoặc tái dùng một
-  `MeshFrameBuffer` cho nhiều engine. Cả hai đổi contract vòng đời của 7 class, nên cần quyết
-  định trước. Đo lại bằng cách đếm `new MeshFrameBuffer(` trong `src/` (hiện 1) và đọc
-  `Entry()` để lấy hằng số.
+- **Số đo (2026-11-10, tính từ code — chưa đo bằng profiler):**
+  `MeshFrameBuffer.Entry()` mặc định `this(256, 512)`, rồi `ensureCapacity` mới là nơi tính
+  dung lượng thật: `reqVertFloats = 256 * FLOATS_PER_VERTEX(8) = 2048`, capacity thành
+  `max(0, 2048 + 256) = 2304` float = **9.216 byte**; `reqIndices = 512 * 3 = 1536`, capacity
+  thành `max(0, 1536 + 256) = 1792` int = **7.168 byte**. Vậy **16.384 byte/entry ≈ 16 KiB**,
+  × 32 entry = **524.288 byte = 512 KiB** cho một `MeshFrameBuffer`.
+
+  Một `VdfInstance` tạo **hai** buffer (`previousMesh`, `currentMesh`,
+  `VdfInstance.java:215`) **vô điều kiện** — kể cả effect không có cloth/rod: **1 MiB direct
+  mỗi instance**, chưa tính phần tăng dung lượng khi mesh lớn hơn. 1.000 instance ≈ **1 GiB**.
+
+  `PlaybackEngine` **không** giữ buffer nào: `newMeshFrameBuffer()` chỉ là factory trả
+  `new MeshFrameBuffer()` (`PlaybackEngine.java:35`). Buffer thuộc về Runtime, nơi giữ cặp
+  trước/sau để nội suy. Một phiên bản trước của mục này ghi "engine giữ đúng một cái" và tính
+  ra 96 KB — cả hai đều sai: sai chủ sở hữu, và bỏ `FLOATS_PER_VERTEX`, phép `*3` cho index,
+  cùng phần `+256` đệm, nên thấp hơn thực tế **10 lần**.
+
+- **Cấp phát dư (chưa sửa):** hai buffer được tạo cho mọi effect dù chỉ mesh effect mới cần.
+  Effect không có `CLOTH`/`ROD`/mesh component vẫn trả 1 MiB. Đây là phần dễ sửa nhất và có
+  lẽ đáng ưu tiên nhất: tạo theo yêu cầu khi definition thực sự có mesh component.
+
+- **Giải quyết/kiểm tra lại:** cần quyết định (a) lazy-allocate hai mesh buffer theo definition,
+  và/hoặc (b) gắn `Cleaner` vào vòng đời instance (Core hiện không được dùng LWJGL `memFree`).
+  Cả hai đổi contract vòng đời, nên cần quyết trước. Đo lại: đọc `Entry()` cho hằng số, đếm
+  `newMeshFrameBuffer()` tại `VdfInstance.java:215`, và xác nhận `PlaybackEngine` vẫn chỉ là
+  factory.
 
 ## RR-RISK-REPORTS
 

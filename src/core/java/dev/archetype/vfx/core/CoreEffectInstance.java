@@ -180,6 +180,15 @@ public final class CoreEffectInstance {
     public FrameBuffer newFrameBuffer() { return engine.newFrameBuffer(); }
     public MeshFrameBuffer newMeshFrameBuffer() { return engine.newMeshFrameBuffer(); }
     public void snapshotMeshInto(MeshFrameBuffer out) { engine.snapshotMeshInto(out); }
+    /**
+     * True when this definition has at least one cloth or rod component.
+     *
+     * <p>Exposed so a caller can decide whether allocating a {@link MeshFrameBuffer} pair is worth
+     * 1 MiB of direct memory. A {@code MeshFrameBuffer} is 32 entries of 16.384 bytes each — 512 KiB
+     * — and {@code VdfInstance} keeps a previous/current pair for interpolation. A definition with
+     * no mesh component publishes nothing into it, so the pair is pure waste there.
+     */
+    public boolean hasMeshes() { return engine.hasMeshes(); }
     public ParticleFrameBuffer newParticleFrameBuffer() { return engine.newParticleFrameBuffer(); }
     public ParticleRenderBuffer newParticleRenderBuffer() { return engine.newParticleRenderBuffer(); }
     public ParticleTrailBuffer newParticleTrailBuffer() { return engine.newParticleTrailBuffer(); }

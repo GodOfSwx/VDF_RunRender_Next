@@ -33,6 +33,8 @@ public final class PlaybackEngine {
 
     public FrameBuffer newFrameBuffer() { return presentation.newFrameBuffer(); }
     public MeshFrameBuffer newMeshFrameBuffer() { return new MeshFrameBuffer(); }
+    /** True when the definition has at least one cloth or rod component. */
+    public boolean hasMeshes() { return this.meshes != null && this.meshes.hasMeshes(); }
     public void snapshotMeshInto(MeshFrameBuffer out) { meshes.snapshotMeshInto(out); }
     public CoreGpuParticlePlayback gpuParticles() { return gpuParticles; }
     public ParticleFrameBuffer newParticleFrameBuffer() { return particles.newParticleFrameBuffer(); }
