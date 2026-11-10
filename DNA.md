@@ -72,9 +72,9 @@ dynamic topology and checkpoints. Live capabilities include `CLOTH` and `ROD`;
 their mesh route is present in Core and Runtime source. `FluidImpactSplashSpec`,
 `AirTunnelSpec`, `GroundCompressionSpec`, `FluidDroplet` and
 `FluidSurfacePresentation` add Core/runtime fluid and presentation routes.
-Integration depth varies: coupled, rift and fracture V2 APIs are not assumed to
-be on the regular playback path. Static source presence does not establish
-correctness; see [REPO_MAP.md](REPO_MAP.md) and [FLOWS.md](FLOWS.md).
+The shipped capabilities also admit distortion and Volume S1. The standalone
+V2 cloth–rod coupling, rift wrapper, fracture solver and half-edge fluid adapter
+were removed. See [REPO_MAP.md](REPO_MAP.md) and [FLOWS.md](FLOWS.md).
 
 ## 8. Current Project State
 
@@ -103,7 +103,7 @@ Section 9 lists the source routes. Nothing here certifies a fresh gate.
 |---|---|---|
 | Core loading / simulation / replay | IMPLEMENTED | `tests/core/java/`, Core boundary and coverage tasks |
 | Core CLOTH/ROD playback -> Runtime mesh rendering | INTEGRATED in source; behavior unverified | `CoreMeshPlaybackTest`, `MeshFrameBufferTest`, `DynamicMeshIntegrationTest`; targeted client render evidence |
-| Coupled / rift / fracture V2 APIs | CODE EXISTS; regular playback integration UNKNOWN; P7 governance (2026-10-24) classifies them as standalone public branches, deliberately kept, not production playback paths | V2-specific Core tests; verify a concrete runtime path before claiming integration; maintained route/decision matrix in [REPO_MAP.md](REPO_MAP.md) core/v2 section |
+| Distortion and Volume S1 | DEFAULT ADMISSION in shipped manifest; Volume V2 remains disabled | `DistortionDefaultAdmissionTest`, `VolumeDefaultAdmissionTest`, GL and client checks |
 | Fluid impact splash / droplet / surface | INTEGRATED in source; visual behavior unverified | Core splash tests, Runtime droplet/surface tests, fluid client probe |
 | Runtime resources / local playback / browser | INTEGRATED | runtime tests; world and panel probes |
 | Server timeline / client replay | INTEGRATED | multiplayer tests and two-client probes |
@@ -267,10 +267,8 @@ owner id is what separates two effects when every other key field agrees:
 component id, first-visit phase, pose revision, vertex/triangle counts and
 origin) while requiring the published poses to differ, then submits A → B → A
 through the production renderer and checks each pass against that instance's own
-immutable mesh ([tear-wire-phase-test]). This establishes a source
-integration path for cloth/rod; it does not establish that all V2 facilities
-(including coupled, rift or
-fracture systems) are integrated. Do not conflate `core.v2` with IR versions or
+immutable mesh ([tear-wire-phase-test]). This establishes the cloth/rod
+integration path. Do not conflate `core.v2` with IR versions or
 the `ClothSpec`/`RodSpec` `v2` fields. [REPO_MAP.md](REPO_MAP.md),
 [FLOWS.md](FLOWS.md) section 10.
 

@@ -76,7 +76,7 @@ Run from the project root. `dev.ps1` locates JDK 21, configures local temporary 
 | Runtime performance benchmark (explicit only) | `powershell.exe -File dev.ps1 benchmark` | Runs `:runtime:benchmark` from `benchmarks/next`; inspect backend/hardware, fallback and timing/allocation evidence separately |
 | Runtime JAR | `powershell.exe -File dev.ps1 build` | Exit 0 and produced JAR |
 | Launch development client | `powershell.exe -File dev.ps1 run` | Starts a client; launch alone is not a probe result |
-| Launch with a preview capability | `powershell.exe -File dev.ps1 run -Property distortionPreview=true` | Opt-in DISTORTION_WAVE / VOLUME_FIELD admission; the shipped capability manifest stays unchanged |
+| Try distortion or volume in the normal development client | `powershell.exe -File dev.ps1 run` | Default admission for DISTORTION_WAVE and VOLUME_FIELD S1; use the browser assets under `distortion_test/` and `volume_test/` |
 | World/panel/burst client probe | `.\gradlew.bat :runtime:runClient -PworldProbe --offline --no-daemon --console=plain --max-workers=1` | Inspect the selected probe output; substitute `-PpanelProbe` or `-PburstProbe` as needed |
 | Multiplayer parity | `python tools/run-multiplayer-probe.py` | Fresh host/guest results; the script enforces its own threshold (currently 10 shared checkpoints) and fails below it — read the script rather than assuming the number |
 | Multiplayer wake lifecycle | `python tools/run-multiplayer-wake-probe.py` | Fresh wake lifecycle/control/late-join results |

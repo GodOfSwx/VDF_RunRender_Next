@@ -72,13 +72,10 @@ Inspect [VdfDefinitionRegistry][registry] `prepare`, `apply`,
 Source checks: `CustomMeshProductionFlowTest`, `ProceduralMeshIntegrationTest`,
 `ProceduralMeshCacheTest`, `VdfResourceMappingTest` in `tests/next/java`.
 
-Admission is capability-dependent: shipped [caps] includes `GPU_PARTICLE`,
-CUSTOM_MESH, METABALL_MESH and SDF_MESH. Development
-`-PdistortionPreview` / `-PvolumePreview` add launch capabilities through
-`VdfDefinitionRegistry.launchCapabilities`; they do not change the manifest or
-enable VOLUME_FIELD_V2. Pass them through either entry point —
-`powershell.exe -File dev.ps1 run -Property distortionPreview=true` or
-`.\gradlew.bat :runtime:runClient -PdistortionPreview=true`. Read `validateInternal`,
+Admission is capability-dependent. The shipped [caps] includes `GPU_PARTICLE`,
+`CUSTOM_MESH`, `METABALL_MESH`, `SDF_MESH`, `DISTORTION_WAVE` and `VOLUME_FIELD`.
+Distortion and Volume S1 are available in a normal client launch.
+`volumeFieldV2` remains a separate disabled capability. Read `validateInternal`,
 `VolumeSubsetPolicy` and the matching tests before claiming admission of a
 particular definition.
 
@@ -482,8 +479,7 @@ actual implementation before making a narrower subset claim. See
 
 P7 solver-route governance (2026-10-24) keeps this boundary explicit:
 production playback registers colliders through `CoreMeshPlayback`
-(`initFromSpec` paths); `V2CoupledClothRodInstance` / `V2SoftBodyCoupler`
-is a standalone cloth–rod branch; legacy `XpbdClothSolver` / `XpbdRodSolver`
+(`initFromSpec` paths). Legacy `XpbdClothSolver` / `XpbdRodSolver`
 (including its optional `CosseratRodSolver`) and `FluidSolidCoupler` are
 public standalone APIs with in-memory state snapshots but no durable
 checkpoint codec integration in the current source. `V2RodInstance.initFromSpec`

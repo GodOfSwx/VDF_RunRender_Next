@@ -111,7 +111,7 @@ contracts and unknowns live in [agent memory](docs/agent-memory/INDEX.md).
 | Authored GPU_PARTICLE / Core and Runtime | [CoreGpuParticlePlayback](src/core/java/dev/archetype/vfx/core/playback/CoreGpuParticlePlayback.java) -> [GpuParticleSimulator.stepParticle](src/core/java/dev/archetype/vfx/core/GpuParticleSimulator.java); [VdfInstance](src/next/java/dev/vdfrunrender/runtime/VdfInstance.java) buffers -> [GpuParticleRenderer](src/next/java/dev/vdfrunrender/render/GpuParticleRenderer.java). Do not infer GL force-backend use from naming. | [CoreGpuParticlePlaybackTest](tests/core/java/dev/archetype/vfx/core/playback/CoreGpuParticlePlaybackTest.java), [GpuParticleIntegrationRegressionTest](tests/next/java/dev/vdfrunrender/render/GpuParticleIntegrationRegressionTest.java) |
 | Custom OBJ / resource and render | [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) prepare/preflight -> apply/[CustomMeshBaker](src/next/java/dev/vdfrunrender/runtime/CustomMeshBaker.java) -> candidate binding -> [CustomMeshRenderer](src/next/java/dev/vdfrunrender/render/CustomMeshRenderer.java). | [CustomMeshProductionFlowTest](tests/next/java/dev/vdfrunrender/runtime/CustomMeshProductionFlowTest.java), [CustomMeshBackendDispatchTest](tests/next/java/dev/vdfrunrender/render/CustomMeshBackendDispatchTest.java) |
 | Procedural SDF/metaball / Core mesh and resource cache | [StaticSdfMeshAdapter](src/core/java/dev/archetype/vfx/core/StaticSdfMeshAdapter.java), [ConformingTetrahedronMesher](src/core/java/dev/archetype/vfx/core/ConformingTetrahedronMesher.java) -> registry `buildProceduralMeshes`/[ProceduralMeshCache](src/next/java/dev/vdfrunrender/runtime/ProceduralMeshCache.java) -> [ProceduralMeshRenderer](src/next/java/dev/vdfrunrender/render/ProceduralMeshRenderer.java). | [StaticSdfMeshAdapterTest](tests/core/java/dev/archetype/vfx/core/StaticSdfMeshAdapterTest.java), [ProceduralMeshIntegrationTest](tests/next/java/dev/vdfrunrender/runtime/ProceduralMeshIntegrationTest.java) |
-| Distortion / opt-in render | registry `launchCapabilities` + [DistortionRenderPipeline](src/next/java/dev/vdfrunrender/render/DistortionRenderPipeline.java), [DistortionGlState](src/next/java/dev/vdfrunrender/render/DistortionGlState.java), bounds/quality/backend dispatch; `-PdistortionPreview` and `-PdistortionProbe` have different launch roles. | [DistortionPreviewTest](tests/next/java/dev/vdfrunrender/runtime/DistortionPreviewTest.java), [DistortionProductionPassTest](tests/next/java/dev/vdfrunrender/render/distortion/DistortionProductionPassTest.java) |
+| Distortion / default admission | [DistortionRenderPipeline](src/next/java/dev/vdfrunrender/render/DistortionRenderPipeline.java), [DistortionGlState](src/next/java/dev/vdfrunrender/render/DistortionGlState.java), bounds/quality/backend dispatch. | [DistortionDefaultAdmissionTest](tests/next/java/dev/vdfrunrender/runtime/DistortionDefaultAdmissionTest.java), [DistortionProductionPassTest](tests/next/java/dev/vdfrunrender/render/distortion/DistortionProductionPassTest.java) |
 | Textured solids and spline / evaluated geometry to UV output | [BasicGeometryRenderer](src/next/java/dev/vdfrunrender/render/BasicGeometryRenderer.java), `Textured{Cube,Pyramid,Cone,DirectionalHull}Mesh`, [SplineMeshRenderer](src/next/java/dev/vdfrunrender/render/SplineMeshRenderer.java); preserve evaluated dimensions, plane, UVs, bounds and reservation together. | [TexturedSolidGlTest](tests/next/java/dev/vdfrunrender/render/TexturedSolidGlTest.java), [SplineTextureRendererTest](tests/next/java/dev/vdfrunrender/render/SplineTextureRendererTest.java), per-shape texture pipeline tests |
 
 For full change-impact/gate selection use
@@ -133,7 +133,7 @@ substitute for affected client behavior.
 | Fluid/compute ownership | [CoreFluidSimulation](src/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java), [ComputeRegistry](src/core/java/dev/archetype/vfx/core/compute/ComputeRegistry.java), [Gl43ComputeBackend](src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | [CoreFluidSimulationTest](tests/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulationTest.java), [FluidConsistencyRegressionTest](tests/core/java/dev/archetype/vfx/core/playback/FluidConsistencyRegressionTest.java), [FluidLifecycleIntegrationTest](tests/next/java/dev/vdfrunrender/render/compute/FluidLifecycleIntegrationTest.java) |
 | Compute commit/fallback/barriers | [ComputeRegistry](src/core/java/dev/archetype/vfx/core/compute/ComputeRegistry.java), [ParticleComputeLayout](src/core/java/dev/archetype/vfx/core/compute/ParticleComputeLayout.java), [FluidComputeLayout](src/core/java/dev/archetype/vfx/core/compute/FluidComputeLayout.java), [Gl43ComputeBackend](src/next/java/dev/vdfrunrender/render/compute/Gl43ComputeBackend.java) | [ComputeRecoveryRegressionTest](tests/core/java/dev/archetype/vfx/core/compute/ComputeRecoveryRegressionTest.java), [ComputeBoundaryAndBarrierTest](tests/core/java/dev/archetype/vfx/core/compute/ComputeBoundaryAndBarrierTest.java), [ComputePlaybackWiringTest](tests/next/java/dev/vdfrunrender/render/compute/ComputePlaybackWiringTest.java) |
 | Spline/path/surface | [SplineSampling](src/core/java/dev/archetype/vfx/core/SplineSampling.java), [SplineGraphTopology](src/core/java/dev/archetype/vfx/core/SplineGraphTopology.java), [GeometrySurfaceSpawnSampler](src/core/java/dev/archetype/vfx/core/GeometrySurfaceSpawnSampler.java) | [SplineGraphParticleFlowTest](tests/core/java/dev/archetype/vfx/core/SplineGraphParticleFlowTest.java), [SplineMeshSurfaceSpawnTest](tests/core/java/dev/archetype/vfx/core/SplineMeshSurfaceSpawnTest.java), [AdaptiveSplineSamplingTest](tests/core/java/dev/archetype/vfx/core/AdaptiveSplineSamplingTest.java) |
-| Core V2 standalone cloth/rod/coupling/topology/collision | [V2ClothInstance](src/core/java/dev/archetype/vfx/core/v2/V2ClothInstance.java), [V2RodInstance](src/core/java/dev/archetype/vfx/core/v2/V2RodInstance.java), [V2CoupledClothRodInstance](src/core/java/dev/archetype/vfx/core/v2/V2CoupledClothRodInstance.java), [ContinuousCapsuleQuery](src/core/java/dev/archetype/vfx/core/v2/collision/ContinuousCapsuleQuery.java) | [V2ClothInstanceAndCouplerTest](tests/core/java/dev/archetype/vfx/core/v2/V2ClothInstanceAndCouplerTest.java), [V2RodInstanceTest](tests/core/java/dev/archetype/vfx/core/v2/V2RodInstanceTest.java), [ContinuousCollisionTest](tests/core/java/dev/archetype/vfx/core/v2/ContinuousCollisionTest.java) |
+| Core V2 cloth/rod/topology/collision | [V2ClothInstance](src/core/java/dev/archetype/vfx/core/v2/V2ClothInstance.java), [V2RodInstance](src/core/java/dev/archetype/vfx/core/v2/V2RodInstance.java), [ContinuousCapsuleQuery](src/core/java/dev/archetype/vfx/core/v2/collision/ContinuousCapsuleQuery.java) | [V2ClothInstanceTest](tests/core/java/dev/archetype/vfx/core/v2/V2ClothInstanceTest.java), [V2RodInstanceTest](tests/core/java/dev/archetype/vfx/core/v2/V2RodInstanceTest.java), [ContinuousCollisionTest](tests/core/java/dev/archetype/vfx/core/v2/ContinuousCollisionTest.java) |
 | Fluid impact splash / sphere droplets / surface | [FluidImpactSplashSpec](src/core/java/dev/archetype/vfx/core/FluidImpactSplashSpec.java), [FluidImpactSplash](src/core/java/dev/archetype/vfx/core/playback/FluidImpactSplash.java), [FluidDroplet](src/next/java/dev/vdfrunrender/runtime/FluidDroplet.java), [FluidSurfacePresentation](src/next/java/dev/vdfrunrender/render/FluidSurfacePresentation.java) | [FluidImpactSplashTest](tests/core/java/dev/archetype/vfx/core/playback/FluidImpactSplashTest.java), [FluidImpactSplashContractTest](tests/core/java/dev/archetype/vfx/core/playback/FluidImpactSplashContractTest.java), [FluidDropletAssetsTest](tests/next/java/dev/vdfrunrender/runtime/FluidDropletAssetsTest.java), [FluidSurfaceQualityTest](tests/next/java/dev/vdfrunrender/render/FluidSurfaceQualityTest.java), [FluidSurfaceSplashTest](tests/next/java/dev/vdfrunrender/runtime/FluidSurfaceSplashTest.java) |
 | Resources/templates/textures | [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java), [FlightDocuments](src/next/java/dev/vdfrunrender/runtime/FlightDocuments.java), [VisualTemplates](src/next/java/dev/vdfrunrender/runtime/VisualTemplates.java), [TextureResources](src/next/java/dev/vdfrunrender/runtime/TextureResources.java) | [SharedFlightTest](tests/next/java/dev/vdfrunrender/runtime/SharedFlightTest.java), [VisualInheritanceTest](tests/next/java/dev/vdfrunrender/runtime/VisualInheritanceTest.java), [TextureDefinitionTest](tests/next/java/dev/vdfrunrender/runtime/TextureDefinitionTest.java) |
 | VDF file-to-ID parity and reload retention | [FlightDocuments](src/next/java/dev/vdfrunrender/runtime/FlightDocuments.java), [VdfDefinitionRegistry](src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java) | [VdfResourceMappingTest](tests/next/java/dev/vdfrunrender/runtime/VdfResourceMappingTest.java) |
@@ -155,7 +155,7 @@ before using them to support a solver/round-trip claim.
 ## Complete production Java filename inventory
 
 Inventory is refreshed from `rg --files src/core/java src/next/java src/gameplay/java -g '*.java'`
-on 2026-11-09: **Core 236, Runtime 160, Gameplay 38, total 434 Java files**,
+on 2026-11-10: **Core 230, Runtime 160, Gameplay 38, total 428 Java files**,
 including untracked source and package descriptors. Counts below
 are file discovery, not a claim that every file was read. Generated/cache/game
 trees are outside these source roots.
@@ -273,9 +273,9 @@ CorePresentationEvaluator.java  ElectricArcBuffer.java  FluidImpactSplash.java  
 ParticleFieldBuffer.java  PlaybackCheckpoint.java  PlaybackEngine.java  RawStateWriter.java  package-info.java
 ```
 
-### [src/core/java/dev/archetype/vfx/core/v2/](src/core/java/dev/archetype/vfx/core/v2/) — 4 files
+### [src/core/java/dev/archetype/vfx/core/v2/](src/core/java/dev/archetype/vfx/core/v2/) — 2 files
 
-Core V2 cloth/rod/coupled/rift facades. Cloth and rod are called by `CoreMeshPlayback`; coupled/rift integration into the regular playback path is not established by this bridge.
+Core V2 cloth and rod facades used by `CoreMeshPlayback`.
 
 **Solver-route governance (P7, ARCHITECTURE_DEBT_REPAIR_PLAN — this section is the maintained source of truth):**
 
@@ -287,12 +287,12 @@ Core V2 cloth/rod/coupled/rift facades. Cloth and rod are called by `CoreMeshPla
 | `XpbdClothSolver` | Public standalone legacy API; zero main-source constructor callers (test-only instantiation); shear edges built per W×H grid (`XpbdClothSolver.java:152-173`, not the V2 `edgeIsShear` flag); in-memory `saveState`/`restoreState` (`XpbdClothSolver.java:679-720`); current source does not integrate legacy into the durable checkpoint codec | grep main: 0 callers |
 | `XpbdRodSolver` | Public legacy rod API; has one main-source constructor caller — `RibbonPointBuffer.java:46` (rod mode when `RibbonGeometry.rod != null`, blocked for ordinary ribbons by Runtime admission); includes optional `CosseratRodSolver` when `RodSpec.cosserat != null` (`XpbdRodSolver.java:19`) | `RibbonPointBuffer.java:46` |
 | `FluidSolidCoupler` | Public standalone fluid–solid coupling (BVH; cloth/rod ↔ `GpuParticleBuffer`/`SphFluidSpec`) | grep main: 0 callers |
-| `V2CoupledClothRodInstance` + `V2SoftBodyCoupler` | Standalone cloth–rod coupling branch (constructor takes `DynamicXpbdCloth` + `BranchingCosseratRod`, `V2SoftBodyCoupler.java:37`); no production playback path; no pair snapshot API yet (a contract decision, not a missing test) | grep main: 0 callers |
 
-`V2RodInstance.initFromSpec` rejects declarative `RodSpec` Cosserat/torque/rest-twist/twist tensors (`V2RodInstance.java:36-38`); programmatic tensor junctions use materialFrames. All routes are kept deliberately (no migration, no deletion, no forced shared interface). `ClothPinnedTearBoundaryTest` covers pinned/free duplicates, state copying and mass conservation at both free endpoints. `RuntimeGeometrySupportTest` isolates ribbon+rod rejection with otherwise-valid CAMERA/PNG ribbons and no-rod positive controls through registry and manager. Coupled-pair snapshot remains a separate design decision.
+
+`V2RodInstance.initFromSpec` rejects declarative `RodSpec` Cosserat/torque/rest-twist/twist tensors (`V2RodInstance.java:36-38`); programmatic tensor junctions use materialFrames. `ClothPinnedTearBoundaryTest` covers pinned/free duplicates, state copying and mass conservation at both free endpoints. `RuntimeGeometrySupportTest` isolates ribbon+rod rejection with otherwise-valid CAMERA/PNG ribbons and no-rod positive controls through registry and manager.
 
 ```text
-V2ClothInstance.java  V2CoupledClothRodInstance.java  V2RodInstance.java  V2SpatialRiftInstance.java
+V2ClothInstance.java  V2RodInstance.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/v2/collision/](src/core/java/dev/archetype/vfx/core/v2/collision/) — 10 files
@@ -305,21 +305,13 @@ ContinuousCapsuleResult.java  ContinuousCapsuleWorkspace.java  ProjectedCapsuleB
 SegmentTriangleDistance.java  SweptBladeCutter.java  V2ContinuousCollider.java
 ```
 
-### [src/core/java/dev/archetype/vfx/core/v2/fracture/](src/core/java/dev/archetype/vfx/core/v2/fracture/) — 1 files
+### [src/core/java/dev/archetype/vfx/core/v2/physics/](src/core/java/dev/archetype/vfx/core/v2/physics/) — 4 files
 
-Voronoi fracture implementation.
-
-```text
-VoronoiFractureEngine.java
-```
-
-### [src/core/java/dev/archetype/vfx/core/v2/physics/](src/core/java/dev/archetype/vfx/core/v2/physics/) — 7 files
-
-V2 dynamic XPBD cloth/self-collision, branching rods, collision workspace and fluid/soft-body coupling. `DynamicXpbdCloth` separates structural (stretch) from quad-diagonal (shear) edges using the HalfEdgeMesh.edgeIsShear topology flag (set by buildGrid; persisted through snapshots and checkpoints); both direct V2 step() entry points fail fast beyond 4096 substeps.
+V2 dynamic XPBD cloth/self-collision and branching rods. `DynamicXpbdCloth` separates structural (stretch) from quad-diagonal (shear) edges using the HalfEdgeMesh.edgeIsShear topology flag (set by buildGrid; persisted through snapshots and checkpoints); both direct V2 step() entry points fail fast beyond 4096 substeps.
 
 ```text
-BranchingCosseratRod.java  BranchingRodMaterialFrames.java  CoupledCollisionWorkspace.java
-DynamicClothSelfCollision.java  DynamicXpbdCloth.java  HalfEdgeFluidSurface.java  V2SoftBodyCoupler.java
+BranchingCosseratRod.java  BranchingRodMaterialFrames.java
+DynamicClothSelfCollision.java  DynamicXpbdCloth.java
 ```
 
 ### [src/core/java/dev/archetype/vfx/core/v2/render/](src/core/java/dev/archetype/vfx/core/v2/render/) — 3 files
