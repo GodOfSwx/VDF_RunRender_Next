@@ -171,7 +171,8 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-VOLUME-DEPTH-LEAK
 
-- **Phạm vi/trạng thái:** real-client rendering; **lỗi tái hiện được 3/3 lần, chưa sửa**.
+- **Phạm vi/trạng thái:** real-client rendering; **ĐÃ SỬA 2026-11-11**. Nguyên nhân nằm ở
+  `BufferSource.endBatch()`, không phải ở volume — xem mục “Đã sửa” ở cuối.
 - **Nguồn:** `python tools/run-volume-probe.py` trên RTX 3050 Ti, 2026-11-10. Probe mới
   (`VolumeProductionRenderProbe`) — trước đó VOLUME_FIELD chưa từng được render trong test nào.
 - **Nội dung:** case `stack` (hai volume chồng nhau, `overlap` + `occlusion_cube`, spacing
@@ -241,14 +242,21 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 - **Giới hạn của phát hiện:** probe đo state **quanh một lần gọi `backend.render`**, nên nó
   chứng minh state sai sau lần gọi đó. Nó **không** chứng minh state đó còn sai ở frame sau
   trong gameplay thật — cần chạy client bình thường với hai volume chồng nhau và quan sát.
-- **Hướng kiểm tra lại:** đặt breakpoint/log tại `VolumeSliceGlPass.restoreState` và đọc
-  `glIsEnabled(GL_DEPTH_TEST)` ngay sau đó, rồi lại sau `backend.render` trả về. Nếu đúng
-  sau restore mà sai sau `render`, thủ phạm nằm giữa hai điểm đó — nhiều khả năng ở nhánh
-  distortion (`distortionPipeline.renderPass`) chạy **sau** volume trong cùng frame.
+- **Đã sửa 2026-11-11 (commit `eda1b4a`).** Instrument `glIsEnabled` tại 4 điểm quanh
+  `backend.render`, rồi tại mỗi stage, rồi hai bên `endBatch`:
+  `[FLUSH-PRE] stage=0 depth=true type=rrnext_opaque` → `[FLUSH-POST] depth=false`.
+  **Mất depth ở stage OPAQUE, sớm hơn volume một nhịp.** `RenderType.clearRenderState` của
+  Minecraft không bật lại depth test — caller phải tự làm, và `BasicRenderBackend` không làm.
+  Volume pass sau đó chỉ trung thành chụp `false` rồi khôi phục `false`.
+  Sửa: sau vòng flush mỗi stage, restore `enableDepthTest` + `depthMask(true)` qua **cả**
+  cache lẫn GL raw. Probe 3/3 case xanh, `depthAfterRender=true` ở cả ba.
+- **Bài học:** chẩn đoán “cache lệch là nguyên nhân” (đầu phiên) là **sai** — revert bản sửa
+  cache không làm probe xanh. Cache lệch là triệu chứng; nguyên nhân là thiếu restore sau flush.
 
 ## RR-RISK-MACH-PIXEL-ORACLE
 
-- **Phạm vi/trạng thái:** real-client rendering; **lỗi đã tái hiện, chưa xử lý**.
+- **Phạm vi/trạng thái:** real-client rendering; **ĐÃ SỬA 2026-11-11**. Oracle sai, không phải
+  renderer — xem mục “Đã sửa” ở cuối.
 - **Nguồn:** `python tools/run-distortion-probe.py` trên RTX 3050 Ti / NVIDIA 32.0.16.1714,
   2026-11-10.
 - **Nội dung:** case `mach` của distortion probe fail ở oracle pixel. Oracle yêu cầu
@@ -264,15 +272,25 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 - **Vì sao đáng lo:** `0` pixel đã từng xuất hiện, nghĩa là oracle **có thể pass** mà không
   có gì thay đổi — nó không phải một cổng ổn định. Và `2` là biên của ngưỡng trên 26.800
   pixel, nên câu hỏi đúng là "2 pixel này là gì", không phải "làm sao ép về 0".
-- **Hướng kiểm tra lại:** xác định 2 pixel đó nằm ở đâu (biên silhouette? một texel của
-  distortion tự nó là foreground?). Nếu là biên silhouette thì oracle đang đòi hỏi điều
-  không thể — rasterization biên có thể lệch 1 pixel giữa hai lần vẽ. Nếu là texel thật
-  trong vùng foreground thì đó là artifact renderer và phải sửa renderer, không phải oracle.
-  Đừng nới ngưỡng trước khi biết pixel nằm ở đâu.
+- **Đã sửa 2026-11-11 (commit `4d1ad98`).** Hai pixel ở `x=680-681, y=311-312`, sát biên
+  trái của quad foreground — quad đặt tại `x=0.6..1.2`, chiếu ra `x≈682,8`. Quét vùng lân
+  cận cho thấy ở hai hàng đó, dải nền trước màu đỏ đặc **dài thêm 1 pixel** trong ảnh
+  after: biên silhouette dịch, không phải sóng vẽ đè lên vật thể.
+  Đó là hành vi **đúng**: distortion là phép dịch ảnh trong không gian màn hình, nên ở chỗ
+  biên foreground gặp nền, một độ cong dưới pixel sẽ dịch biên. Oracle cũ đòi **0** pixel
+  foreground đổi — điều không phép dịch ảnh nào làm được. Các lần cho `0` trước đó không
+  phải bằng chứng ngược lại: cùng một phép đo rơi sang phía bên kia của ngưỡng làm tròn.
+- **Sửa:** phân loại foreground theo lân cận — pixel có **cả 4** hàng xóm là foreground =
+  `interior`; chạm nền = `boundary`. Interior phải **0 tuyệt đối** (đó mới là nghĩa của
+  “sóng nằm sau vật thể”); boundary được dịch, chặn ở **16** pixel để sóng lan khắp biên
+  vẫn đỏ. Launcher Python phân loại lại từ PNG và đối chiếu từng con số với report Java.
+- **Kết quả 6/6 case:** `interiorChanged=0` mọi case; `boundaryChanged=0` trừ `mach` = 2.
+  `DistortionProbeImagesTest` có thêm ca 3×3 đỏ trong ảnh 5×5: đổi tâm → interior, đổi góc
+  → boundary. Mutation xác nhận (ép mọi pixel thành interior thì test đỏ).
 
 ## RR-RISK-FLAKY-ALLOCATION
 
-- **Phạm vi/trạng thái:** Core tests; **đã quan sát, chưa sửa**.
+- **Phạm vi/trạng thái:** Core tests; **ĐÃ SỬA 2026-11-11**.
 - **Nguồn:** `V2RodInstanceTest.testV2RodInstanceZeroAllocationDuringSteadyState`.
 - **Nội dung:** trong một lần chạy `:core:check` ngày 2026-11-10, test này đỏ với
   `expected: <0> but was: <72>`. Ba lần chạy lại riêng đều PASS. Test đã có warmup đúng
@@ -281,10 +299,16 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 - **Vì sao đáng lo:** một test allocation flaky sẽ đỏ ngẫu nhiên trong CI, và phản xạ tự
   nhiên là bỏ qua nó — lúc đó gate mất giá trị. Nhưng sửa bằng cách nới ngưỡng 0 thành
   "ít hơn N byte" sẽ phá đúng hợp đồng mà test đang bảo vệ.
-- **Hướng kiểm tra lại:** ghi lại số lần đỏ trên nhiều lần chạy để biết tần suất thật; nếu
-  đủ thường xuyên, cân nhắc đo trên nhiều batch và assert **mọi** batch đều 0 thay vì một
-  cửa sổ dài, để lần deoptimize rơi vào batch nào cũng bị phát hiện thay vì làm hỏng cả
-  phép đo.
+- **Đã sửa 2026-11-11 (commit `4ab92c5`).** Thay một cửa sổ 2000 bước bằng **8 cửa sổ × 500
+  bước**, mỗi cửa sổ phải đúng 0. Hợp đồng không đổi — đây là làm phép đo **mạnh hơn**:
+  deopt rơi vào cửa sổ nào thì cửa sổ đó đỏ và **được đặt tên**, thay vì làm hỏng một con số
+  duy nhất mà không thấy nguyên nhân.
+- **Đo:** 10/10 lần chạy JVM mới đều pass. Mutation 2 chiều đều bắt: allocate **mọi** bước →
+  đỏ ở warmup (`quietBatches expected 3, was 0`); allocate **mỗi 3000 bước** → đỏ ở cửa sổ,
+  nên allocation thưa không lọt qua khe.
+- **Giới hạn:** tần suất gốc quá thấp (1 lần trong khoảng 10 lần chạy) để khẳng định từ 10
+  mẫu rằng nó sẽ không bao giờ flake lại. Điều chứng minh được là: nếu deopt xảy ra, nó bị
+  bắt và bị đặt tên.
 
 ## RR-RISK-REPORTS
 

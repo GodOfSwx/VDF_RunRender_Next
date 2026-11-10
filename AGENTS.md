@@ -77,8 +77,9 @@ Run from the project root. `dev.ps1` locates JDK 21, configures local temporary 
 | Runtime JAR | `powershell.exe -File dev.ps1 build` | Exit 0 and produced JAR |
 | Launch development client | `powershell.exe -File dev.ps1 run` | Starts a client; launch alone is not a probe result |
 | Try distortion or volume in the normal development client | `powershell.exe -File dev.ps1 run` | Default admission for DISTORTION_WAVE and VOLUME_FIELD S1; use the browser assets under `distortion_test/` and `volume_test/` |
-| Distortion rendering probe | `python tools/run-distortion-probe.py` | Fresh captures plus an independent PNG check; currently fails on the `mach` case with 2 changed foreground pixels — see `RR-RISK-MACH-PIXEL-ORACLE` |
-| Volume rendering probe | `python tools/run-volume-probe.py` | Fresh captures plus an independent PNG check; `single` and `shapes` pass, `stack` fails on a depth-state leak — see `RR-RISK-VOLUME-DEPTH-LEAK` |
+| Both rendering probes | `powershell.exe -File dev.ps1 probe` | Builds the probe classes, then runs the distortion and volume probes; exits non-zero if either fails. Needs a GPU and the prepared probe world |
+| Distortion rendering probe | `python tools/run-distortion-probe.py` | Fresh captures plus an independent PNG check. Interior foreground pixels must not move; the silhouette may shift up to 16 pixels, because distortion displaces the rendered image |
+| Volume rendering probe | `python tools/run-volume-probe.py` | Fresh captures plus an independent PNG check. All three cases (`single`, `shapes`, `stack`) must emit a coloured field and leave GL state restored |
 | World/panel/burst client probe | `.\gradlew.bat :runtime:runClient -PworldProbe --offline --no-daemon --console=plain --max-workers=1` | Inspect the selected probe output; substitute `-PpanelProbe` or `-PburstProbe` as needed |
 | Multiplayer parity | `python tools/run-multiplayer-probe.py` | Fresh host/guest results; the script enforces its own threshold (currently 10 shared checkpoints) and fails below it — read the script rather than assuming the number |
 | Multiplayer wake lifecycle | `python tools/run-multiplayer-wake-probe.py` | Fresh wake lifecycle/control/late-join results |
@@ -97,6 +98,8 @@ Do not claim a fixed suite duration without measuring it. This workspace has a `
 CI does **not** run the GL-tagged tests, the benchmarks, or any client probe: those need a GPU and a prepared probe world, and a green check from them would mean nothing. Rendering, shader-pack compatibility, multiplayer parity and visual behaviour still require the local probe commands in the table above. A green CI run is evidence about compilation, unit behaviour, boundary rules and packaging — not about what the player sees.
 
 **`:runtime:testGl` is not part of `:runtime:check`.** The check task depends only on `test`, so the GL-tagged correctness tests run only when someone asks for them explicitly — via `dev.ps1 testgl` or `:runtime:testGl`. A real failure sat there undetected: `TexturedSolidGlTest` expected 976 vertices for an arc the renderer builds with 128. Green `:runtime:check` therefore says nothing about GL correctness. Run `:runtime:testGl` on the target GPU before claiming render behaviour is verified.
+
+**No gate looks at pixels except the rendering probes.** `dev.ps1 probe` is the only command in this repository that renders a real client and compares screenshots. Both probes were failing until 2026-11-11 and nothing noticed: the distortion probe had been red on a wrong criterion, and no volume probe existed at all, so a depth-state leak in `BasicRenderBackend` went unseen while 3299 unit tests, the coverage floors and both CI jobs stayed green. Every render change should run `dev.ps1 probe`; a probe passing means pixels changed as expected, not that the effect looks right.
 
 ## Reporting
 
