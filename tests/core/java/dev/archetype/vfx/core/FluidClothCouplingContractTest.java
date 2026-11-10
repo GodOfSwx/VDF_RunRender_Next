@@ -145,75 +145,44 @@ class FluidClothCouplingContractTest {
         assertNull(plainFluid.coupling());
         assertNotNull(coupledFluid.coupling());
     }
+    /**
+     * The playback engine refuses authored coupling instead of quietly ignoring it.
+     *
+     * <p>No playback path applies {@code fluid.coupling} / {@code soft_body.coupling_group}, so a
+     * definition that authors them used to simulate the two bodies independently with no
+     * diagnostic. It now fails at construction, and the message names the fluid component, the
+     * solid component and the shared group so the author can act on it.
+     *
+     * <p>A document with no coupling must still play, which the sibling test covers - rejecting
+     * everything would be a worse bug than the silence this replaces.
+     */
     @Test
-    void playbackDoesNotConsumeTheAuthoredCoupling() {
-        // Characterization of the gap: the coupling is decoded and then ignored, so a document that
-        // authors a matching pair must simulate exactly like one that authors nothing. That is a
-        // real, falsifiable claim - if somebody wires the coupler in, the two runs diverge and this
-        // test fails, which is the signal to update it rather than a silent behaviour change.
+    void authoredCouplingIsRefusedByPlaybackWithANamedDiagnostic() {
         Model.Definition coupled = VdfLoader.load(COUPLED_DOCUMENT);
+        var failure = assertThrows(CoreException.class, () -> PlaybackEngine.start(coupled));
+        assertEquals("CORE_VALIDATION", failure.code());
+        assertEquals("fluid", failure.path(), "the diagnostic must name the fluid component");
+        String message = failure.getMessage();
+        assertTrue(message.contains("fluid.coupling.group"),
+                "the diagnostic must name the fluid field: " + message);
+        assertTrue(message.contains("cloth") && message.contains("soft_body.coupling_group"),
+                "the diagnostic must name the solid component and its field: " + message);
+        assertTrue(message.contains("water"),
+                "the diagnostic must quote the shared group so the pair is identifiable: " + message);
+    }
+
+    @Test
+    void anUncoupledDocumentStillPlays() {
         Model.Definition plain = VdfLoader.load(UNCOUPLED_DOCUMENT);
-
-        var coupledEngine = PlaybackEngine.start(coupled);
-        var plainEngine = PlaybackEngine.start(plain);
-        var coupledMesh = new MeshFrameBuffer();
-        var plainMesh = new MeshFrameBuffer();
-        var particles = coupledEngine.newParticleFrameBuffer();
-        var cloth = ((Model.ClothGeometry) coupled.geometries().get("g_cloth").spec()).cloth();
-        var fluid = coupled.components().get("fluid").emission().particleSimulation().fluid();
-        double contactRadius = fluid.coupling().radius() + cloth.softBody().thickness();
-        boolean sawLiveFluid = false;
-        boolean sawContactOpportunity = false;
-        for (int tick = 0; tick < 40; tick++) {
-            coupledEngine.advance(0.05);
-            plainEngine.advance(0.05);
-            coupledEngine.snapshotMeshInto(coupledMesh);
-            plainEngine.snapshotMeshInto(plainMesh);
-            coupledEngine.snapshotParticlesInto(particles);
-
-            var coupledCloth = coupledMesh.find("cloth");
-            var plainCloth = plainMesh.find("cloth");
-            double[] coupledPose = clothPose(coupledCloth);
-            assertArrayEquals(clothPose(plainCloth), coupledPose, 0.0,
-                    "authored coupling changed the cloth pose at tick " + (tick + 1));
-            for (int row = 0; row < particles.count; row++) {
-                if (!"fluid".equals(particles.componentIds[row])) continue;
-                sawLiveFluid = true;
-                sawContactOpportunity |= withinContactRadius(particles, row, coupledCloth, coupledPose, contactRadius);
-            }
+        var engine = PlaybackEngine.start(plain);
+        var mesh = new MeshFrameBuffer();
+        for (int tick = 0; tick < 20; tick++) {
+            engine.advance(0.05);
         }
-
-        assertEquals(plainEngine.effectTimeSeconds(), coupledEngine.effectTimeSeconds(), 1e-12,
-                "both documents must advance identically");
-        assertTrue(sawLiveFluid, "the fixture must emit live fluid particles during the comparison");
-        assertTrue(sawContactOpportunity, "live fluid must come within coupling range of the cloth");
-    }
-
-    private static double[] clothPose(MeshFrameBuffer.Entry cloth) {
-        assertNotNull(cloth, "the fixture must publish its cloth component");
+        engine.snapshotMeshInto(mesh);
+        assertEquals(20 * 0.05, engine.effectTimeSeconds(), 1e-12);
+        var cloth = mesh.find("cloth");
+        assertNotNull(cloth, "the uncoupled fixture must still publish its cloth");
         assertEquals(16, cloth.activeVertexCount());
-        assertTrue(cloth.activeTriangleCount() > 0);
-        double[] pose = new double[cloth.activeVertexCount() * 3];
-        for (int vertex = 0; vertex < cloth.activeVertexCount(); vertex++) {
-            int base = vertex * MeshFrameBuffer.FLOATS_PER_VERTEX;
-            for (int axis = 0; axis < 3; axis++) {
-                pose[3 * vertex + axis] = cloth.getVertexFloat(base + axis);
-            }
-        }
-        return pose;
-    }
-
-    private static boolean withinContactRadius(ParticleFrameData particles, int row,
-            MeshFrameBuffer.Entry cloth, double[] pose, double radius) {
-        double x = particles.x[row], y = particles.y[row], z = particles.z[row];
-        double[] closest = new double[6];
-        for (int triangle = 0; triangle < cloth.activeTriangleCount(); triangle++) {
-            int index = 3 * triangle;
-            ContactGeometry.triangle(x, y, z, pose, cloth.getIndex(index), cloth.getIndex(index + 1),
-                    cloth.getIndex(index + 2), closest);
-            double dx = x - closest[0], dy = y - closest[1], dz = z - closest[2];
-            if (dx * dx + dy * dy + dz * dz < radius * radius) return true;
-        }
-        return false;
     }
 }

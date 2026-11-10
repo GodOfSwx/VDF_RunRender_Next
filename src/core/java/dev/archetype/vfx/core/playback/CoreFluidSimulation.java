@@ -36,6 +36,30 @@ final class CoreFluidSimulation {
                 if(geometry!=null&&geometry.spec() instanceof GpuParticleGeometry particles)spec=particles.fluid();
             }
             if(spec==null||store.particlePoolCapacities[component]==0)continue;
+            // Authored fluid->cloth coupling is decoded but no playback path applies it, so a
+            // definition that names a coupling group would silently simulate the two bodies
+            // independently. Refuse it here instead of pretending: the message names the component
+            // and both field paths so the author can remove or wait for support. The parser and
+            // FluidSolidCoupler stay untouched - they are still used by standalone experiments.
+            if(spec.coupling()!=null) {
+                String id=store.particleComponentIds[component];
+                Component authored=context.definition.components().get(id);
+                String clothSide=null;
+                for(var other:context.definition.components().values()) {
+                    if(other.emission()==null)continue;
+                    var otherGeometry=context.definition.geometries().get(other.geometry());
+                    if(otherGeometry==null)continue;
+                    SoftBodySpec soft;
+                    if(otherGeometry.spec() instanceof ClothGeometry cloth) soft=cloth.cloth().softBody();
+                    else if(otherGeometry.spec() instanceof RodGeometry rod) soft=rod.rod().softBody();
+                    else continue;
+                    if(soft!=null && spec.coupling().group().equals(soft.couplingGroup())) { clothSide=other.id(); break; }
+                }
+                throw new CoreException("CORE_VALIDATION", id,
+                        "fluid.coupling.group is not applied by the playback engine"
+                        + (clothSide==null?"":", and "+clothSide+" sets soft_body.coupling_group=\""+spec.coupling().group()+"\"")
+                        + "; author no fluid.coupling, or expect the fluid and the solid to be simulated independently");
+            }
             specs[component]=spec;found=true;
             localSpace[component]=simulation!=null&&simulation.simulationSpace()==ParticleSimulationSpace.LOCAL;
             layouts[component]=new FluidComputeLayout(store.particlePoolCapacities[component]);

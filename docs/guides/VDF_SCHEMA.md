@@ -198,18 +198,28 @@ V2 rods additionally reject material torsion: `RodSpec` forbids
 `twist_compliance`/`rest_twist`/`torque` from being nonzero, and `angular_inertia` must be `1`
 (`RodSpec.java:49-53`). Torsion is only reachable through the legacy ribbon rod.
 
-## Coupling is authored but not applied
+## Coupling is parsed but rejected by playback
 
-`soft_body.coupling_group` and `fluid.coupling.group` both decode successfully, and both survive
-into the specs. Nothing in `src/core/.../playback/` reads either one, so a definition that authors
-a matching pair still simulates the two bodies independently. There is no diagnostic for this.
+`soft_body.coupling_group` and `fluid.coupling.group` decode successfully and survive into the
+specs, but no playback path applies them. Rather than simulate two "coupled" bodies independently
+with no diagnostic, `CoreFluidSimulation` now refuses the document at construction:
 
-`FluidClothCouplingContractTest` checks both decoded specs and compares the published cloth pose
-at each tick with and without authored coupling. The fixture must publish cloth triangles and
-produce live fluid within contact radius of a cloth triangle during the comparison. This captures
-the current playback behavior for that fixture. The test does not establish how the solver will
-respond when the coupler is connected. See
-[RR-RISK-COUPLING](../agent-memory/RISKS_AND_UNKNOWNS.md#rr-risk-coupling).
+```
+CORE_VALIDATION at <fluid component id>: fluid.coupling.group is not applied by the playback
+engine, and <solid component id> sets soft_body.coupling_group="<group>"; author no
+fluid.coupling, or expect the fluid and the solid to be simulated independently
+```
+
+The message names the fluid component as its path, and quotes the solid component and the shared
+group, so the pair is identifiable without opening the file. A document with **no** coupling plays
+normally — rejecting everything would be worse than the silence this replaces.
+
+The parser and `FluidSolidCoupler` are unchanged: they remain usable by standalone experiments that
+call the coupler directly. Only the playback entry point refuses.
+
+If coupling is wired into playback later, this guard has to be removed in the same change; the
+regression tests in `FluidClothCouplingContractTest` will fail until it is, which is the point.
+See [RR-RISK-COUPLING](../agent-memory/RISKS_AND_UNKNOWNS.md#rr-risk-coupling).
 
 ## SPLINE_MESH: four fields are rejected, not ignored
 

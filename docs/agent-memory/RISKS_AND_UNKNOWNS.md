@@ -76,11 +76,13 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 - **Nguồn đã xem:** `FluidSolidCoupler`, `FluidCouplingSpec`, `SoftBodySpec.couplingGroup`,
   `CoreParticlePlayback` (fluid advance), `PlaybackEngine` (tick order).
 - **Nội dung:** `soft_body.coupling_group` và `fluid.coupling.group` đều decode được và
-  tồn tại trong spec, nhưng không chỗ nào trong `src/core/.../playback/` đọc chúng. Một
-  definition khai báo cặp group khớp nhau vẫn mô phỏng hai vật thể độc lập, không có
-  chẩn đoán. `FluidClothCouplingContractTest` so pose cloth ở từng tick giữa hai bản
-  fixture có và không có coupling. Test yêu cầu cloth có tam giác và ít nhất một hạt
-  fluid sống đi vào bán kính tiếp xúc của một tam giác trong khoảng so sánh.
+  tồn tại trong spec, nhưng không chỗ nào trong `src/core/.../playback/` đọc chúng.
+- **Đã sửa 2026-11-10:** thay vì im lặng, `CoreFluidSimulation` **từ chối** tài liệu có
+  `fluid.coupling` ngay lúc dựng, mã `CORE_VALIDATION`, path là id component fluid, thông
+  báo nêu cả component solid và group chung. Parser và `FluidSolidCoupler` giữ nguyên —
+  vẫn dùng được cho thử nghiệm gọi trực tiếp. `FluidClothCouplingContractTest` có 4 case:
+  hai phía decode đúng, control document thật sự không có coupling, playback từ chối kèm
+  chẩn đoán nêu tên, và document không coupling vẫn chạy bình thường.
 - **Đã thử và thất bại:** nối `FluidSolidCoupler` vào tick (chèn giữa fluid advance và
   `meshes.stepTo`) chạy được — đo 584 lần giải contact, 24 hạt, 976 tam giác —
   nhưng cloth dịch chuyển **đúng 0.0**. Chưa tìm ra nguyên nhân (nghi constraint
