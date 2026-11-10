@@ -119,8 +119,10 @@ public final class DistortionGlState {
         return state.scratchBuffer.get(0) != 0;
     }
 
+
     public static void saveState(SavedRenderState state) {
         if (state == null) return;
+
 
         // 1. Active Texture Unit and Bindings
         int activeTex = queryInt(GL13C.GL_ACTIVE_TEXTURE, state);
@@ -200,6 +202,7 @@ public final class DistortionGlState {
         state.logicalShader = RenderSystem.getShader();
     }
 
+
     public static void restoreState(SavedRenderState state) {
         if (state == null) return;
 
@@ -216,21 +219,27 @@ public final class DistortionGlState {
         GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, state.drawFbo);
         GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, state.readFbo);
         GlStateManager._viewport(state.viewport[0], state.viewport[1], state.viewport[2], state.viewport[3]);
+        GL11C.glViewport(state.viewport[0], state.viewport[1], state.viewport[2], state.viewport[3]);
 
-        // 2. Color Mask & Clear Color
+        // 2. Color Mask & Clear Color — raw GL mirrors the cache write (see step 5 for why both).
         GlStateManager._colorMask(state.colorMask[0], state.colorMask[1], state.colorMask[2], state.colorMask[3]);
+        GL11C.glColorMask(state.colorMask[0], state.colorMask[1], state.colorMask[2], state.colorMask[3]);
         GL11C.glClearColor(state.clearColor[0], state.clearColor[1], state.clearColor[2], state.clearColor[3]);
         GlStateManager._clearColor(state.clearColor[0], state.clearColor[1], state.clearColor[2], state.clearColor[3]);
 
-        // 3. Scissor Test & Box
+        // 3. Scissor Test & Box — raw GL mirrors the cache write (see step 5 for why both).
         if (state.scissorTest) {
             GlStateManager._enableScissorTest();
+            GL11C.glEnable(GL11C.GL_SCISSOR_TEST);
         } else {
             GlStateManager._disableScissorTest();
+            GL11C.glDisable(GL11C.GL_SCISSOR_TEST);
         }
         GlStateManager._scissorBox(state.scissorBox[0], state.scissorBox[1], state.scissorBox[2], state.scissorBox[3]);
+        GL11C.glScissor(state.scissorBox[0], state.scissorBox[1], state.scissorBox[2], state.scissorBox[3]);
 
         // 4. Texture Units & Bindings (restored AFTER shader cleanup has unbound samplers)
+        // _activeTexture has no cache, but _bindTexture does, so the raw bind mirrors it.
         GlStateManager._activeTexture(GL13C.GL_TEXTURE0);
         GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, state.glTexture0Binding);
         GlStateManager._bindTexture(state.glTexture0Binding);
@@ -242,24 +251,49 @@ public final class DistortionGlState {
         }
 
         GlStateManager._activeTexture(state.activeTexture);
+        GL13C.glActiveTexture(state.activeTexture);
+        GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, state.activeUnitTextureBinding);
         RenderSystem.setShaderTexture(0, state.logicalShaderTexture0);
 
         // 5. Depth Test, Write Mask & Depth Func
+        //
+        // Every setter below is also issued through raw GL, and that is not belt-and-braces.
+        // GlStateManager's setters short-circuit when the value matches their cache:
+        //
+        //     if (wanted != this.cached) { this.cached = wanted; glEnable/glDisable(...); }
+        //
+        // saveState reads the driver with glIsEnabled/glGetInteger, so the snapshot is what GL holds,
+        // but the cache is a separate bookkeeping copy that only these setters maintain. Once the two
+        // disagree - which they do after a pass that changed GL behind the cache's back - restoring the
+        // snapshot no longer reaches the driver: the cache sees "already on", skips glEnable, and the
+        // previous state is not restored at all. Measured on the volume probe: depth test left disabled
+        // after two overlapping volume fields rendered.
+        //
+        // Keeping both calls restores the driver *and* leaves the cache agreeing with it, so the next
+        // caller is not misled either. Doing only the raw call would fix this frame and desync the next.
+
         if (state.depthTest) {
             GlStateManager._enableDepthTest();
+            GL11C.glEnable(GL11C.GL_DEPTH_TEST);
         } else {
             GlStateManager._disableDepthTest();
+            GL11C.glDisable(GL11C.GL_DEPTH_TEST);
         }
         GlStateManager._depthMask(state.depthMask);
+        GL11C.glDepthMask(state.depthMask);
         GlStateManager._depthFunc(state.depthFunc);
+        GL11C.glDepthFunc(state.depthFunc);
 
-        // 6. Blend & Blend Func Separate
+        // 6. Blend & Blend Func Separate — raw GL for the same cache reason as step 5.
         if (state.blend) {
             GlStateManager._enableBlend();
+            GL11C.glEnable(GL11C.GL_BLEND);
         } else {
             GlStateManager._disableBlend();
+            GL11C.glDisable(GL11C.GL_BLEND);
         }
         GlStateManager._blendFuncSeparate(state.srcRgb, state.dstRgb, state.srcAlpha, state.dstAlpha);
+        GL14C.glBlendFuncSeparate(state.srcRgb, state.dstRgb, state.srcAlpha, state.dstAlpha);
 
         // 7. Shader Color (ColorModulator)
         RenderSystem.setShaderColor(state.shaderColor[0], state.shaderColor[1], state.shaderColor[2], state.shaderColor[3]);

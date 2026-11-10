@@ -135,6 +135,7 @@ public final class VolumeProductionRenderProbe {
             var probeAfterSpawn=depthEnabled();
             var beforeState=DistortionGlState.saveState();
             var probeBeforeRender=depthEnabled();
+
             var beforeProjection=new Matrix4f(RenderSystem.getProjectionMatrix());
             var beforeModelView=new Matrix4f(RenderSystem.getModelViewMatrix());
             var beforeStackTop=new Matrix4f(RenderSystem.getModelViewStack());

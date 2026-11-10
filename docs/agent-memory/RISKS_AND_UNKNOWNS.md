@@ -215,6 +215,25 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 - **Sửa tạm đã thử và đã bỏ:** thêm một `RenderSystem.enableDepthTest()` vào probe làm cả 3
   case pass. Bản vá đó **không được giữ**: nó sửa triệu chứng ở phía probe, khiến probe
   pass trong khi production vẫn rò rỉ. Probe phải đỏ cho tới khi production được sửa.
+- **Đã áp dụng B' (2026-11-11) nhưng KHÔNG sửa được lỗi này.** B' thêm lời gọi raw GL song
+  song với mỗi setter có cache trong `DistortionGlState.restoreState` (depth test, depth
+  mask/func, blend + blendFunc, scissor + box, colorMask, viewport, bindTexture,
+  activeTexture). Trace xác nhận B' **có tác dụng**: `R(false)->true` — sau restore, GL
+  thật sự đã ở `true`. Nhưng probe vẫn đỏ, nên **nguyên nhân không nằm ở restore**.
+- **Dữ kiện quyết định mới (trace `VOLUME-PASS-ENTRY`):** volume pass được vào **3 lần**,
+  depth lúc vào là `true`, `true`, **`false`**. Ba lần đó là `single`, `shapes`, `stack`.
+  Nghĩa là với case `stack`, depth **đã tắt trước khi `VolumeSliceGlPass.render` bắt đầu**,
+  tức bên trong `backend.render` nhưng **trước** nhánh volume — và `saveState` của volume chỉ
+  trung thành chụp lại `false` đó rồi khôi phục `false`. Vòng lặp khép kín: không phải
+  restore làm hỏng, mà restore **đang làm đúng** với một snapshot đã sai từ trước.
+- **Vì sao `stack` khác:** đó là case duy nhất có hai volume **chồng nhau** (spacing 0.8).
+  `single` và `shapes` đặt cách nhau 6 block. Depth bị tắt ở một nhánh mà chỉ case chồng
+  lấn mới đi vào — chưa xác định nhánh nào. `renderPrepared` không có lời gọi depth nào
+  (đã grep khoảng dòng 264-563); `VolumeSliceBatch` và `RenderQuality` cũng không.
+- **Trạng thái B':** giữ lại. Nó không sửa lỗi này, nhưng nó là điều kiện cần — không có nó
+  thì kể cả khi tìm ra chỗ tắt, restore vẫn không đưa driver về đúng. Đã xác nhận không làm
+  xấu distortion: probe distortion cho đúng cùng con số như trước (`changedPixels=670,
+  foregroundChangedPixels=2`).
 - **Vì sao đáng lo:** đây là rò rỉ state **giữa các frame của client thật**, không phải
   trong test cô lập. Nếu depth test bị tắt sau một frame có nhiều volume, mọi thứ vẽ sau
   đó (kể cả terrain và entity của Minecraft) sẽ vẽ chồng không theo depth. Đó là lỗi nhìn
