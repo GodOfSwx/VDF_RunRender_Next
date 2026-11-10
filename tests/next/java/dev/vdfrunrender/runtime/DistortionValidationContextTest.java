@@ -1,6 +1,5 @@
 package dev.vdfrunrender.runtime;
 
-import dev.archetype.vfx.core.CoreCompiler;
 import dev.archetype.vfx.core.VdfLoader;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.AfterEach;
@@ -47,27 +46,21 @@ final class DistortionValidationContextTest {
     }
 
     @Test
-    void testProductionCapabilitiesRejectsDistortionWave() {
+    void testScopedCapabilitiesRejectDistortionWhenItsFlagIsDisabled() {
         var def = VdfLoader.load(DISTORTION_VDF);
-
-        // Production validate(d) must reject DISTORTION_WAVE because capability is off
-        var error = assertThrows(IllegalArgumentException.class, () -> VdfDefinitionRegistry.validate(def));
+        var disabled = VdfDefinitionRegistry.capabilities().withDistortionVectorBuffer(false);
+        var error = assertThrows(IllegalArgumentException.class,
+                () -> VdfDefinitionRegistry.validate(def, VdfDefinitionRegistry.INSTANCE.snapshot(), disabled));
         assertTrue(error.getMessage().contains("distortionVectorBuffer")
                         || error.getMessage().contains("DISTORTION_WAVE"),
-                "Production capabilities must reject DISTORTION_WAVE: " + error.getMessage());
+                "Scoped capabilities must reject DISTORTION_WAVE: " + error.getMessage());
     }
 
     @Test
-    void testRegistryValidateWithCapabilitiesOverride() {
+    void testRegistryAcceptsDistortionWithDefaultCapabilities() {
         var def = VdfLoader.load(DISTORTION_VDF);
 
-        // Enable DISTORTION_WAVE token and distortionVectorBuffer flag on test capabilities
-        var testCaps = VdfDefinitionRegistry.capabilities()
-                .withGeometryKind("DISTORTION_WAVE")
-                .withDistortionVectorBuffer(true);
-
-        // Overloaded validate with testCaps must succeed without throwing
-        assertDoesNotThrow(() -> VdfDefinitionRegistry.validate(def, VdfDefinitionRegistry.INSTANCE.snapshot(), testCaps));
+        assertDoesNotThrow(() -> VdfDefinitionRegistry.validate(def));
     }
 
     @Test
@@ -75,16 +68,11 @@ final class DistortionValidationContextTest {
         var def = VdfLoader.load(DISTORTION_VDF);
         var manager = VdfRuntimeManager.INSTANCE;
 
-        // Without override, manager.playDefinition must fail with IllegalArgumentException
-        manager.setCapabilitiesOverrideForTest(null);
+        manager.setCapabilitiesOverrideForTest(VdfDefinitionRegistry.capabilities().withDistortionVectorBuffer(false));
         assertThrows(IllegalArgumentException.class,
                 () -> manager.playDefinition(def, Vec3.ZERO, new Vec3(0, 0, 1), Map.of(), 101L));
 
-        // With test override, manager.playDefinition must succeed
-        var testCaps = VdfDefinitionRegistry.capabilities()
-                .withGeometryKind("DISTORTION_WAVE")
-                .withDistortionVectorBuffer(true);
-        manager.setCapabilitiesOverrideForTest(testCaps);
+        manager.setCapabilitiesOverrideForTest(null);
 
         var instance1 = manager.playDefinition(def, Vec3.ZERO, new Vec3(0, 0, 1), Map.of(), 101L);
         assertNotNull(instance1);

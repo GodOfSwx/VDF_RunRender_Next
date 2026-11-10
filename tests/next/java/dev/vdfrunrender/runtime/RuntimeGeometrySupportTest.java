@@ -384,41 +384,4 @@ class RuntimeGeometrySupportTest {
         assertTrue(error.getMessage().contains("ALPHA") || error.getMessage().contains("alpha"),
                 "dynamic mesh ALPHA phải vẫn bị chặn: " + error.getMessage());
     }
-
-    @Test
-    void twoUnsupportedKindsRemainRejected() {
-        // GPU_PARTICLE removed after G6-D admission.
-        // METABALL_MESH and SDF_MESH admitted after G6-E/F Phase 3.
-        // the remaining 2 kinds stay unsupported.
-        for (String kind : new String[]{"DISTORTION_WAVE", "VOLUME_FIELD"}) {
-            var error = assertThrows(IllegalArgumentException.class,
-                    () -> validateAccepts(minimalVdfFor(kind)),
-                    kind + " phải vẫn UNSUPPORTED (backlog riêng)");
-            assertTrue(error.getMessage().contains("UNSUPPORTED") || error.getMessage().contains("chưa hỗ trợ"),
-                    kind + ": " + error.getMessage());
-        }
-    }
-
-    /** JSON tối giản cho từng kind backlog — đủ decode theo schema decoder thật,
-     *  mục đích chỉ là chứng minh analyze reject UNSUPPORTED (không phải decode error). */
-    private static String minimalVdfFor(String kind) {
-        var fields = switch (kind) {
-            case "SPLINE_MESH" -> "\"control_points\":[[0,0,0],[0,1,0]],\"section\":\"CIRCLE\","
-                    + "\"width\":0.2,\"depth\":0.2,\"subdivisions\":8";
-            case "METABALL_MESH" -> "\"balls\":[{\"center\":[0,0,0],\"radius\":0.5},{\"center\":[0.5,0,0],\"radius\":0.4}],\"resolution\":8";
-            case "SDF_MESH" -> "\"primitives\":[{\"shape\":\"SPHERE\",\"center\":[0,0,0],\"radius\":0.5}],"
-                    + "\"operations\":[],\"resolution\":8";
-            case "PARTICLE_FIELD" -> "\"num_particles\":16,\"shape\":\"SPHERE\",\"min_radius\":0.1,\"max_radius\":1.0,"
-                    + "\"min_height\":0.0,\"max_height\":1.0,\"speed_min\":0.1,\"speed_max\":1.0";
-            case "DISTORTION_WAVE" -> "\"period\":1.0,\"min_radius\":0.1,\"max_radius\":1.0,\"max_alpha\":0.5";
-            case "CUSTOM_MESH" -> "\"resource\":\"vdfrunrender:custom/test.obj\"";
-            case "VOLUME_FIELD" -> "\"shape\":\"SPHERE\",\"radius\":1.0,\"facets\":8,\"steps\":8,"
-                    + "\"noise_scale\":1.0,\"absorption\":0.5,\"emission\":1.0";
-            case "ELECTRIC_ARC_FIELD" -> "\"distribution\":\"SPHERE\",\"arc_count\":4,\"segments\":16,"
-                    + "\"min_radius\":0.5,\"max_radius\":1.0,\"jitter\":0.1,\"width\":0.01,\"core_ratio\":0.5,\"pulse_frequency\":1.0";
-            case "GPU_PARTICLE" -> "\"capacity\":64,\"spawn_shape\":\"SPHERE\"";
-            default -> throw new IllegalArgumentException(kind);
-        };
-        return vdf(kind, fields);
-    }
 }

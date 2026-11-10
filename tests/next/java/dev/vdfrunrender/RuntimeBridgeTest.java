@@ -86,18 +86,12 @@ class RuntimeBridgeTest {
             assertArrayEquals(Files.readAllBytes(compiled.resolve(name)),Files.readAllBytes(embedded.resolve(name)),name);
     }
     @Test void unsupportedFeaturesAreVisibleRatherThanDropped()throws Exception {
-        // Characterization updated for G4: SPLINE_MESH is now an admitted kind
-        // (its own SplineMeshSupportTest pins the variant rejects), so the
-        // still-unsupported METABALL_MESH exercises the visible-error path.
-        var d=JsonParser.parseString(text("hierarchy")).getAsJsonObject();var g=d.getAsJsonArray("geometries").get(0).getAsJsonObject();
-        g.addProperty("kind","DISTORTION_WAVE");g.remove("size");
-        g.addProperty("period",1.0);
-        g.addProperty("min_radius",0.1);
-        g.addProperty("max_radius",1.0);
-        g.addProperty("max_alpha",0.5);
+        var file=ROOT.resolve("src/next/resources/assets/vdfrunrender/vdf/volume_test/sphere.vdf.json");
+        var d=JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        d.getAsJsonArray("geometries").get(0).getAsJsonObject().addProperty("shape","CAPSULE");
         var parsed=VdfDefinitionRegistry.parse(Map.of(ResourceLocation.parse(d.get("id").getAsString()),d.toString()),1);assertEquals(1,parsed.errors().size());assertEquals(0,parsed.definitions().size());
-        assertTrue(parsed.errors().values().iterator().next().contains("UNSUPPORTED"),
-                "diagnostic phải là capability UNSUPPORTED, không phải parse lỗi: "+parsed.errors().values().iterator().next());
+        var error=parsed.errors().values().iterator().next();
+        assertTrue(error.contains("UNSUPPORTED")&&error.contains("volumeFieldV2"),error);
     }
     @Test void mixedPrecisionFramesAndSharedMeshesAreReused()throws Exception {
         var e=instance("endpoint_velocity");var a=e.currentParticles;var b=e.previousParticles;e.tick(.05);e.tick(.05);assertSame(a,e.currentParticles);assertSame(b,e.previousParticles);assertSame(BasicMeshes.sphere(16),BasicMeshes.sphere(16));

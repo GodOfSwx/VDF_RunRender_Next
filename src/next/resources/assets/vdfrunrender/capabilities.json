@@ -30,7 +30,9 @@
     "CLOTH",
     "ROD",
     "METABALL_MESH",
-    "SDF_MESH"
+    "SDF_MESH",
+    "DISTORTION_WAVE",
+    "VOLUME_FIELD"
   ],
   "propertyDrivers": [
     "transform.scale",
@@ -63,7 +65,7 @@
   "volumeFieldV2": false,
   "hdrCompositor": false,
   "bloomPyramid": false,
-  "distortionVectorBuffer": false,
+  "distortionVectorBuffer": true,
   "sdfOperatorVersions": {
     "SDF_PRIMITIVES": 1,
     "SDF_CSG": 1,

@@ -28,8 +28,9 @@ public final class DistortionProbeFixtures {
                 "half_width":1.2,"open_seconds":0.2,"hold_until_seconds":0.8,"close_seconds":1.2,
                 "radius":5,"suction":12,"swirl":1,"blast":12}
                 """;
+            // The thinner diagnostic shell produces a measurable shift with nearest sampling.
             case "mach" -> """
-                ,"solver":{"kind":"MACH","sound_speed":343,"length":4,"thickness":0.25,"facets":24,"rings":8}
+                ,"solver":{"kind":"MACH","sound_speed":343,"length":4,"thickness":0.01,"facets":24,"rings":8}
                 """;
             default -> throw new IllegalArgumentException("Unknown distortion solver: " + kind);
         };

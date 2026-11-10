@@ -83,7 +83,7 @@ def report_and_captures(directory: Path):
         "success": True,
         "renderPipeline": "vanilla",
         "stage": "AFTER_LEVEL",
-        "productionCapabilityEnabled": False,
+        "productionCapabilityEnabled": True,
         "visualAcceptance": "PENDING_REVIEW",
         "gpuRenderer": "Test Renderer",
         "cases": cases,
@@ -110,6 +110,12 @@ class DistortionProbeTests(unittest.TestCase):
 
     def test_valid_report_and_image_evidence(self):
         self.verify()
+
+    def test_legacy_preview_evidence_only_passes_archive_verification(self):
+        self.report["productionCapabilityEnabled"] = False
+        with self.assertRaisesRegex(ValueError, "productionCapabilityEnabled must be true"):
+            self.verify()
+        PROBE.verify_result(self.out, self.report, require_default_admission=False)
 
     def test_import_has_no_client_or_directory_side_effects(self):
         with tempfile.TemporaryDirectory(dir=ROOT / "tools" / "tests") as cwd:
@@ -302,7 +308,7 @@ class DistortionProbeTests(unittest.TestCase):
         self.assertEqual(args.count("--quickPlaySingleplayer"), 1)
         self.assertEqual(args.count("--width"), 1)
         self.assertEqual(args.count("--height"), 1)
-        self.assertIn("--username\nVfxDistortionProbe", args)
+        self.assertIn("--username\nVfxDistProbe\n", args)
         self.assertIn("--quickPlaySingleplayer\nprobe-world", args)
         self.assertIn("--width\n1280", args)
         self.assertIn("--height\n800", args)

@@ -169,7 +169,7 @@ def _foreground_same_within_tolerance(before: bytes, after: bytes, tolerance: in
     return True
 
 
-def verify_result(out: Path, data: dict) -> None:
+def verify_result(out: Path, data: dict, *, require_default_admission: bool = True) -> None:
     """Validate probe telemetry and independently measured screenshot evidence."""
     if not isinstance(data, dict):
         _fail("Probe result must be a JSON object")
@@ -183,8 +183,11 @@ def verify_result(out: Path, data: dict) -> None:
         _fail("renderPipeline must be vanilla")
     if data.get("stage") != "AFTER_LEVEL":
         _fail("stage must be AFTER_LEVEL")
-    if data.get("productionCapabilityEnabled") is not False:
-        _fail("productionCapabilityEnabled must be false")
+    production_enabled = data.get("productionCapabilityEnabled")
+    if not isinstance(production_enabled, bool):
+        _fail("productionCapabilityEnabled must be a boolean")
+    if require_default_admission and not production_enabled:
+        _fail("productionCapabilityEnabled must be true")
     if data.get("visualAcceptance") != "PENDING_REVIEW":
         _fail("visualAcceptance must remain PENDING_REVIEW")
     if not isinstance(data.get("gpuRenderer"), str) or not data["gpuRenderer"].strip():
@@ -319,7 +322,7 @@ def _normalize_program_args(contents: str) -> str:
             continue
         preserved.append(raw)
         index += 1
-    preserved.extend(("--quickPlaySingleplayer", "probe-world", "--username", "VfxDistortionProbe",
+    preserved.extend(("--quickPlaySingleplayer", "probe-world", "--username", "VfxDistProbe",
                       "--width", "1280", "--height", "800"))
     return "\n".join(preserved) + "\n"
 
@@ -395,7 +398,7 @@ def main() -> None:
             data = json.loads(result_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as error:
             parser.error(f"Could not read {result_path}: {error}")
-        verify_result(out, data)
+        verify_result(out, data, require_default_admission=False)
         print(f"Distortion probe report accepted; visual acceptance remains pending review: {out}")
         return
     output_root = Path(args.output_root)

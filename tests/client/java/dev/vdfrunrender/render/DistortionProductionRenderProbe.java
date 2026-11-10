@@ -89,7 +89,7 @@ public final class DistortionProductionRenderProbe {
         REPORT.put("renderPipeline","vanilla"); REPORT.put("stage","AFTER_LEVEL");
         REPORT.put("gpuRenderer",GL11C.glGetString(GL11C.GL_RENDERER));
         REPORT.put("productionCapabilityEnabled",VdfDefinitionRegistry.capabilities().distortionVectorBuffer());
-        require(!VdfDefinitionRegistry.capabilities().distortionVectorBuffer(),"Production capability must remain disabled");
+        require(VdfDefinitionRegistry.capabilities().distortionVectorBuffer(),"Production distortion capability must be enabled");
         REPORT.put("visualAcceptance","PENDING_REVIEW"); REPORT.put("cases",CASE_REPORTS);
         System.out.println("[DistortionProductionRenderProbe] Output: "+OUT.toAbsolutePath().normalize());
         REPORT.put("limitations",java.util.List.of("Controlled depth-writing scene; translucent objects without depth writes are not covered",
@@ -106,8 +106,6 @@ public final class DistortionProductionRenderProbe {
     private static Map<String,Object> captureCase(RenderLevelStageEvent event,String name) throws Exception {
         var mc=Minecraft.getInstance(); var target=mc.getMainRenderTarget();
         var manager=new VdfRuntimeManager(8,8192);
-        var caps=VdfDefinitionRegistry.capabilities().withGeometryKind("DISTORTION_WAVE").withDistortionVectorBuffer(true);
-        manager.setCapabilitiesOverrideForTest(caps);
         Vec3 camera=event.getCamera().getPosition();
         Vector3f right=new Vector3f(1,0,0).rotate(event.getCamera().rotation());
         Vector3f up=new Vector3f(0,1,0).rotate(event.getCamera().rotation());
@@ -131,9 +129,12 @@ public final class DistortionProductionRenderProbe {
             }
             var kinds=DistortionProbeFixtures.kinds(name);
             for (int i=0;i<kinds.size();i++) {
-                var definition=DistortionProbeFixtures.definition(kinds.get(i));
-                VdfDefinitionRegistry.validate(definition,VdfDefinitionRegistry.INSTANCE.snapshot(),caps);
+                String kind=kinds.get(i);
+                var definition=DistortionProbeFixtures.definition(kind);
+                VdfDefinitionRegistry.validate(definition);
                 double depth=12+i*1.5;
+                // Keep the 4-unit Mach shell strictly behind the foreground at depth 8.
+                if (kind.equals("mach")) depth=Math.max(depth,12.5);
                 Vec3 origin=camera.add(forward.x*depth,forward.y*depth,forward.z*depth);
                 var effect=manager.playDefinition(definition,origin,new Vec3(forward.x,forward.y,forward.z),Map.of(),DistortionProbeFixtures.SEED+i);
                 for (int tick=0;tick<10;tick++) effect.tick(.05);

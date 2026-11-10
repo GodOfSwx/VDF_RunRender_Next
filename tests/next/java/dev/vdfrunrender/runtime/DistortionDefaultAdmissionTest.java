@@ -10,23 +10,18 @@ import java.nio.file.Path;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
 
-class DistortionPreviewTest {
-    @Test void previewChangesOnlyTheTwoDistortionCapabilities() {
+class DistortionDefaultAdmissionTest {
+    @Test void shippedCapabilitiesEnableDistortion() {
         var shipped=VdfDefinitionRegistry.capabilities();
-        assertFalse(shipped.distortionVectorBuffer());
-        assertFalse(shipped.geometryKinds().contains("DISTORTION_WAVE"));
-        assertSame(shipped,VdfDefinitionRegistry.previewCapabilities(shipped,false));
-        assertEquals(shipped.withGeometryKind("DISTORTION_WAVE").withDistortionVectorBuffer(true),
-                VdfDefinitionRegistry.previewCapabilities(shipped,true));
+        assertTrue(shipped.distortionVectorBuffer());
+        assertTrue(shipped.geometryKinds().contains("DISTORTION_WAVE"));
     }
 
-    @Test void browserAssetsAdmitAndProduceGeometryOnlyWithPreviewEnabled() throws Exception {
+    @Test void browserAssetsAdmitAndProduceGeometryWithDefaultCapabilities() throws Exception {
         var root=Path.of(System.getProperty("runrender.next.project"));
         var folder=root.resolve("src/next/resources/assets/vdfrunrender/vdf/distortion_test");
         try(var files=Files.list(folder)){assertEquals(3,files.filter(p->p.toString().endsWith(".vdf.json")).count());}
         var manager=new VdfRuntimeManager(8,8192);
-        var caps=VdfDefinitionRegistry.previewCapabilities(VdfDefinitionRegistry.capabilities(),true);
-        manager.setCapabilitiesOverrideForTest(caps);
         var pipeline=new DistortionRenderPipeline();
         var view=new Matrix4f();
         var projection=new Matrix4f().perspective((float)Math.toRadians(70),1.6f,.05f,1000);
@@ -34,7 +29,7 @@ class DistortionPreviewTest {
             for(String kind:new String[]{"ring","rift","mach"}) {
                 var definition=VdfLoader.load(Files.readString(folder.resolve(kind+".vdf.json")));
                 assertEquals("vdfrunrender:distortion_test/"+kind,definition.id());
-                assertThrows(IllegalArgumentException.class,()->VdfDefinitionRegistry.validate(definition));
+                assertDoesNotThrow(()->VdfDefinitionRegistry.validate(definition));
                 var effect=manager.playDefinition(definition,new Vec3(0,0,-12),new Vec3(0,0,-1),Map.of(),499);
                 for(int tick=0;tick<10;tick++)effect.tick(.05);
                 effect.sampleComponent(0,1);

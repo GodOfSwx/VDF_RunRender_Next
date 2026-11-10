@@ -94,21 +94,14 @@ class VolumeIntegrationRegressionTest {
     }
 
     @Test
-    void normalCapabilitiesStayOffWhileScopedManagerAndBackendBridgeAgreeOnPreparedReservedAndIssued() {
+    void defaultAdmissionAndBackendAgreeOnPreparedReservedAndIssued() {
         String json = document("test:volume_bridge", 1, 24, 32, false);
         Model.Definition definition = VdfLoader.load(json);
-        CoreCompiler.Capabilities shipped = VdfDefinitionRegistry.capabilities();
-        assertFalse(shipped.geometryKinds().contains("VOLUME_FIELD"));
-        assertFalse(shipped.volumeFieldV2());
-        assertFalse(shipped.distortionVectorBuffer());
-        assertThrows(IllegalArgumentException.class, () -> VdfDefinitionRegistry.validate(definition));
-        var parsed = VdfDefinitionRegistry.parse(Map.of(ResourceLocation.parse("test:volume_bridge"), json), 91);
-        assertFalse(parsed.definitions().containsKey(ResourceLocation.parse("test:volume_bridge")));
-        assertTrue(parsed.errors().get(ResourceLocation.parse("test:volume_bridge")).contains("VOLUME_FIELD"));
-
-        CoreCompiler.Capabilities scoped = shipped.withGeometryKind("VOLUME_FIELD");
-        assertDoesNotThrow(() -> VdfDefinitionRegistry.validate(definition, VdfDefinitionRegistry.INSTANCE.snapshot(), scoped));
-        VdfRuntimeManager manager = manager(scoped);
+        var id = ResourceLocation.parse("test:volume_bridge");
+        var parsed = VdfDefinitionRegistry.parse(Map.of(id, json), 91);
+        assertTrue(parsed.errors().isEmpty(), () -> parsed.errors().toString());
+        assertTrue(parsed.definitions().containsKey(id));
+        VdfRuntimeManager manager = new VdfRuntimeManager(8, 8192);
         VdfInstance effect = play(manager, definition);
         manager.tick(0.05);
         effect.prepareRender(0.5f);

@@ -23,27 +23,36 @@ class DistortionProductionProbeFixturesTest {
     }
 
     @Test void everySolverUsesNormalAdmissionAndProducesClippedPayloadWithNonUniformScale() {
-        var caps = VdfDefinitionRegistry.capabilities().withGeometryKind("DISTORTION_WAVE").withDistortionVectorBuffer(true);
         var manager = new VdfRuntimeManager(8, 8192);
-        manager.setCapabilitiesOverrideForTest(caps);
         var pipeline = new DistortionRenderPipeline();
         var view = new Matrix4f();
         var projection = new Matrix4f().perspective((float)Math.toRadians(70), 1.6f, .05f, 1000);
         try {
             for (String kind : DistortionProbeFixtures.kinds("multi")) {
                 var definition = DistortionProbeFixtures.definition(kind);
-                assertThrows(RuntimeException.class, () -> VdfDefinitionRegistry.validate(definition), "Production capability must stay off");
-                VdfDefinitionRegistry.validate(definition, VdfDefinitionRegistry.INSTANCE.snapshot(), caps);
-                var effect = manager.playDefinition(definition, new Vec3(0, 0, -12), new Vec3(0, 0, -1), Map.of(), DistortionProbeFixtures.SEED);
+                VdfDefinitionRegistry.validate(definition);
+                double depth = kind.equals("mach") ? 15 : 12;
+                var effect = manager.playDefinition(definition, new Vec3(0, 0, -depth), new Vec3(0, 0, -1), Map.of(), DistortionProbeFixtures.SEED);
                 for (int tick=0; tick<10; tick++) effect.tick(.05);
                 effect.sampleComponent(0, 1);
                 assertEquals(1.1, effect.sample.scaleX, 1e-9);
                 assertEquals(.9, effect.sample.scaleY, 1e-9);
                 pipeline.beginFrame();
                 pipeline.prepare(effect, 0, effect.sample, view, projection, Vec3.ZERO);
-                assertTrue(pipeline.preparedSubmittedVertices(effect, 0) > 0, kind + " must produce real clipped geometry");
+                int count = pipeline.preparedSubmittedVertices(effect, 0);
+                assertTrue(count > 0, kind + " must produce real clipped geometry");
+                if (kind.equals("mach")) {
+                    var vertices = pipeline.submittedVertices(effect, 0);
+                    double maxAxisShift = 0;
+                    for (int i = 0; i < count; i++) {
+                        var v = vertices[i];
+                        maxAxisShift = Math.max(maxAxisShift,
+                                Math.max(Math.abs(v.uDisplaced - v.uBase) * 1280,
+                                         Math.abs(v.vDisplaced - v.vBase) * 800));
+                    }
+                    assertTrue(maxAxisShift > 0.5, "Mach probe must be able to sample a neighboring texel");
+                }
             }
-            assertFalse(VdfDefinitionRegistry.capabilities().distortionVectorBuffer());
         } finally { manager.stopAll(); }
     }
 
