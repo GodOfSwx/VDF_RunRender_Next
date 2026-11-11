@@ -7,3 +7,41 @@ allprojects {
 project(':core') {
     plugins.withId('java') { tasks.withType(Test).configureEach { workingDir = rootProject.file('tests/fixtures/core') } }
 }
+
+// Real-client rendering probes, exposed as Gradle tasks so they can be run from IntelliJ's Gradle
+// panel as well as from a shell. They are not part of `check`: a probe opens a Minecraft client,
+// needs a GPU and a prepared probe world, and a green mark from a machine without those would mean
+// nothing. `dev.ps1 probe` runs the same two launchers.
+//
+// Both probes were failing until 2026-11-11 and nothing noticed - the distortion probe was red on a
+// wrong criterion and no volume probe existed at all. These are the only tasks in the repository that
+// render a client and compare screenshots.
+def renderingProbes = [
+        distortion: 'tools/run-distortion-probe.py',
+        volume    : 'tools/run-volume-probe.py',
+]
+renderingProbes.each { probeName, probeScript ->
+    tasks.register("probe${probeName.capitalize()}", Exec) {
+        group = 'verification'
+        description = "Runs the ${probeName} rendering probe against a real client."
+        workingDir = rootProject.projectDir
+        commandLine 'python', probeScript
+        doFirst {
+            // The launchers look for a JDK 21 through RUNRENDER_JAVA first; hand them the one Gradle
+            // is already running on so the probe cannot pick a different major version.
+            def exe = new File(System.getProperty('java.home'), 'bin/java.exe')
+            if (!exe.exists()) exe = new File(System.getProperty('java.home'), 'bin/java')
+            environment 'RUNRENDER_JAVA', exe.absolutePath
+        }
+    }
+}
+// Both launchers start a Minecraft client with `run-world-probe` as its working directory. Running
+// them in parallel means two clients fighting over the same world directory and the same Gradle
+// output paths - measured: the volume probe lost its result.json and failed while the distortion
+// probe passed, purely because of the ordering. mustRunAfter serialises them.
+tasks.named('probeVolume') { mustRunAfter tasks.named('probeDistortion') }
+tasks.register('probe') {
+    group = 'verification'
+    description = 'Runs both rendering probes, distortion first. Stops if either fails.'
+    dependsOn tasks.named('probeDistortion'), tasks.named('probeVolume')
+}
