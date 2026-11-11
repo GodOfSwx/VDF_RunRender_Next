@@ -45,14 +45,30 @@ public final class BasicRenderBackend implements RenderBackend {
     /** Set by {@link #close()}; deliberately NOT cleared by {@link #resetWorld()}. */
     private boolean closed;
     /**
+     * Buffer handed out after {@link #close()} so a trailing frame can still draw.
+     *
+     * <p>Minecraft fires {@code GameShuttingDownEvent} before the last {@code AFTER_LEVEL} stage, so a
+     * render callback legitimately arrives once after terminal cleanup. Measured in a real client:
+     * "VFX render failed / BasicRenderBackend has been closed" at 20:38:57.583, four milliseconds
+     * before "Stopping!" at .587 - the backend was already closed and the frame still asked for its
+     * buffers. Throwing there aborts that frame's VFX and logs an error for a shutdown that is
+     * working as intended.
+     */
+    private VfxBufferSource closedBuffers;
+    /**
      * Returns this backend's owned VFX buffer source, creating it lazily. The instance is stable
      * across frames until {@link #resetWorld()} or {@link #close()}; callers may pass it back into
      * any {@code render} overload. The backend retains ownership — callers must not close it.
      *
-     * @throws IllegalStateException if this backend was terminally closed
+     * <p>After {@link #close()} this returns a small stand-in instead of throwing, because a trailing
+     * render callback is normal during shutdown rather than a callers' bug. The stand-in is released
+     * when this backend becomes unreachable; a closed backend is not reused for real work.
      */
     public VfxBufferSource ownedBuffers(){
-        if(closed)throw new IllegalStateException("BasicRenderBackend has been closed");
+        if(closed){
+            if(closedBuffers==null)closedBuffers=new VfxBufferSource(OWNED_BUFFER_CAPACITY);
+            return closedBuffers;
+        }
         if(ownedBuffers==null)ownedBuffers=new VfxBufferSource(OWNED_BUFFER_CAPACITY);
         return ownedBuffers;
     }
@@ -61,6 +77,11 @@ public final class BasicRenderBackend implements RenderBackend {
         var owned=ownedBuffers;
         ownedBuffers=null;
         if(owned!=null)owned.close();
+        // The post-close stand-in (see ownedBuffers) is released on the next close() or with the
+        // backend itself; close() is idempotent so a repeated call reaches this again.
+        var spare=closedBuffers;
+        closedBuffers=null;
+        if(spare!=null)spare.close();
     }
     public void resetWorld(){try{quality.reset();volumePipeline.reset();gpuTimer.resetSession();fluidSurfaces.clear();basicGeometry.clear();splineRenderer.clear();distortionPipeline.clear();visibility.attachSplineRenderer(splineRenderer);visibility.attachDistortionBoundsProvider((b, wave, s, basis, e, row) -> distortionPipeline.boundsInto(b, wave, s, basis, e, row));}finally{releaseOwnedBuffers();}}
     public void close(){try{volumePipeline.close();gpuTimer.close();fluidSurfaces.clear();basicGeometry.clear();splineRenderer.clear();distortionPipeline.clear();quality.bindSplineCountProvider(null);quality.bindDistortionPipeline(null);quality.bindVolumeBatch(null);visibility.attachSplineRenderer(null);visibility.attachDistortionBoundsProvider(null);}finally{closed=true;releaseOwnedBuffers();}}
@@ -235,6 +256,10 @@ public final class BasicRenderBackend implements RenderBackend {
         render(effects,camera,partial,buffers,view,frustum,true,projection,height);
     }
     private void render(List<VdfInstance> effects,Camera camera,float partial,MultiBufferSource.BufferSource buffers,Matrix4f view,net.minecraft.client.renderer.culling.Frustum frustum,boolean select,Matrix4f projection,int height){
+        // A trailing AFTER_LEVEL callback arrives after GameShuttingDownEvent has closed this backend.
+        // Drawing into released GL objects would be worse than skipping the frame, so the last frame
+        // of a session simply does not render VFX.
+        if(closed)return;
         profiling=profiler.enabled();long start=profiler.start();boolean failed=true;frameVolumeVertices=0;
         Throwable inFlight=null;
         profiler.beginFrame(effects.size());if(profiling)countedVertices.reset();

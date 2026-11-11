@@ -381,8 +381,20 @@ class BackendFaultReportTest {
             backend.close();
             assertTrue(recreated.isClosed(), "close must release the private source");
             backend.close(); // idempotent
-            assertThrows(IllegalStateException.class, backend::ownedBuffers,
-                    "a terminally closed backend must not resurrect its source");
+
+            // A trailing render callback after close must not throw.
+            //
+            // This used to assert IllegalStateException, from the belief that handing out buffers
+            // after close could only be a caller's bug. A real client disproved that: Minecraft fires
+            // GameShuttingDownEvent before the final AFTER_LEVEL stage, so one render arrives after
+            // cleanup and the old contract turned a normal shutdown into "VFX render failed /
+            // BasicRenderBackend has been closed" - measured at 20:38:57.583, four milliseconds before
+            // "Stopping!". The stand-in keeps the frame harmless; the backend stays closed for work.
+            var afterClose = backend.ownedBuffers();
+            assertNotNull(afterClose, "a trailing frame after close must still get a buffer");
+            assertFalse(afterClose.isClosed(), "the stand-in must be usable for that frame");
+            assertSame(afterClose, backend.ownedBuffers(), "the stand-in stays stable while closed");
+            assertNotSame(recreated, afterClose, "the released source must not come back");
         } finally {
             other.close();
         }
