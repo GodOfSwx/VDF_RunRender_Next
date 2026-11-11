@@ -9,7 +9,9 @@
       <option name="taskNames">
         <list>
           <option value=":core:check" />
+          <option value=":gameplay:check" />
           <option value=":runtime:test" />
+          <option value=":runtime:jacocoTestCoverageVerification" />
           <option value=":runtime:jar" />
         </list>
       </option>
