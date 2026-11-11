@@ -271,10 +271,14 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   tức bên trong `backend.render` nhưng **trước** nhánh volume — và `saveState` của volume chỉ
   trung thành chụp lại `false` đó rồi khôi phục `false`. Vòng lặp khép kín: không phải
   restore làm hỏng, mà restore **đang làm đúng** với một snapshot đã sai từ trước.
-- **Vì sao `stack` khác:** đó là case duy nhất có hai volume **chồng nhau** (spacing 0.8).
-  `single` và `shapes` đặt cách nhau 6 block. Depth bị tắt ở một nhánh mà chỉ case chồng
-  lấn mới đi vào — chưa xác định nhánh nào. `renderPrepared` không có lời gọi depth nào
-  (đã grep khoảng dòng 264-563); `VolumeSliceBatch` và `RenderQuality` cũng không.
+- **Vì sao `stack` khác — đã sửa lại, câu cũ sai:** bản trước viết “đó là case duy nhất có
+  hai volume chồng nhau (spacing 0.8)” và suy ra “depth bị tắt ở một nhánh mà chỉ case chồng
+  lấn mới đi vào”. Sai. Condition thật là **số lớp translucent được flush trong cùng một
+  stage**, không phải số volume. `overlap` vốn đã là hai field chồng nhau; `stack` thêm
+  `occlusion_cube` nên thành ba lớp + một cube, và điều đó đẩy nó qua ngưỡng mà
+  `single`/`shapes` không chạm — hai case kia đặt asset cách nhau 6 block nên mỗi stage chỉ
+  có một lớp. Chi tiết cơ chế ở mục “Đã sửa” (`endBatch` của stage OPAQUE không restore
+  depth test).
 - **Trạng thái B':** giữ lại. Nó không sửa lỗi này, nhưng nó là điều kiện cần — không có nó
   thì kể cả khi tìm ra chỗ tắt, restore vẫn không đưa driver về đúng. Đã xác nhận không làm
   xấu distortion: probe distortion cho đúng cùng con số như trước (`changedPixels=670,
