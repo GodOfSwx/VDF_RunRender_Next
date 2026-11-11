@@ -58,16 +58,51 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-GAMEPLAY
 
-- **Phạm vi/trạng thái:** server API/network; **chưa xác minh** gameplay authority.
-- **Nguồn đã xem:** `ServerVfxPlayback`, `EffectSpawn`, `VfxPayloads`,
-  `SyncServerState` và `SyncClientScene` theo FLOWS §§6–7.
-- **Nội dung:** đã truy vết timeline/audience và client VFX reconstruction;
-  chưa khảo sát một server gameplay simulation cho projectile/collision/damage.
-  Không biến điều này thành khẳng định cả repo không có gameplay hoặc server
-  “không mô phỏng gì”. Design plans không tự là implementation.
-- **Giải quyết/kiểm tra lại:** khi task thêm gameplay field, trước tiên xác định
-  ai quyết định vị trí/va chạm/sát thương và payload mang state/input nào;
-  theo server caller và consumer, xác nhận hành vi với người dùng khi contract còn mở.
+- **Phạm vi/trạng thái (2026-11-11):** Toàn bộ gameplay engine (`:gameplay`,
+  `gameplay/runtime/`, payloads và client skill HUD/Hub) là **tính năng thử nghiệm
+  (*experimental prototype*)**; đã đọc source đầy đủ, **chưa chạy**
+  `:gameplay:check`, `:runtime:test` hay client probe trong pass này.
+- **Nguồn đã xem:** Toàn bộ 38 file `src/gameplay/java/dev/vdfrunrender/gameplay/`,
+  `src/next/java/dev/vdfrunrender/gameplay/runtime/`, `VfxNetwork`,
+  `VfxServerEvents`, 5 `*Payloads.java`, `VdfRunRenderClient`, `Skill*`,
+  `*ClientInput`, `*HudOverlay`, 4 asset dưới `assets/vdfrunrender/vdf/gameplay/`,
+  `docs/plans/WHERE_THINGS_LIVE.md`, `GAMEPLAY_ENGINE_ARCHITECTURE.md`,
+  `GAMEPLAY_ENGINE_DEFECTS.md`, `SKILL_HUB_AND_GRAVITY_ORB_PLAN.md`.
+- **Nội dung đã xác minh:**
+  1. Cả 6 prototype (`Strike`, `Sweep`, `Projectile`, `ChargedOrb`, `GravityOrb`,
+     `Laser`) và `SkillHub` 5 slot đều **server-authoritative** (`VfxNetwork`
+     protocol `"3"`, tick trong `ServerTickEvent.Post`): client chỉ gửi intent
+     `Action`/tên slot/`correlationId`; không gửi target, vị trí, tick, vector
+     ngắm hay sát thương; `ServerVfxPlayback.play` (`level.getGameTime() + 2`)
+     chỉ trình diễn và không quyết định gameplay. Toàn bộ thông số đang
+     hardcode trong Java; chưa có JSON/datapack skill schema, status engine hay
+     editor (`GAMEPLAY_ENGINE_ARCHITECTURE.md` là target design;
+     `GAMEPLAY_ENGINE_DEFECTS.md` kiểm tra repo ngoài `D:\Gameplay Engine`).
+  2. Phân biệt: `dev.vdfrunrender.runtime.ProjectileFlight` /
+     `ArcProjectileFlight` / `api.ProjectileRequest` chỉ là VFX profile binder
+     (`runrender:straight_projectile`, `runrender:arc_projectile`), không phải
+     `:gameplay`.
+  3. 3 điểm hở đã quan sát trong source (`2026-11-11`, chưa chạy runtime):
+     - `VfxServerEvents` (`logout`, `death`, `dimension`, `respawn`) thiếu
+       `GravityOrbRuntime.clearTransient(p)`; `levelUnload` thiếu
+       `SweepRuntime.clearTransient(server)` và `GravityOrbRuntime` chưa có
+       overload `clearTransient(MinecraftServer)`.
+     - `GravityOrbRuntime.interrupt(ServerPlayer)` chưa có caller nào trong
+       `src/next/java` và `tests/next/java` (trái với `ChargedOrbRuntime.interrupt`
+       tại `orbDamage >= 4.0` và `orbKnockback`).
+     - Javadoc `GravityOrbPullTicker` nói bỏ qua tick đầu khi gồng để tránh kéo
+       người đứng cạnh nếu hủy ngay, nhưng `tick` -> `applyPull` ->
+       `GravityOrbEngine.heldTicks` không chặn `elapsed == 0` và clamp lên
+       `minChargeTicks` (`8`).
+     - `GravityOrb` không có `KeyMapping` riêng (chỉ mở qua Skill Hub) và
+       `GravityOrbHudOverlay` là HUD lạc quan phía client (không có `Status`
+       packet như `ChargedOrbPayloads.Status`).
+- **Giải quyết/kiểm tra lại:** Khi thay đổi gameplay/skill hoặc đưa tính năng ra
+  khỏi trạng thái thử nghiệm: giữ ranh giới `:gameplay` (Java thuần) /
+  `gameplay/runtime/` / VFX binding; chạy `.\gradlew.bat :gameplay:check`,
+  `powershell.exe -File dev.ps1 test` và client probe tương ứng; xác nhận với
+  người dùng trước khi sửa lifecycle/interrupt của `GravityOrb` & `Sweep` hoặc
+  mở schema dữ liệu chung.
 
 ## RR-RISK-COUPLING
 
@@ -173,14 +208,23 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 - **Phạm vi/trạng thái:** real-client rendering; **ĐÃ SỬA 2026-11-11**. Nguyên nhân nằm ở
   `BufferSource.endBatch()`, không phải ở volume — xem mục “Đã sửa” ở cuối.
-- **Nguồn:** `python tools/run-volume-probe.py` trên RTX 3050 Ti, 2026-11-10. Probe mới
-  (`VolumeProductionRenderProbe`) — trước đó VOLUME_FIELD chưa từng được render trong test nào.
-- **Nội dung:** case `stack` (hai volume chồng nhau, `overlap` + `occlusion_cube`, spacing
-  0.8) fail với `GL state leaked [depth[test true->false, mask true->true, func 515->515]]`.
-  Cụ thể: **`GL_DEPTH_TEST` bị tắt và không được bật lại**. `single` (một sphere) và
-  `shapes` (sphere + cylinder cách nhau 6 block) đều **pass** — cùng scene, cùng backend,
-  cùng oracle. Nghĩa là điều kiện kích hoạt là **nhiều volume chồng nhau**, không phải
-  volume nói chung.
+- **Nguồn:** `python tools/run-volume-probe.py` trên RTX 3050 Ti, 2026-11-10.
+- **Nội dung ban đầu (mô tả đã bị sửa — xem “Đính chính” bên dưới):** case `stack` fail với
+  `GL state leaked [depth[test true->false, mask true->true, func 515->515]]`, tức
+  `GL_DEPTH_TEST` bị tắt và không bật lại.
+- **Đính chính 2026-11-12 — quy kết nhân quả ban đầu SAI.** Bản trước ghi “điều kiện kích
+  hoạt là nhiều volume chồng nhau” và gọi `stack` là “case duy nhất có hai volume chồng
+  nhau”. Cả hai đều sai:
+  - `volume_test/overlap.vdf.json` **đã có hai VOLUME_FIELD chồng nhau ngay trong một
+    asset** (`red_field` bán kính 0.95, `cyan_field` 0.75), có từ trước. Không phải tôi
+    phát hiện, và `stack` không phải “case duy nhất”.
+  - `occlusion_cube` **không** phải volume chồng volume: nó là một volume + một `CUBE` rắn
+    đóng vai occluder. Ghép `overlap` + `occlusion_cube` ở spacing 0.8 cho **ba lớp**, và
+    chỉ là ba vì `overlap` vốn đã là hai.
+  - Nguyên nhân thật **không liên quan số volume**: `BufferSource.endBatch()` của stage
+    OPAQUE không restore depth test, nên nó xảy ra với **mọi frame có flush ALPHA**. `stack`
+    chỉ là nơi tôi tình cờ nhìn thấy. `single` và `shapes` pass vì scene của chúng không
+    dựng nhiều lớp translucent trong cùng stage, không phải vì ít volume hơn.
 - **Đã loại trừ (kiểm bằng grep toàn `src/next`):** chỉ có **một** lời gọi
   `_disableDepthTest()` trong toàn bộ production code — `DistortionGlState.java:251`, nhánh
   `else` khi `state.depthTest == false`. Nghĩa là depth test chỉ bị tắt khi ai đó **chụp
@@ -252,6 +296,19 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
   cache lẫn GL raw. Probe 3/3 case xanh, `depthAfterRender=true` ở cả ba.
 - **Bài học:** chẩn đoán “cache lệch là nguyên nhân” (đầu phiên) là **sai** — revert bản sửa
   cache không làm probe xanh. Cache lệch là triệu chứng; nguyên nhân là thiếu restore sau flush.
+- **Probe này thêm giá trị gì (và không thêm gì) — ghi rõ để không nhận công sai:**
+  - **Không** phát hiện khái niệm overlap. `overlap` đã có từ trước, và tầng GL đã có oracle
+    riêng cho nó: `VolumeSliceGlPassTest` khẳng định `"O11 combined overlapping-volume optical
+    oracle"` với RGB kỳ vọng `(0.3264, 0.4, 0.5472)` trên nền `(0.2, 0.4, 0.8)` — giá trị đó
+    chỉ sinh ra được từ việc trộn `red (1.0, 0.08, 0.2)` + `cyan (0.06, 0.86, 1.0)`.
+    `VolumeIntegrationRegressionTest` cũng đã chạy bốn effect trong đó có `overlap` và kiểm
+    `visibleRowCount()==5`. `VolumeSliceBatchTest` kiểm node overlap trong slab chung.
+  - **Có** thêm một tầng chưa từng có: **client thật, framebuffer 1280×800, ảnh chụp so sánh**.
+    Oracle O11 chạy trên texture tổng hợp 64×64 trong unit test GL, không qua
+    `VdfRuntimeManager`, không qua `BufferSource`, không đi qua chuỗi flush của Minecraft —
+    nên nó **không thể** thấy lỗi `endBatch`. Đó đúng là khoảng trống mà probe lấp.
+  - **Hệ quả:** nếu ai đọc mục này và tưởng “overlap chưa từng được kiểm”, họ sẽ kiểm lại
+    thứ đã có. Điều chưa từng được kiểm là **đường render thật của client** cho volume.
 
 ## RR-RISK-MACH-PIXEL-ORACLE
 

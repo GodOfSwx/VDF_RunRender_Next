@@ -50,8 +50,13 @@ public final class VolumeProbeFixtures {
      * Depth spacing between assets in a case, in blocks.
      *
      * <p>Wide enough that the volumes do not occupy the same pixels by accident in {@code shapes},
-     * and deliberately narrow in {@code stack} so the two fields overlap and their slices have to
-     * composite rather than simply replace one another.
+     * and deliberately narrow in {@code stack} so the two assets' slice stacks have to composite.
+     *
+     * <p>Note what {@code stack} actually contains: {@code overlap} is already two concentric volume
+     * fields (red 0.95, cyan 0.75) authored in a single asset, so this case renders three translucent
+     * fields plus the cube occluder inside {@code occlusion_cube}. The overlap itself is not new and is
+     * covered at the GL layer by VolumeSliceGlPassTest's O11 optical oracle; what this case adds is the
+     * same content going through the real client's flush path at 1280x800.
      */
     public static double spacing(String name) {
         return switch (name) {
@@ -73,7 +78,7 @@ public final class VolumeProbeFixtures {
         return switch (name) {
             case "single" -> "blue";   // sphere:  (0.12, 0.72, 1.00)
             case "shapes" -> null;     // sphere + cylinder: blue and red both intended
-            case "stack" -> null;      // overlap + occlusion_cube: red and blue both intended
+            case "stack" -> null;      // three fields (red + cyan from overlap, blue from occlusion_cube) plus a cube occluder
             default -> throw new IllegalArgumentException("Unknown volume probe case: " + name);
         };
     }
