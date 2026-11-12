@@ -58,10 +58,13 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-GAMEPLAY
 
-- **Phạm vi/trạng thái (2026-11-11):** Toàn bộ gameplay engine (`:gameplay`,
+- **Phạm vi/trạng thái (cập nhật 2026-11-12):** Toàn bộ gameplay engine (`:gameplay`,
   `gameplay/runtime/`, payloads và client skill HUD/Hub) là **tính năng thử nghiệm
-  (*experimental prototype*)**; đã đọc source đầy đủ, **chưa chạy**
-  `:gameplay:check`, `:runtime:test` hay client probe trong pass này.
+  (*experimental prototype*)** — đó là quyết định sản phẩm, không phải nợ kỹ thuật.
+  **Đã chạy:** `:gameplay:check` **202 test / 0 fail** (đo 2026-11-11 20:47), gồm cả
+  `verifyGameplayBoundary`. Câu cũ ghi “chưa chạy `:gameplay:check`” là **sai** — đã sửa.
+  **Vẫn chưa chạy:** client probe cho đường skill HUD/Hub, và chưa có nghiệm thu hai-client
+  cho gameplay (chỉ có probe cho VFX playback).
 - **Nguồn đã xem:** Toàn bộ 38 file `src/gameplay/java/dev/vdfrunrender/gameplay/`,
   `src/next/java/dev/vdfrunrender/gameplay/runtime/`, `VfxNetwork`,
   `VfxServerEvents`, 5 `*Payloads.java`, `VdfRunRenderClient`, `Skill*`,
@@ -132,9 +135,9 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-DIRECT-MEMORY
 
-- **Phạm vi/trạng thái:** Core + Runtime; **chưa đo, chưa kết luận**. Đã có test ghim quyết
-  định cấp phát (`MeshBufferAllocationTest`), nhưng chưa có đo vòng đời nên chưa biết có leak
-  hay không.
+- **Phạm vi/trạng thái:** Core + Runtime; **đã đo 2026-11-10, không leak được chứng minh**.
+  `delta = 0` qua 8 chu kỳ spawn→tick→stop→thả tham chiếu (chi tiết ở mục “Đã đo” bên dưới).
+  Rủi ro còn lại **không** phải rò rỉ mà là **giới hạn của phép đo** — xem mục đó.
 - **Nguồn đã xem:** `MeshFrameBuffer`, `ComputeBufferLayout`, `DynamicMeshRenderBuffer`,
   `DynamicTubeRenderBuffer`, `QuadricDomeMeshBuffer`, `DistortionGlState`,
   `DistortionRenderPipeline`, `VolumeSliceGlPass`, `PlaybackEngine`, `CoreEffectInstance`.
