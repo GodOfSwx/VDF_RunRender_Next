@@ -6,42 +6,41 @@ kết luận; chúng không đề xuất sửa tính năng trong lượt khảo 
 
 ## RR-RISK-COMPUTE
 
-- **Phạm vi/trạng thái:** Core GPU-particle và Runtime compute; **xác minh từ code**
-  cho caller khác nhau, **chưa xác minh** cho acceleration của regular playback.
-- **Nguồn:** [CoreGpuParticlePlayback](../../src/core/java/dev/archetype/vfx/core/playback/CoreGpuParticlePlayback.java)
-  gọi `GpuParticleSimulator.stepParticle`;
+- **Phạm vi/trạng thái:** **tuyên bố giới hạn, không phải nợ.** Đã xác minh đường gọi
+  bằng đọc source ngày 2026-11-12; chưa xác minh bằng runtime dispatch.
+- **Đã xác minh (grep `src/`, 2026-11-12):**
   [GpuParticleSimulator](../../src/core/java/dev/archetype/vfx/core/GpuParticleSimulator.java)
-  có `stepWithBackend`/`stepForceCompute` và `ComputeRegistry.stepParticles`;
+  `stepForceCompute` là `private` và **có** production caller — dòng 453, bên trong
+  `stepWithBackend`. `ComputeRegistry.stepParticles` được gọi từ dòng 518;
   [CoreFluidSimulation](../../src/core/java/dev/archetype/vfx/core/playback/CoreFluidSimulation.java)
-  gọi `ComputeRegistry.stepFluid`.
-- **Giới hạn:** khảo sát chưa thiết lập production caller dùng force-backend
-  overload của GPU-particle. Không kết luận mọi `GPU_PARTICLE` chạy GPU từ tên.
-  Text references `stepWithBackend|stepForceCompute` và
-  `ComputeRegistry.stepParticles|stepParticle` được kiểm tra trong `src/`, `tests/`;
-  đây không phải LSP graph hoặc bằng chứng runtime dispatch.
-- **Giải quyết/kiểm tra lại:** theo production call site cụ thể sau mọi wiring/kernel
-  change; chạy correctness với backend/fallback counters và context target.
-  Test chạy fallback không chứng minh GPU vật lý.
+  gọi `ComputeRegistry.stepFluid` ở dòng 170;
+  [CoreGpuParticlePlayback](../../src/core/java/dev/archetype/vfx/core/playback/CoreGpuParticlePlayback.java)
+  gọi `GpuParticleSimulator.stepParticle`.
+- **Điều thật sự chưa biết (một câu):** tại mỗi call site đó, `backend` có phải
+  implementation GPU thật hay là `CpuFallbackComputeBackend` — đọc source không trả lời
+  được, cần backend/fallback counter ở runtime.
+- **Quy tắc:** không suy “mọi `GPU_PARTICLE` chạy GPU” từ tên kind. Test chạy fallback
+  không chứng minh GPU vật lý. Kiểm lại sau mọi thay đổi wiring/kernel.
 
 ## RR-RISK-ADMISSION
 
-- **Phạm vi/trạng thái:** definition/resources/render; **xác minh từ code**.
-- **Nguồn:** [VdfDefinitionRegistry](../../src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java)
-  `launchCapabilities`, `validateInternal`, `prepare`, `apply`;
-  [capabilities.json](../../src/next/resources/assets/vdfrunrender/capabilities.json);
-  [VolumeSubsetPolicy](../../src/next/java/dev/vdfrunrender/render/VolumeSubsetPolicy.java).
-- **Nội dung:** manifest mặc định mở distortion và Volume S1. Volume V2 là
-  capability riêng đang tắt. SPLINE_MESH metric repeat/scroll
-  hiện bị guard từ chối, khác normalized texture path. Custom/procedural bindings
-  phải đi cùng definition qua retention; đừng giữ definition cũ với binding mới sai spec.
-- **Marker audit:** pattern `\b(TODO|FIXME|HACK|XXX|WORKAROUND|NOT IMPLEMENTED)\b`
-  (case-insensitive) trên Java/Python trong `src/`, `tools/` tìm thấy diagnostic
-  “not implemented” ở registry. Search bổ sung `REVISIT|TEMPORARY|UNIMPLEMENTED|TO.DO`
-  cũng được thực hiện nhưng có noise từ tên `Into`; không dùng nó để suy absence.
-  DNA §42 đã bỏ khẳng định không có marker. Đây là limitation cụ thể, không phải
-  proof hoàn thành hay thống kê mọi marker.
-- **Giải quyết/kiểm tra lại:** sửa capability, texture mode, mesh build hoặc reload;
-  đối chiếu admission + binding + render dispatch và focused fixture cùng một path.
+- **Phạm vi/trạng thái:** **tuyên bố giới hạn.** Trạng thái capability đã xác minh lại
+  2026-11-12 bằng đọc `capabilities.json` + guard trong `VdfDefinitionRegistry`.
+- **Đã xác minh (2026-11-12)** trong
+  [capabilities.json](../../src/next/resources/assets/vdfrunrender/capabilities.json) và
+  [VdfDefinitionRegistry](../../src/next/java/dev/vdfrunrender/runtime/VdfDefinitionRegistry.java):
+  manifest mở `distortionVectorBuffer=true`,
+  `DISTORTION_WAVE` và `VOLUME_FIELD` trong `geometryKinds`; **`volumeFieldV2=false`**
+  (capability riêng của đường volume V2, không phải điều kiện admit `VOLUME_FIELD`).
+  Guard SPLINE_MESH còn nguyên: `wave_amplitude` (dòng 181), `section_morph` (183),
+  và metric texture `texture_repeat_length` bị từ chối tường minh; `GPU_PARTICLE
+  curl_strength` cũng vậy (147). Custom/procedural binding phải đi cùng definition
+  qua retention — không giữ definition cũ với binding mới sai spec.
+- **Giới hạn còn lại (một câu):** audit marker `TODO|FIXME|HACK|XXX|WORKAROUND|
+  NOT IMPLEMENTED` trên `src/`, `tools/` **không** phải thống kê đầy đủ và **không**
+  chứng minh hoàn thành. DNA §42 đã bỏ khẳng định “không có marker”.
+- **Quy tắc:** khi capability/texture mode/mesh build/reload đổi, đối chiếu admission
+  + binding + render dispatch trên cùng một fixture path.
 
 ## RR-RISK-PROTOCOL-COMMENT
 
